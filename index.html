@@ -1823,7 +1823,7 @@
 <div class="screen" id="screen-analytics">
   <div class="header">
     <button class="btn-icon" onclick="showScreen('screen-home')">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title">Statistik</div><div class="header-sub" id="stats-plan"></div></div>
+    <div style="flex:1;min-width:0"><div class="header-title">Statistik</div></div>
   </div>
   <div class="scroll-area" id="analytics-body"></div>
 </div>
@@ -5104,7 +5104,6 @@ function weekHeadHTML() {
 
 // ── Statistik-Screen ──
 function renderStats() {
-  document.getElementById('stats-plan').textContent = db.plan.name;
   const body = document.getElementById('analytics-body');
   if (!db.history.some(h => h.dayId)) {
     body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">Noch keine Trainings. Nach dem ersten Training siehst du hier Progression, PRs und Konsistenz.</div></div>`;

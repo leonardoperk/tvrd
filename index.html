@@ -173,7 +173,7 @@
 
   /* Alle Zahlenblöcke laufen tabellarisch — Ziffern springen beim Tippen
      oder Hochzählen nicht mehr in der Breite. */
-  .num-input, .rest-in-n, .stat-card-num, .finish-stat-num,
+  .num-input, .rail-t, .rail-dur, .rest-chip, .stat-card-num, .finish-stat-num,
   .day-row-vol, .vol-trend, .pr-val, .card-vol, #workout-timer,
   .history-set-pill, .focus-preview-sets, .plan-ex-meta {
     font-variant-numeric: tabular-nums;
@@ -478,8 +478,8 @@
 
   /* SET COLUMN HEADERS */
   .set-cols-header {
-    display: flex; align-items: center; gap: 3px;
-    padding: 7px 6px 5px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 0 5px 6px;
     border-bottom: 1px solid rgba(255,255,255,0.04);
   }
   .set-col-label {
@@ -487,13 +487,16 @@
     text-transform: uppercase; letter-spacing: var(--tr-label); text-align: center;
     line-height: 1;
   }
-  .set-col-label.reps-col { flex: 0 0 112px; text-align: center; }
+  .set-col-label.reps-col { flex: 0 0 122px; text-align: center; }
   .set-col-label.weight-col { flex: 1; text-align: center; }
+  /* 58 = Schiene 66 minus die 8 px Lücke, die im Kopf schon als gap davor
+     steht. So sitzen KG und REPS mittig über ihren Feldern. */
+  .set-col-label.rest-col { flex: 0 0 58px; }
 
-  /* SET ROWS */
+  /* SET ROWS: rechts kein Rand, den hält die Schiene (siehe PAUSE-SCHIENE) */
   .set-row {
-    display: flex; align-items: center; gap: 3px;
-    padding: 6px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0 6px 6px;
     border-bottom: 1px solid rgba(255,255,255,0.04);
     transition: background 0.2s;
   }
@@ -508,7 +511,7 @@
     background: var(--surface2); border-radius: var(--radius-sm);
     border: 1px solid var(--border); overflow: hidden;
   }
-  .num-widget.reps-widget { flex: 0 0 112px; }
+  .num-widget.reps-widget { flex: 0 0 122px; }   /* 1 + 44 + 32 + 44 + 1 */
   .num-widget.weight-widget { flex: 1; min-width: 0; }
   .num-btn {
     width: 38px; height: 48px; border: none; background: transparent;
@@ -813,71 +816,92 @@
     letter-spacing: var(--tr-title);
   }
 
-  /* SET-HAKEN: ersetzt den ⏱-Knopf. Tap = Set bestätigen + Pause starten,
-     zweiter Tap nimmt den Haken zurück und stoppt die Pause. Geloggt wird
-     weiter per Default über die Werte, der Haken loggt nichts.
-     Archivo hat kein ✓, deshalb SVG. */
-  .set-chk {
-    position: relative; flex: 0 0 40px; width: 40px; height: 40px; padding: 0;
-    border-radius: 50%; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    color: rgba(255,255,255,0.26);
+  /* PAUSE-SCHIENE (ersetzt den Haken, Leo 2026-12-05, LL-80)
+     Der Haken pro Satz (12.10.) war ein bewusstes Experiment: Die Pause war als
+     Reward verpackt, in der Hoffnung, dass Pause drücken selbst zum Reward wird.
+     Dafür haben wir zu einem gewissen Grad eine Inkonsistenz zu Minimal Input in
+     Kauf genommen. Ergebnis: bestätigt, aber nur, solange jede Pause angeklickt
+     wird. Fällt eine aus, fühlt sich die Übung unvollständig an und die ganze
+     Logik fällt zusammen. Darum ist die Inkonsistenz wieder raus: Die Pause ist
+     nur noch Pause, die Reward-Logik ist weg. Ein Knopf pro Übung (Superset:
+     pro Block), der nur die Pause startet und nichts hinterlässt. Gewicht hat
+     das, weil tvrd in erster Linie ein UX-Projekt ist und das hier die
+     wichtigste Interaktion der App.
+     Position: rechts über alle Sätze, leert sich als Sanduhr von oben (Leo:
+     "der Sanduhreffekt der Schiene ist genial"). bereit → läuft (Tippen
+     stoppt) → abgelaufen (kurz rot) → bereit. Der Knopf ist 66 px breit
+     (8 Lücke + 52 sichtbar + 6 Rand): Ein Fehltipp auf die Schiene startet
+     sichtbar eine Pause, ein Tipp stoppt sie; ein Fehltipp auf Wdh + änderte
+     still den Log. Darum gehört ihr die Lücke zu Wdh. */
+  .sets-a { display: flex; align-items: stretch; }
+  .set-rows { flex: 1; min-width: 0; }
+  .rail {
+    position: relative; flex: 0 0 66px;
+    appearance: none; -webkit-appearance: none; border: 0; background: transparent;
+    padding: 0; cursor: pointer; font: inherit; color: var(--accent);
+  }
+  .rail-v {
+    position: absolute; top: 6px; bottom: 6px; left: 8px; right: 6px;
+    overflow: hidden; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: var(--surface2); border: 1px solid var(--border-soft);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
+    transition: transform 0.18s var(--ease);
   }
-  .set-chk::after { content: ""; position: absolute; inset: -4px; }
-  .set-chk svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .set-chk.on {
+  .rail:active .rail-v { transform: scale(0.965); }
+  .rail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rail-idle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .rail-dur { font-size: 12.5px; font-weight: 750; color: var(--text-dim); }
+  .rail-run { display: none; position: relative; z-index: 1; flex-direction: column; align-items: center; gap: 5px; }
+  /* Countdown in Sekunden, weil Leo Pausen in Sekunden denkt (05.12.).
+     Höchstens drei Ziffern = 41 px in 52 px Schiene. */
+  .rail-t { font-size: 22px; font-weight: 850; letter-spacing: -0.03em; line-height: 1; }
+  .rail-hint { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.72; }
+  /* Sanduhr: der abgelaufene Teil wird von oben dunkler */
+  .rail-fill {
+    display: none; position: absolute; left: 0; right: 0; top: 0;
+    height: calc((1 - var(--p, 1)) * 100%);
+    background: rgba(0,0,0,0.30); pointer-events: none; transition: height 0.25s linear;
+  }
+  .rail.run .rail-v {
     color: var(--on-accent); border-color: transparent;
     background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
     box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255,255,255,0.45);
   }
-  /* Erfolg: eindrücken, überschwingen, Haken zeichnet sich, Ring läuft aus (~400 ms) */
-  .set-chk.pop { animation: chk-pop 0.38s var(--ease); }
-  .set-chk.pop svg path { stroke-dasharray: 22; animation: chk-draw 0.3s 0.07s ease-out both; }
-  .set-chk.pop::before {
-    content: ""; position: absolute; inset: -1px; border-radius: 50%;
-    border: 2px solid var(--accent); pointer-events: none;
-    animation: chk-ring 0.5s ease-out forwards;
-  }
-  @keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(0.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
-  @keyframes chk-draw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
-  @keyframes chk-ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.75); opacity: 0; } }
-  .set-col-label.chk-col { flex: 0 0 40px; }
+  .rail.run .rail-fill { display: block; }
+  .rail.run .rail-idle, .rail.end .rail-idle { display: none; }
+  .rail.run .rail-run, .rail.end .rail-run { display: flex; }
+  .rail.end .rail-v { color: var(--red); background: rgba(255,92,92,0.14); border-color: var(--red); box-shadow: none; }
+  /* Minimiert = pausiert: Zahl steht, Schiene grau statt Lime */
+  .rail.paused .rail-v { color: var(--text-dim); background: var(--surface2); border-color: var(--border); box-shadow: none; }
+  .rail.paused .rail-fill { background: rgba(0,0,0,0.22); }
 
-  /* PAUSE INLINE: fährt direkt unter dem bestätigten Set (bzw. der
-     Superset-Runde) auf. Es gibt immer nur eine. Abgelaufen = kurz rot,
-     dann fährt sie wieder zu. */
-  .rest-in {
-    overflow: hidden; max-height: 0; opacity: 0; margin: 0 6px;
-    transition: max-height 0.32s var(--ease), opacity 0.22s, margin 0.32s var(--ease);
-  }
-  .rest-in.open { max-height: 64px; opacity: 1; margin: 4px 6px 8px; }
-  .rest-in-box {
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 9px 14px; border-radius: var(--radius-sm);
-    background: linear-gradient(158deg, rgba(200,241,53,0.15), rgba(200,241,53,0.05));
+  /* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
+     wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
+     Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
+     endet mit "…" statt umzubrechen, der Chip rückt 4 px an die Uhr. */
+  #screen-workout .header-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rest-chip {
+    position: relative; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+    height: 30px; padding: 0 10px 0 8px; margin-right: -4px; border-radius: var(--radius-pill); cursor: pointer;
+    appearance: none; -webkit-appearance: none; font: inherit; color: var(--accent);
+    background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.07));
     border: 1px solid rgba(200,241,53,0.34);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-    transition: background 0.2s, border-color 0.2s;
+    font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+    animation: chip-in 0.25s var(--ease);
   }
-  .rest-in-l { font-size: var(--fs-xs); font-weight: 600; color: var(--text-dim); }
-  .rest-in-n {
-    font-size: var(--fs-lg); font-weight: var(--w-title); color: var(--accent);
-    letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1;
-  }
-  .rest-in-bar {
-    position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
-    background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
-    transition: width 0.25s linear;
-  }
-  .rest-in.done .rest-in-box { border-color: var(--red); background: rgba(255,92,92,0.1); }
-  .rest-in.done .rest-in-n { color: var(--red); }
+  .rest-chip[hidden] { display: none; }
+  .rest-chip::after { content: ""; position: absolute; inset: -7px -4px; }
+  .rest-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rest-chip.end { color: var(--red); border-color: var(--red); background: rgba(255,92,92,0.14); }
+  @keyframes chip-in { from { opacity: 0; transform: scale(0.9); } }
+  /* Genutzt vom Auswahl-Haken im Plan (.plan-sel.pop) */
+  @keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(0.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
 
-  /* SUPERSET IM TRAINING: ein Block, die Übungen abwechselnd, ein Haken
-     pro Runde. Innerhalb der Runde keine Pause. */
+  /* SUPERSET IM TRAINING: ein Block, die Übungen abwechselnd, eine Schiene
+     für den ganzen Block. Innerhalb der Runde keine Pause. Wdh und Schiene
+     sitzen auf demselben Pixel wie bei der Einzelübung, die Einrückung der
+     Runden fängt nur das Gewichtsfeld ab. */
   .exercise-block.ss-block {
     border-color: rgba(200,241,53,0.26);
     background: linear-gradient(158deg, rgba(200,241,53,0.08), transparent 60%), var(--surface);
@@ -894,22 +918,24 @@
     letter-spacing: var(--tr-title); line-height: var(--lh-snug);
   }
   .ss-round {
-    display: flex; align-items: center; gap: 3px;
-    margin: 6px; padding: 4px 0;
+    margin: 6px -4px 6px 4px; padding: 4px 0;
     border-radius: var(--radius-sm);
     /* Feine Kontur hält die Übungen einer Runde als Paar zusammen */
     box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
   }
-  .ss-round-subs { flex: 1; min-width: 0; }
-  .ss-round > .set-chk { margin-right: 6px; }
   .ss-sub-label {
     font-size: var(--fs-xs); font-weight: 700; color: var(--text-dim);
     padding: 4px 8px 0;
   }
   .ss-sub-label span { color: var(--text-muted); font-weight: 500; }
-  .set-row.ss-sub { border-bottom: none; padding: 3px 6px; border-radius: var(--radius-sm); }
+  .set-row.ss-sub { border-bottom: none; padding: 3px 4px 3px 5px; border-radius: var(--radius-sm); }
   /* Spaltenköpfe auf die eingerückten Runden ausrichten */
-  .ss-block .set-cols-header { padding-left: 12px; padding-right: 15px; border-bottom: none; }
+  .ss-block .set-cols-header { padding-left: 9px; border-bottom: none; }
+  /* Nachtragen: keine Pause, also keine Schiene. Rechts derselbe Rand wie links. */
+  .exercise-block.no-rest .set-cols-header,
+  .exercise-block.no-rest .set-row { padding-right: 6px; }
+  .exercise-block.no-rest .ss-round { margin-right: 4px; }
+  .exercise-block.no-rest .set-row.ss-sub { padding-right: 2px; }
 
   /* SUPERSET IM PLAN: Kasten um die Übungen. Tap auf die Kopfzeile =
      bearbeiten. Eigener Griff für den Block, Griffe innen nur für die
@@ -994,9 +1020,8 @@
   .ss-edit-steps > div { flex: 1; }
 
   @media (prefers-reduced-motion: reduce) {
-    .set-chk.pop, .set-chk.pop svg path, .plan-sel.pop { animation: none; }
-    .set-chk.pop::before { display: none; }
-    .rest-in, .plan-exercise-row { transition: none; }
+    .plan-sel.pop, .rest-chip { animation: none; }
+    .rail-v, .rail-fill, .plan-exercise-row { transition: none; }
   }
 
   /* TOAST */
@@ -1249,10 +1274,8 @@
   .plan-ex-delete::after, .plan-ex-edit::after { content: ""; position: absolute; inset: -8px; }
 
   /* ─── STEPPER ─────────────────────────────────────────────────────────
-     Trefferfläche über die sichtbare Größe hinaus: in der Kartenbreite
-     passen keine 44px breiten Knöpfe neben zwei Werten und dem Haken.
-     Der Knopf bleibt optisch schmal, ist aber voll antippbar. Der Wert
-     dazwischen ist nicht interaktiv, es überlappt also nichts Klickbares. */
+     Trefferfläche über die sichtbare Größe hinaus: Der Knopf bleibt optisch
+     schmal, ist aber voll antippbar. */
   .num-widget {
     background: var(--surface2);
     border: 1px solid var(--border-soft);
@@ -1263,6 +1286,33 @@
   .num-btn::after { content: ""; position: absolute; inset: 0 -5px; }
   .num-btn:active { background: rgba(200,241,53,0.09); color: var(--accent); }
   .num-input { font-weight: var(--w-title); }
+
+  /* Stepper im Training (Leo 2026-12-05, LL-80, Maße aus Runde 3 in
+     docs/pause-a-proportionen.html). Fläche nach Häufigkeit und
+     Fehlerkosten: Gewicht links, Wdh rechts, weil Leo Wdh öfter ändert, also
+     näher am Daumen. Wdh bekommt die breiten Knöpfe (44), Gewicht die breite
+     Zahl, die wird zum Auflegen gelesen. Bei 375 px: Gewichtszahl 65, Wdh-Zahl
+     32, Schiene 52 sichtbar.
+     Kein overflow: hidden am Stepper, sonst schneidet er die Trefferfläche
+     nach außen ab (vorher 43 statt 48 px hoch). Die Lücke Gewicht ↔ Wdh
+     teilen sich die Nachbarn, die Lücke Wdh ↔ Schiene gehört der Schiene. */
+  /* min-width: 0, weil ohne overflow: hidden sonst die Eigenbreite des
+     Inputs greift und das Wdh-Feld über seine 122 px hinaus wächst */
+  .set-row .num-widget { overflow: visible; min-width: 0; }
+  .set-row .num-btn:first-child { border-radius: 13px 0 0 13px; }
+  .set-row .num-btn:last-child { border-radius: 0 13px 13px 0; }
+  .set-row .weight-widget .num-btn { width: 36px; }
+  .set-row .reps-widget .num-btn { width: 44px; }
+  .set-row .num-btn::after { top: -6px; bottom: -7px; left: 0; right: 0; }
+  .set-row .weight-widget .num-btn:first-child::after { left: -7px; right: -4px; }
+  .set-row .weight-widget .num-btn:last-child::after { left: -4px; right: -5px; }
+  .set-row .reps-widget .num-btn:first-child::after { left: -5px; }
+  .set-row .reps-widget .num-btn:last-child::after { right: -1px; }
+  .set-row.ss-sub .num-btn::after { top: -3px; bottom: -3px; }
+  /* Runde ist 4 px eingerückt: Gewicht − reicht bis an den Kartenrand */
+  .set-row.ss-sub .weight-widget .num-btn:first-child::after { left: -9px; }
+  .set-row .num-input { font-size: 20px; }
+  .set-row .num-input.long { font-size: 17px; }   /* ab 6 Zeichen, z. B. 101.25 */
 
   .set-check {
     border: 1px solid var(--border);
@@ -1280,8 +1330,8 @@
      5-%-Lime-Fläche hat Leo im Training nicht gesehen. Dazu sah der
      Placeholder ("10", "0") wie ein eingetragener Wert aus. Jetzt bleibt
      geloggt neutral, ungeloggt bekommt ein gestricheltes Feld und einen stark
-     gedimmten Placeholder, Gewicht ohne Vorwert zeigt "–". Kein zweites Lime
-     neben dem Haken, der ist die einzige Lime-Fläche pro Zeile. Rand bleibt
+     gedimmten Placeholder, Gewicht ohne Vorwert zeigt "–". Kein Lime in den
+     Zeilen, Lime trägt nur die Schiene. Rand bleibt
      1px, damit die Zeile beim ersten Wert nicht springt. */
   .set-row:not(.done) .num-widget {
     background: transparent;
@@ -1423,10 +1473,6 @@
     width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.22);
   }
   .btn-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* Pausierte Satzpause: Zahl steht, Balken grau */
-  .rest-in.paused .rest-in-n { color: var(--text-dim); }
-  .rest-in.paused .rest-in-bar { background: rgba(255,255,255,0.25); box-shadow: none; }
 
   /* Mini-Leiste: das minimierte Training, über der Tab-Bar. Tap öffnet das
      Sheet und setzt die Session fort. */
@@ -1728,9 +1774,10 @@
   <div class="header" id="workout-header">
     <span class="wsheet-grab"></span>
     <button class="btn-icon" onclick="minimizeWorkout()" aria-label="Training minimieren"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <div style="flex:1">
+    <div style="flex:1;min-width:0">
       <div class="header-title" id="workout-title"></div>
     </div>
+    <button class="rest-chip" id="rest-chip" hidden onclick="stopRestTimer(); saveWorkoutDraft()" aria-label="Pause stoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg><span id="rest-chip-t"></span></button>
     <div id="workout-timer" style="font-size:13px;color:var(--text-muted);font-variant-numeric:tabular-nums;">0:00</div>
   </div>
   <div class="scroll-area" id="workout-body"></div>
@@ -3057,7 +3104,7 @@ function saveWorkoutDraft() {
     timerSeconds: timerSeconds,
     savedAt: Date.now(),
     paused: false,
-    rest: restTimer ? { ei: restTimer.ei, si: restTimer.si, endsAt: restTimer.endsAt } : null
+    rest: restTimer ? { ei: restTimer.ei, endsAt: restTimer.endsAt } : null
   };
   saveDB();
 }
@@ -3088,7 +3135,7 @@ function minimizeWorkout() {
   let rest = null;
   if (restTimer) {
     clearInterval(restTimer.iv);
-    rest = { ei: restTimer.ei, si: restTimer.si, leftMs: Math.max(0, restTimer.endsAt - Date.now()) };
+    rest = { ei: restTimer.ei, leftMs: Math.max(0, restTimer.endsAt - Date.now()) };
     restTimer.el.classList.add('paused');
     restTimer = null;
   }
@@ -3131,7 +3178,9 @@ function resumeWorkout() {
   const r = draft.rest;
   if (r) {
     const left = draft.paused ? r.leftMs : r.endsAt - Date.now();
-    if (left > 0) startRestTimer(r.ei, r.si, left);
+    // Drafts von vor der Schiene tragen noch si, das wird ignoriert: ei ist
+    // dort schon die erste Übung des Blocks, also die Schiene.
+    if (left > 0) startRestTimer(r.ei, left);
   }
   saveWorkoutDraft();   // ab jetzt läuft die Session wieder
   updateMiniBar();
@@ -3208,28 +3257,39 @@ function startTimer() {
 
 // ─── REST TIMER ───────────────────────────────────────────────────────────────
 
-// Die Pause hängt inline unter dem bestätigten Set (bzw. der Superset-Runde).
-// Es gibt immer nur eine: wird woanders abgehakt, fährt die alte zu und die
-// neue dort auf. Gestartet wird sie ausschließlich über den Set-Haken.
-// Warum keine Sonderlogik: Eine zweite Pause, während die erste läuft, setzt
-// ein Fehlverhalten voraus (Pause nicht abgewartet) und ist kein Normalweg.
-// Der User-Input gilt trotzdem als Override, die Pause springt eins weiter.
-let restTimer = null;   // { ei, si, el, total, endsAt, iv }
+// Pause-Schiene (Leo 2026-12-05, LL-80): ein Knopf pro Übung, Superset: einer
+// pro Block. Er startet nur die Pause und hinterlässt nichts, kein Satz-Zustand.
+// Warum der Haken pro Satz weg ist, steht im CSS bei PAUSE-SCHIENE: Das
+// Reward-Experiment hat nur getragen, solange jede Pause angeklickt wurde.
+// Tippen startet, Tippen auf die laufende stoppt, Tippen auf eine andere
+// Schiene beendet die laufende und startet die neue. Es gibt immer nur eine.
+// ei ist die erste Übung des Blocks, die Schiene hat die id rail-<ei>.
+let restTimer = null;   // { ei, el, total, endsAt, iv }
+
+const REST_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg>';
+
+function railHTML(ei, secs) {
+  return `<button class="rail" id="rail-${ei}" onclick="tapRail(${ei})" aria-label="Pause starten (${secs} s)">` +
+    `<span class="rail-v"><span class="rail-fill"></span>` +
+    `<span class="rail-idle">${REST_ICO}<span class="rail-dur">${secs} s</span></span>` +
+    `<span class="rail-run"><span class="rail-t"></span><span class="rail-hint">Stopp</span></span></span></button>`;
+}
+
+function tapRail(ei) {
+  if (restTimer && restTimer.ei === ei) stopRestTimer();
+  else startRestTimer(ei);
+  saveWorkoutDraft();
+}
 
 // leftMs: Restzeit einer fortgesetzten (vorher pausierten) Satzpause
-function startRestTimer(ei, si, leftMs) {
+function startRestTimer(ei, leftMs) {
   stopRestTimer();
-  const anchor = document.getElementById(`round-${ei}-${si}`) || document.getElementById(`set-${ei}-${si}`);
-  if (!anchor) return;
+  const el = document.getElementById(`rail-${ei}`);
+  if (!el) return;
   const total = workoutState.exercises[ei].restSeconds || 90;
-  const el = document.createElement('div');
-  el.className = 'rest-in';
-  el.innerHTML = '<div class="rest-in-box"><span class="rest-in-l">Pause · Haken antippen stoppt</span>' +
-                 '<span class="rest-in-n"></span><i class="rest-in-bar"></i></div>';
-  anchor.after(el);
-  void el.offsetHeight;   // Startzustand festschreiben, sonst fährt sie nicht auf
-  el.classList.add('open');
-  restTimer = { ei, si, el, total, endsAt: Date.now() + (leftMs != null ? leftMs : total * 1000) };
+  el.classList.remove('end', 'paused');
+  el.classList.add('run');
+  restTimer = { ei, el, total, endsAt: Date.now() + (leftMs != null ? leftMs : total * 1000) };
   tickRestTimer();
   restTimer.iv = setInterval(tickRestTimer, 250);
 }
@@ -3237,53 +3297,35 @@ function startRestTimer(ei, si, leftMs) {
 function tickRestTimer() {
   if (!restTimer) return;
   if (!restTimer.el.isConnected) { stopRestTimer(); return; }   // Workout neu gerendert
-  const remaining = Math.max(0, Math.ceil((restTimer.endsAt - Date.now()) / 1000));
-  const m = Math.floor(remaining / 60);
-  const s = remaining % 60;
-  restTimer.el.querySelector('.rest-in-n').textContent = `${m}:${s.toString().padStart(2,'0')}`;
-  restTimer.el.querySelector('.rest-in-bar').style.width = (remaining / restTimer.total * 100) + '%';
-  if (remaining <= 0) {
+  const left = Math.max(0, Math.ceil((restTimer.endsAt - Date.now()) / 1000));
+  const el = restTimer.el;
+  const chip = document.getElementById('rest-chip');
+  el.style.setProperty('--p', left / restTimer.total);
+  el.querySelector('.rail-t').textContent = left;   // Sekunden, nicht m:ss
+  document.getElementById('rest-chip-t').textContent = left + ' s';
+  chip.hidden = false;
+  if (left <= 0) {
     clearInterval(restTimer.iv);
-    const el = restTimer.el;
     restTimer = null;
-    el.classList.add('done');
+    el.classList.remove('run');
+    el.classList.add('end');
+    chip.classList.add('end');
     if (navigator.vibrate) navigator.vibrate([200,100,200]);
-    setTimeout(() => collapseRest(el), 1500);
+    setTimeout(() => {
+      el.classList.remove('end');
+      if (!restTimer) { chip.hidden = true; chip.classList.remove('end'); }
+    }, 1500);
   }
 }
 
 function stopRestTimer() {
+  const chip = document.getElementById('rest-chip');
+  chip.hidden = true;
+  chip.classList.remove('end');
   if (!restTimer) return;
   clearInterval(restTimer.iv);
-  collapseRest(restTimer.el);
+  restTimer.el.classList.remove('run', 'paused');
   restTimer = null;
-}
-
-function collapseRest(el) {
-  el.classList.remove('open');
-  setTimeout(() => el.remove(), 340);
-}
-
-// Haken = Set bestätigen + Pause starten. Zweiter Tap nimmt ihn zurück und
-// stoppt die Pause. Loggt nichts: geloggt wird per Default über die Werte.
-// Warum ein Haken statt ⏱: Die Pause braucht einen Auslöser. Leos Annahme:
-// Einen Erfolg zu bestätigen ist eine bessere Erfahrung, als eine Pause
-// "anzufragen". Gleich viele Taps wie vorher.
-function toggleSetCheck(ei, si) {
-  const set = workoutState.exercises[ei].sets[si];
-  const btn = document.getElementById(`chk-${ei}-${si}`);
-  if (set.chk) {
-    set.chk = false;
-    btn.classList.remove('on', 'pop');
-    if (restTimer && restTimer.ei === ei && restTimer.si === si) stopRestTimer();
-  } else {
-    set.chk = true;
-    btn.classList.remove('pop');
-    void btn.offsetWidth;   // Animation neu starten
-    btn.classList.add('on', 'pop');
-    startRestTimer(ei, si);
-  }
-  saveWorkoutDraft();
 }
 
 // ─── WAKE LOCK ────────────────────────────────────────────────────────────────
@@ -3315,15 +3357,17 @@ function renderWorkout() {
   stopRestTimer();
   const exs = workoutState.exercises;
   const backlog = !!workoutState.backlogDate;
+  // Gewicht links, Wdh rechts (Leo 05.12.: Wdh ändert er öfter, also näher
+  // am Daumen), rechts daneben die Schiene. Nachtragen: keine Pause, also
+  // auch keine Schiene.
   const colsHeader = `
         <div class="set-cols-header">
-          <div class="set-col-label reps-col">reps</div>
           <div class="set-col-label weight-col">kg</div>
-          ${backlog ? '' : '<div class="set-col-label chk-col"></div>'}
+          <div class="set-col-label reps-col">reps</div>
+          ${backlog ? '' : '<div class="set-col-label rest-col"></div>'}
         </div>`;
-  // Nachtragen: keine Pause, also auch kein Haken.
-  const chkHTML = (ei, si) => backlog ? '' :
-    `<button class="set-chk${exs[ei].sets[si].chk ? ' on' : ''}" id="chk-${ei}-${si}" onclick="toggleSetCheck(${ei},${si})" aria-label="Set bestätigen">${CHECK_SVG}</button>`;
+  const rail = ei => backlog ? '' : railHTML(ei, exs[ei].restSeconds || 90);
+  const blockCls = backlog ? ' no-rest' : '';
 
   let html = '';
   for (let ei = 0; ei < exs.length; ei++) {
@@ -3332,25 +3376,21 @@ function renderWorkout() {
       // Aufeinanderfolgende Übungen desselben Supersets = ein Block
       let end = ei;
       while (end + 1 < exs.length && exs[end + 1].ss === ex.ss) end++;
-      html += renderSupersetBlock(ei, end, colsHeader, chkHTML);
+      html += renderSupersetBlock(ei, end, colsHeader, rail, blockCls);
       ei = end;
       continue;
     }
     const setsHTML = ex.sets.map((set, si) => `
-        <div class="set-row ${set.done ? 'done' : ''}" id="set-${ei}-${si}">
-          ${setWidgetsHTML(ex, ei, si)}
-          ${chkHTML(ei, si)}
-        </div>
-      `).join('');
+          <div class="set-row ${set.done ? 'done' : ''}" id="set-${ei}-${si}">${setWidgetsHTML(ex, ei, si)}</div>`).join('');
 
     html += `
-      <div class="exercise-block" id="ex-block-${ei}">
+      <div class="exercise-block${blockCls}" id="ex-block-${ei}">
         <div class="exercise-header">
           <div class="exercise-name">${ex.name}</div>
           <div class="exercise-target">${ex.targetReps} reps</div>
         </div>
         ${colsHeader}
-        ${setsHTML}
+        <div class="sets-a"><div class="set-rows">${setsHTML}</div>${rail(ei)}</div>
       </div>
     `;
   }
@@ -3358,8 +3398,8 @@ function renderWorkout() {
 }
 
 // Superset im Training: Runden, in jeder Runde alle Übungen untereinander,
-// ein Haken pro Runde (hängt am Set der ersten Übung). Pause nur nach der Runde.
-function renderSupersetBlock(a, b, colsHeader, chkHTML) {
+// eine Schiene für den ganzen Block. Pause nur nach der Runde.
+function renderSupersetBlock(a, b, colsHeader, rail, blockCls) {
   const members = workoutState.exercises.slice(a, b + 1);
   const rounds = Math.max(...members.map(m => m.sets.length));
   let roundsHTML = '';
@@ -3372,28 +3412,36 @@ function renderSupersetBlock(a, b, colsHeader, chkHTML) {
           <div class="set-row ss-sub ${m.sets[r].done ? 'done' : ''}" id="set-${ei}-${r}">${setWidgetsHTML(m, ei, r)}</div>`;
     }).join('');
     roundsHTML += `
-        <div class="ss-round" id="round-${a}-${r}">
-          <div class="ss-round-subs">${subs}</div>
-          ${members[0].sets[r] ? chkHTML(a, r) : ''}
-        </div>`;
+        <div class="ss-round" id="round-${a}-${r}">${subs}</div>`;
   }
   return `
-      <div class="exercise-block ss-block" id="ex-block-${a}">
+      <div class="exercise-block ss-block${blockCls}" id="ex-block-${a}">
         <div class="exercise-header">
           <span class="ss-tag">Superset</span>
           <div class="exercise-target">${rounds} Sets · ${members[0].restSeconds} s Pause</div>
         </div>
         <div class="ss-names">${members.map(m => m.name).join(' + ')}</div>
         ${colsHeader}
-        ${roundsHTML}
+        <div class="sets-a"><div class="set-rows">${roundsHTML}</div>${rail(a)}</div>
       </div>`;
 }
 
-// Reps- und Gewichts-Stepper eines Sets (ohne Zeilen-Wrapper).
+// Gewichts- und Reps-Stepper eines Sets (ohne Zeilen-Wrapper).
 function setWidgetsHTML(ex, ei, si) {
   const set = ex.sets[si];
   const prevSet = ex.lastSets[si];
+  const wPh = prevSet ? prevSet.weight : '–';
   return `
+          <div class="num-widget weight-widget">
+            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${-(ex.weightStep || 2.5)})">−</button>
+            <input class="num-input${isLongWeight(set.weight, wPh) ? ' long' : ''}" type="number" inputmode="decimal"
+              value="${set.weight}"
+              placeholder="${wPh}"
+              onfocus="setTimeout(() => this.select(), 0)"
+              onchange="setVal(${ei},${si},'weight',this.value)"
+              oninput="setVal(${ei},${si},'weight',this.value)">
+            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${ex.weightStep || 2.5})">+</button>
+          </div>
           <div class="num-widget reps-widget">
             <button class="num-btn" onclick="adjustVal(${ei},${si},'reps',-1)">−</button>
             <input class="num-input" type="number" inputmode="numeric"
@@ -3403,17 +3451,18 @@ function setWidgetsHTML(ex, ei, si) {
               onchange="setVal(${ei},${si},'reps',this.value)"
               oninput="setVal(${ei},${si},'reps',this.value)">
             <button class="num-btn" onclick="adjustVal(${ei},${si},'reps',1)">+</button>
-          </div>
-          <div class="num-widget weight-widget">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${-(ex.weightStep || 2.5)})">−</button>
-            <input class="num-input" type="number" inputmode="decimal"
-              value="${set.weight}"
-              placeholder="${prevSet ? prevSet.weight : '–'}"
-              onfocus="setTimeout(() => this.select(), 0)"
-              onchange="setVal(${ei},${si},'weight',this.value)"
-              oninput="setVal(${ei},${si},'weight',this.value)">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${ex.weightStep || 2.5})">+</button>
           </div>`;
+}
+
+// Ab sechs Zeichen (z. B. 101.25) wird die Gewichtszahl kleiner, damit sie
+// auch im Superset (62 px) ins Feld passt. Ohne Wert zählt der Placeholder.
+function isLongWeight(val, ph) {
+  return String(val === '' || val == null ? ph : val).length >= 6;
+}
+
+function fitWeight(ei, si) {
+  const inp = document.querySelector(`#set-${ei}-${si} .weight-widget .num-input`);
+  if (inp) inp.classList.toggle('long', isLongWeight(inp.value, inp.placeholder));
 }
 
 function isSetCommitted(set) {
@@ -3429,11 +3478,13 @@ function adjustVal(ei, si, field, delta) {
   const row = document.getElementById(`set-${ei}-${si}`);
   const selector = field === 'reps' ? '.reps-widget .num-input' : '.weight-widget .num-input';
   row.querySelector(selector).value = newVal;
+  if (field === 'weight') fitWeight(ei, si);
   onValChangedWithPR(ei, si);
 }
 
 function setVal(ei, si, field, val) {
   workoutState.exercises[ei].sets[si][field] = val === '' ? '' : parseFloat(val) || 0;
+  if (field === 'weight') fitWeight(ei, si);
   onValChangedWithPR(ei, si);
 }
 

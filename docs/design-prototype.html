@@ -107,7 +107,7 @@
 
 /* Zahlen sind in einer Trainings-App der Inhalt — überall Tabellenziffern,
    damit beim Hochzählen nichts springt. */
-.row-m, .step-v, .rest-in-n, .day-m b, .hd-s { font-variant-numeric: tabular-nums; }
+.row-m, .step-v, .day-m b, .hd-s { font-variant-numeric: tabular-nums; }
 
 /* ══════════════ SCHRIFT ══════════════
    Entschieden: Archivo. Die Breitenachse bis 125% macht den athletischen
@@ -352,121 +352,162 @@ body {
 .dot.on { background: var(--tint); box-shadow: 0 0 9px var(--tint); }
 .dots span { font-size: 10.5px; color: var(--text-muted); margin-left: 5px; }
 
-/* ═══ WORKOUT ═══ */
-.ex { padding: 16px 16px 8px; margin-bottom: 13px; }
-.ex-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-.ex-n { font-size: 16.5px; font-weight: var(--t-card-w); letter-spacing: -.02em; }
-.ex-r { font-size: 12.5px; font-weight: 700; color: var(--lime); }
+/* ═══ WORKOUT ═══
+   Variante A „Schiene" (Leo 05.12.2026, LL-80), Maße aus Runde 3
+   (docs/pause-a-proportionen.html, von Leo freigegeben). Geometrie wie die
+   App: Karte ohne Innenabstand, Kopf mit Trennlinie, Zeilen mit 6 px Rand,
+   16 px Seitenrand im Screen. Nur so gelten die gemessenen Breiten beim
+   Portieren (375 px: Gewichtsfeld 65, Wdh-Zahl 32, Schiene 52 sichtbar). */
+#s-workout .body { padding-left: 16px; padding-right: 16px; }
+.ex { margin-bottom: 10px; overflow: hidden; }
+.ex-h { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border-bottom: 1px solid var(--edge); }
+.ex-n { flex: 1; min-width: 0; font-size: 16.5px; font-weight: var(--t-card-w); letter-spacing: -.02em; line-height: 1.3; }
+.ex-r { font-size: 12.5px; font-weight: 700; color: var(--lime); flex-shrink: 0; }
 .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; margin-bottom: 15px; }
 .bar i {
   display: block; height: 100%; border-radius: 4px;
   background: linear-gradient(90deg, var(--lime-lo), var(--lime-hi));
   box-shadow: 0 0 12px var(--lime-glow);
 }
-/* Ohne S1/S2/S3-Spalte: die 32px wandern in die Stepper, damit haben
-   Werte wie „52,5" endlich genug Platz neben den Knöpfen. */
-.slabels { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; margin-bottom: 7px; }
-.slabels div { font-size: 9.5px; font-weight: var(--t-label-w); letter-spacing: var(--t-label-tr); color: var(--text-muted); text-align: center; }
-.set { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; align-items: center; margin-bottom: 9px; }
+
+/* Spaltenköpfe: KG über Gewicht, Reps über Wdh, leer über der Schiene */
+.slabels { display: flex; gap: 8px; padding: 7px 0 5px 6px; }
+.slabels div { font-size: 9.5px; font-weight: var(--t-label-w); letter-spacing: var(--t-label-tr); text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1; }
+/* sl-p 58 = Schiene 66 minus die 8 px Lücke, die schon als gap davor steht */
+.slabels .sl-k { flex: 1; } .slabels .sl-r { flex: 0 0 122px; } .slabels .sl-p { flex: 0 0 58px; }
+.ex.ss .slabels { padding-left: 9px; }
+
+/* Sätze links, Schiene rechts über alle Sätze */
+.sets-a { display: flex; align-items: stretch; }
+.sets-a .rows { flex: 1; min-width: 0; }
+.set { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 6px; border-bottom: 1px solid rgba(255,255,255,.04); }
+.rows > .set:last-child { border-bottom: 0; }
+
+/* ── Stepper: Gewicht links, Wdh rechts (Leo 05.12.: Wdh ändert er öfter,
+   also näher am Daumen). Fläche nach Häufigkeit verteilt: Wdh bekommt die
+   breiten Knöpfe (44), Gewicht die breite Zahl. ── */
 .step {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: stretch;
   background: var(--glass-3);
   border: 1px solid var(--edge-soft);
   border-radius: var(--r-inner);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
-  overflow: hidden;
 }
+.step.kg { flex: 1; min-width: 0; }
+.step.reps { flex: 0 0 122px; }                 /* 1 + 44 + 32 + 44 + 1 */
 .step button {
-  position: relative;
-  appearance: none; border: 0; background: transparent; cursor: pointer;
-  width: 40px; height: 48px; font-size: 19px; font-weight: 500;
+  position: relative; flex-shrink: 0;
+  appearance: none; border: 0; background: transparent; cursor: pointer; padding: 0;
+  height: 48px; font-size: 19px; font-weight: 500;
   color: var(--text-muted); transition: color .15s, background .15s;
 }
+.step.kg button { width: 36px; }
+.step.reps button { width: 44px; }
+.step button:first-child { border-radius: 14px 0 0 14px; }
+.step button:last-child { border-radius: 0 14px 14px 0; }
 .step button:active { color: var(--lime); background: rgba(200,241,53,.09); }
-/* Trefferfläche über die sichtbare Größe hinaus. In 303px Kartenbreite
-   passen keine 44px breiten Buttons neben zwei Werten und der Timer-Spalte
-   — der Knopf bleibt also optisch 40px, ist aber 52×48 antippbar. Der Wert
-   dazwischen ist nicht interaktiv, es überlappt also nichts Klickbares. */
-.step button::after { content: ""; position: absolute; inset: 0 -6px; }
-.step-v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+/* Trefferflächen ohne toten Pixel: Kein overflow: hidden am Stepper, sonst
+   schneidet er die Erweiterung nach außen ab (Beifund 05.12.: in der App
+   43 statt 48 px). Die Lücke Gewicht ↔ Wdh teilen sich die Nachbarn, die
+   Lücke Wdh ↔ Schiene gehört ganz der Schiene. */
+.step button::after { content: ""; position: absolute; top: -6px; bottom: -7px; left: 0; right: 0; }
+.step.kg button:first-child::after { left: -7px; right: -4px; }
+.step.kg button:last-child::after { left: -4px; right: -5px; }
+.step.reps button:first-child::after { left: -5px; }
+.step.reps button:last-child::after { right: -1px; }
+.step-v { flex: 1; min-width: 0; display: grid; place-items: center; white-space: nowrap; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.step-v.long { font-size: 17px; }               /* ab 6 Zeichen, z. B. 101,25 */
 /* ── Ungeloggt = die Ausnahme wird markiert, nicht die Regel (2026-10-13).
    Bei commit-per-default ist fast jeder Set geloggt, eine Tönung für
    "geloggt" sitzt also auf fast allem und trägt kein Signal (die alte
    5-%-Lime-Fläche hat Leo im Training nicht gesehen). Dazu sah der
    Placeholder ("10", "0") wie ein eingetragener Wert aus. Jetzt:
    geloggt = neutral, ungeloggt = gestricheltes Feld, Placeholder stark
-   gedimmt, Gewicht ohne Vorwert als "–". Kein zweites Lime neben dem
-   Haken, der ist die einzige Lime-Fläche pro Zeile. ── */
+   gedimmt, Gewicht ohne Vorwert als "–". Rand bleibt 1 px wie geloggt,
+   damit die Zeile beim ersten Wert nicht springt. ── */
 .step-v.ph { color: var(--text); opacity: .3; font-weight: 500; }
-.set:not(.done) .step, .round:not(.done) .step {
+.set:not(.done) .step {
   background: transparent;
-  border: 1.5px dashed rgba(255,255,255,.24);
+  border: 1px dashed rgba(255,255,255,.28);
   box-shadow: none;
 }
 
-.set, .round {
-  padding: 5px 6px; margin: 0 -6px 9px;
-  border-radius: 17px;
+/* ── Pause-Schiene (ersetzt den Haken, Leo 05.12.2026) ──
+   Der Haken pro Satz (12.10.) war ein bewusstes Experiment: Die Pause war als
+   Reward verpackt, in der Hoffnung, dass Pause drücken selbst zum Reward wird.
+   Dafür haben wir zu einem gewissen Grad eine Inkonsistenz zu Minimal Input in
+   Kauf genommen. Ergebnis: bestätigt, aber nur, solange jede Pause angeklickt
+   wird. Fällt eine aus, fühlt sich die Übung unvollständig an und die ganze
+   Logik fällt zusammen. Darum ist die Inkonsistenz wieder raus: Die Pause ist
+   nur noch Pause, die Reward-Logik ist weg. Ein Knopf pro Übung (Superset:
+   pro Block), der nur die Pause startet und nichts hinterlässt. Gewicht hat
+   das, weil tvrd in erster Linie ein UX-Projekt ist und das hier die
+   wichtigste Interaktion der App. bereit → läuft (Tippen stoppt) → abgelaufen
+   (kurz rot) → bereit. Der Knopf ist 66 px breit (8 Lücke + 52 sichtbar +
+   6 Rand): Ein Fehltipp auf die Schiene startet sichtbar eine Pause, ein Tipp
+   stoppt sie; ein Fehltipp auf Wdh + änderte still den Log. ── */
+.rail {
+  position: relative; flex: 0 0 66px;
+  appearance: none; border: 0; background: transparent; padding: 0; cursor: pointer;
+  font: inherit; color: var(--lime);
 }
-
-/* ── Haken (ersetzt ⏱): Tap = Set bestätigen + Pause starten.
-   Zweiter Tap nimmt den Haken zurück und stoppt die Pause. Archivo hat
-   kein ✓, deshalb SVG. ── */
-.chk {
-  appearance: none; cursor: pointer; padding: 0; position: relative;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: grid; place-items: center;
-  color: rgba(255,255,255,.26);
+.rail-v {
+  position: absolute; top: 6px; bottom: 6px; left: 8px; right: 6px;
+  overflow: hidden; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: var(--glass-3); border: 1px solid var(--edge-soft);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
-  transition: background .2s, color .2s, box-shadow .2s, border-color .2s;
+  transition: transform .18s var(--ease);
 }
-.chk svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.chk.on {
+.rail:active .rail-v { transform: scale(.965); }
+.rail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rail-idle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rail-dur { font-size: 12.5px; font-weight: 750; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.rail-run { display: none; position: relative; z-index: 1; flex-direction: column; align-items: center; gap: 5px; }
+/* Countdown in Sekunden, weil Leo Pausen in Sekunden denkt (05.12.).
+   Höchstens drei Ziffern = 41 px in 52 px Schiene. */
+.rail-t { font-size: 22px; font-weight: 850; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.rail-hint { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+/* Sanduhr: der abgelaufene Teil wird von oben dunkler (Leo 05.12.: „genial") */
+.rail-fill { display: none; position: absolute; left: 0; right: 0; top: 0; height: calc((1 - var(--p, 1)) * 100%); background: rgba(0,0,0,.30); pointer-events: none; transition: height .25s linear; }
+.rail.run .rail-v {
   color: #0a0f00; border-color: transparent;
   background: linear-gradient(168deg, var(--lime-hi), var(--lime-lo));
   box-shadow: var(--glow-lime), inset 0 1px 0 rgba(255,255,255,.45);
 }
-/* Erfolg: kurz eindrücken, überschwingen, Haken zeichnet sich, ein Ring läuft aus. ~400 ms */
-.chk.pop { animation: chk-pop .38s var(--ease); }
-.chk.pop svg path { stroke-dasharray: 22; animation: chk-draw .3s .07s ease-out both; }
-.chk.pop::after {
-  content: ""; position: absolute; inset: -1px; border-radius: 50%;
-  border: 2px solid var(--lime); pointer-events: none;
-  animation: chk-ring .5s ease-out forwards;
-}
-@keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
-@keyframes chk-draw { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
-@keyframes chk-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.75); opacity: 0; } }
+.rail.run .rail-fill { display: block; }
+.rail.run .rail-idle, .rail.end .rail-idle { display: none; }
+.rail.run .rail-run, .rail.end .rail-run { display: flex; }
+.rail.end .rail-v { color: var(--red); background: rgba(255,92,92,.14); border-color: var(--red); box-shadow: none; }
+/* Minimiert = pausiert: Zahl steht, Schiene grau statt Lime */
+.rail.paused .rail-v { color: var(--text-dim); background: var(--glass-3); border-color: var(--edge); box-shadow: none; }
+.rail.paused .rail-fill { background: rgba(0,0,0,.22); }
 
-/* ── Pause inline: fährt direkt unter dem bestätigten Set auf. Es gibt
-   immer nur eine. Abgelaufen = kurz rot, dann fährt sie wieder zu. ── */
-.rest-in {
-  overflow: hidden; max-height: 0; opacity: 0; margin: 0;
-  transition: max-height .32s var(--ease), opacity .22s, margin .32s var(--ease);
-}
-.rest-in.open { max-height: 64px; opacity: 1; margin: -2px 0 11px; }
-.rest-in-box {
-  position: relative; overflow: hidden;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 9px 14px; border-radius: var(--r-inner);
-  background: linear-gradient(158deg, rgba(200,241,53,.15), rgba(200,241,53,.05));
+/* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
+   wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
+   Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
+   endet mit „…" statt umzubrechen, der Chip rückt 4 px an die Uhr. */
+#s-workout .hd-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-chip {
+  position: relative; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  height: 30px; padding: 0 10px 0 8px; margin-right: -4px; border-radius: var(--r-pill); cursor: pointer;
+  appearance: none; font: inherit; color: var(--lime);
+  background: linear-gradient(160deg, rgba(200,241,53,.20), rgba(200,241,53,.07));
   border: 1px solid rgba(200,241,53,.34);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
-  transition: background .2s, border-color .2s;
+  font-size: 14px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  animation: chip-in .25s var(--ease);
 }
-.rest-in-l { font-size: 12px; font-weight: 600; color: var(--text-dim); }
-.rest-in-n { font-size: 20px; font-weight: 800; color: var(--lime); letter-spacing: -.03em; }
-.rest-in-bar {
-  position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
-  background: var(--lime); box-shadow: 0 0 8px var(--lime-glow);
-  transition: width .25s linear;
-}
-.rest-in.done .rest-in-box { border-color: var(--red); background: rgba(255,92,92,.1); }
-.rest-in.done .rest-in-n { color: var(--red); }
+.rest-chip[hidden] { display: none; }
+.rest-chip::after { content: ""; position: absolute; inset: -7px -4px; }
+.rest-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rest-chip.end { color: var(--red); border-color: var(--red); background: rgba(255,92,92,.14); }
+@keyframes chip-in { from { opacity: 0; transform: scale(.9); } }
+/* Genutzt vom Auswahl-Haken im Plan (.sel.pop) */
+@keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
 
-/* ── Superset im Training: ein Block, Runden abwechselnd, ein Haken pro
-   Runde. Pause nur nach der Runde. ── */
+/* ── Superset im Training: ein Block, Runden abwechselnd, eine Schiene für
+   den ganzen Block. Wdh und Schiene sitzen auf demselben Pixel wie bei der
+   Einzelübung, die Einrückung der Runden fängt nur das Gewichtsfeld ab. ── */
 .ex.ss {
   border-color: rgba(200,241,53,.26);
   background: linear-gradient(158deg, rgba(200,241,53,.08), transparent 60%), var(--glass-2);
@@ -477,17 +518,17 @@ body {
   background: linear-gradient(160deg, rgba(200,241,53,.20), rgba(200,241,53,.06));
   border: 1px solid rgba(200,241,53,.28);
 }
-.ss-names { font-size: 16.5px; font-weight: var(--t-card-w); letter-spacing: -.02em; margin: -2px 0 12px; }
+.ex.ss .ex-h { justify-content: space-between; }
+.ss-names { padding: 10px 12px 2px; font-size: 16.5px; font-weight: var(--t-card-w); letter-spacing: -.02em; line-height: 1.3; }
 .round {
-  display: grid; grid-template-columns: 1fr 1fr 44px; column-gap: 8px; row-gap: 5px;
-  padding: 8px 6px; margin-bottom: 10px;
+  margin: 6px -4px 6px 4px; padding: 4px 0; border-radius: var(--r-inner);
   /* Feine Kontur hält die Übungen einer Runde als Paar zusammen */
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
 }
-/* Haken steht im DOM zuerst, damit die automatische Platzierung die
-   Labels und Stepper sauber links daneben stapelt. */
-.round .chk { grid-column: 3; grid-row: 1 / span 4; align-self: center; }
-.rl { grid-column: 1 / 3; font-size: 11.5px; font-weight: 700; color: var(--text-dim); padding-left: 2px; }
+.round .set { border-bottom: 0; padding: 3px 4px 3px 5px; }
+.round .step button::after { top: -3px; bottom: -3px; }
+.round .step.kg button:first-child::after { left: -9px; }   /* bis an den Kartenrand */
+.rl { font-size: 11.5px; font-weight: 700; color: var(--text-dim); padding: 4px 8px 0; }
 .rl span { color: var(--text-muted); font-weight: 500; }
 
 /* ═══ PLAN ═══ */
@@ -640,9 +681,8 @@ body {
 .toast-p.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
-  .chk.pop, .chk.pop svg path, .chk.pop::after, .sel.pop { animation: none; }
-  .chk.pop::after { display: none; }
-  .rest-in, .sheet, .pex { transition: none; }
+  .sel.pop, .rest-chip { animation: none; }
+  .rail-v, .rail-fill, .sheet, .pex { transition: none; }
 }
 
 /* ═══ Untere Leiste im Flow (kein Tab-Bar-Screen) ═══ */
@@ -676,10 +716,6 @@ body {
   width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.22);
 }
 .btn-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Pausierte Satzpause: Zahl steht, Balken grau */
-.rest-in.paused .rest-in-n { color: var(--text-dim); }
-.rest-in.paused .rest-in-bar { background: rgba(255,255,255,.25); box-shadow: none; }
 
 /* ── Mini-Leiste: das minimierte Training, über der Tab-Bar ──
    Tap öffnet das Sheet und setzt die Session fort. */
@@ -1071,83 +1107,72 @@ body {
     <div class="hd" id="wo-hd">
       <span class="grab"></span>
       <button class="btn btn-ico" onclick="minimize()" aria-label="Training minimieren"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
-      <div style="flex:1">
+      <div style="flex:1;min-width:0">
         <div class="hd-t" style="font-size:21px">Schulter &amp; Arme</div>
-        <div class="hd-s">6 / 16 Sets</div>
       </div>
+      <button class="rest-chip" id="rest-chip" hidden onclick="stopRest()" aria-label="Pause stoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg><span id="rest-chip-t"></span></button>
       <div id="wo-clock" style="font-size:13px;color:var(--text-muted);font-variant-numeric:tabular-nums">24:10</div>
     </div>
 
-    <!-- Haken = Set bestätigen + Pause starten. Geloggt kommt von den
-         Werten (commit-per-default), nicht vom Haken: Set 3 bei
-         Schulterdrücken hat Werte, aber keinen Haken. Ungeloggte Sets
-         (gestrichelt) gibt es nur bei Übungen ohne Vorwerte: Placeholder
-         Reps = untere Zielgrenze, Gewicht = "–". -->
+    <!-- Variante A „Schiene" (LL-80): ein Pause-Knopf pro Übung rechts über
+         alle Sätze, Superset: einer pro Block. Kein Haken, kein Satz-Zustand,
+         kein „x / y Sets" (Leo 05.12.: die ganze Reward-Logik fällt).
+         Geloggt kommt weiter von den Werten (commit-per-default). Ungeloggte
+         Sets (gestrichelt) gibt es nur bei Übungen ohne Vorwerte:
+         Placeholder Reps = untere Zielgrenze, Gewicht = "–". -->
     <div class="body flow" id="wo-body">
       <div class="glass ex">
         <div class="ex-h"><span class="ex-n">Schulterdrücken</span><span class="ex-r">8-10 reps</span></div>
-        <div class="slabels"><div>Reps</div><div>KG</div><div></div></div>
-        <div class="set done">
-          <div class="step"><button>−</button><span class="step-v">10</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">22,5</span><button>+</button></div>
-          <button class="chk on" data-rest="120"></button></div>
-        <div class="set done">
-          <div class="step"><button>−</button><span class="step-v">9</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">22,5</span><button>+</button></div>
-          <button class="chk on" data-rest="120"></button></div>
-        <div class="set done">
-          <div class="step"><button>−</button><span class="step-v">8</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">22,5</span><button>+</button></div>
-          <button class="chk" data-rest="120"></button></div>
+        <div class="slabels"><div class="sl-k">KG</div><div class="sl-r">Reps</div><div class="sl-p"></div></div>
+        <div class="sets-a">
+          <div class="rows">
+          <div class="set done"><div class="step kg"><button>−</button><span class="step-v">22,5</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">10</span><button>+</button></div></div>
+          <div class="set done"><div class="step kg"><button>−</button><span class="step-v">22,5</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">9</span><button>+</button></div></div>
+          <div class="set done"><div class="step kg"><button>−</button><span class="step-v">22,5</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">8</span><button>+</button></div></div>
+          </div>
+          <button class="rail" data-rest="120"></button>
+        </div>
       </div>
 
       <div class="glass ex">
         <div class="ex-h"><span class="ex-n">Seitheben</span><span class="ex-r">12-15 reps</span></div>
-        <div class="slabels"><div>Reps</div><div>KG</div><div></div></div>
-        <div class="set done">
-          <div class="step"><button>−</button><span class="step-v">15</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">10</span><button>+</button></div>
-          <button class="chk on" data-rest="90"></button></div>
-        <div class="set done">
-          <div class="step"><button>−</button><span class="step-v">13</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">10</span><button>+</button></div>
-          <button class="chk on" data-rest="90" id="demo-chk"></button></div>
-        <div class="set">
-          <div class="step"><button>−</button><span class="step-v ph">12</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v ph">–</span><button>+</button></div>
-          <button class="chk" data-rest="90"></button></div>
+        <div class="slabels"><div class="sl-k">KG</div><div class="sl-r">Reps</div><div class="sl-p"></div></div>
+        <div class="sets-a">
+          <div class="rows">
+          <div class="set done"><div class="step kg"><button>−</button><span class="step-v">10</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">15</span><button>+</button></div></div>
+          <div class="set done"><div class="step kg"><button>−</button><span class="step-v">10</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">13</span><button>+</button></div></div>
+          <div class="set"><div class="step kg"><button>−</button><span class="step-v ph">–</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v ph">12</span><button>+</button></div></div>
+          </div>
+          <button class="rail" data-rest="90" id="demo-rail"></button>
+        </div>
       </div>
 
       <div class="glass ex ss">
         <div class="ex-h"><span class="ss-tag">Superset</span><span class="ex-r">3 Sets · 60 s Pause</span></div>
         <div class="ss-names">Standing Curl + Rope Pushdown</div>
-        <div class="slabels"><div>Reps</div><div>KG</div><div></div></div>
-        <div class="round done">
-          <button class="chk" data-rest="60"></button>
-          <div class="rl">Standing Curl <span>· 10-12</span></div>
-          <div class="step"><button>−</button><span class="step-v">12</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">12,5</span><button>+</button></div>
-          <div class="rl">Rope Pushdown <span>· 12-15</span></div>
-          <div class="step"><button>−</button><span class="step-v">14</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v">25</span><button>+</button></div>
-        </div>
-        <div class="round">
-          <button class="chk" data-rest="60"></button>
-          <div class="rl">Standing Curl <span>· 10-12</span></div>
-          <div class="step"><button>−</button><span class="step-v ph">10</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v ph">–</span><button>+</button></div>
-          <div class="rl">Rope Pushdown <span>· 12-15</span></div>
-          <div class="step"><button>−</button><span class="step-v ph">12</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v ph">–</span><button>+</button></div>
-        </div>
-        <div class="round">
-          <button class="chk" data-rest="60"></button>
-          <div class="rl">Standing Curl <span>· 10-12</span></div>
-          <div class="step"><button>−</button><span class="step-v ph">10</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v ph">–</span><button>+</button></div>
-          <div class="rl">Rope Pushdown <span>· 12-15</span></div>
-          <div class="step"><button>−</button><span class="step-v ph">12</span><button>+</button></div>
-          <div class="step"><button>−</button><span class="step-v ph">–</span><button>+</button></div>
+        <div class="slabels"><div class="sl-k">KG</div><div class="sl-r">Reps</div><div class="sl-p"></div></div>
+        <div class="sets-a">
+          <div class="rows">
+            <div class="round">
+              <div class="rl">Standing Curl <span>· 10-12</span></div>
+              <div class="set done"><div class="step kg"><button>−</button><span class="step-v">12,5</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">12</span><button>+</button></div></div>
+              <div class="rl">Rope Pushdown <span>· 12-15</span></div>
+              <div class="set done"><div class="step kg"><button>−</button><span class="step-v">25</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v">14</span><button>+</button></div></div>
+            </div>
+            <div class="round">
+              <div class="rl">Standing Curl <span>· 10-12</span></div>
+              <div class="set"><div class="step kg"><button>−</button><span class="step-v ph">–</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v ph">10</span><button>+</button></div></div>
+              <div class="rl">Rope Pushdown <span>· 12-15</span></div>
+              <div class="set"><div class="step kg"><button>−</button><span class="step-v ph">–</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v ph">12</span><button>+</button></div></div>
+            </div>
+            <div class="round">
+              <div class="rl">Standing Curl <span>· 10-12</span></div>
+              <div class="set"><div class="step kg"><button>−</button><span class="step-v ph">–</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v ph">10</span><button>+</button></div></div>
+              <div class="rl">Rope Pushdown <span>· 12-15</span></div>
+              <div class="set"><div class="step kg"><button>−</button><span class="step-v ph">–</span><button>+</button></div><div class="step reps"><button>−</button><span class="step-v ph">12</span><button>+</button></div></div>
+            </div>
+          </div>
+          <button class="rail" data-rest="60"></button>
         </div>
       </div>
 
@@ -1350,8 +1375,8 @@ function openWorkout() {
   paintClock();
   if (!sessionStarted) {
     sessionStarted = true;
-    // Startzustand: Pause läuft unter Seitheben Set 2
-    startRest(document.getElementById('demo-chk'), 90, 26);
+    // Startzustand: Pause läuft bei Seitheben
+    startRest(document.getElementById('demo-rail'), 90, 26);
   } else {
     resumeRest();
   }
@@ -1400,7 +1425,7 @@ function mark(group, btn) {
           .forEach(b => b.classList.toggle('on', b === btn));
 }
 
-/* ═══ Demo-Logik Haken + Superset (nur Prototyp, wird nicht portiert) ═══ */
+/* ═══ Demo-Logik Pause-Schiene + Plan (nur Prototyp, wird nicht portiert) ═══ */
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 // Linien-Stift statt ✏️ (2026-10-13), Stil wie die Tab-Bar-Icons
 const EDIT = '<svg class="ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -1413,33 +1438,28 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2000);
 }
 
-// ── Haken + Inline-Pause ──
+// ── Pause-Schiene (Variante A, LL-80) ──
+// Ein Knopf pro Übung, Superset: pro Block. Tippen startet die Pause, Tippen
+// auf die laufende stoppt sie, Tippen auf eine andere Schiene beendet die
+// laufende und startet die neue. Es gibt immer nur eine Pause.
 let demoFast = false;
-let rest = null;   // { btn, el, total, end, iv } – es gibt immer nur eine Pause
+let rest = null;   // { btn, total, end, iv, left }
+const restChip = document.getElementById('rest-chip');
+const REST_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg>';
 
-document.querySelectorAll('.chk').forEach(b => { b.innerHTML = CHECK; b.onclick = () => toggleChk(b); });
-
-function toggleChk(btn) {
-  if (btn.classList.contains('on')) {
-    btn.classList.remove('on', 'pop');
-    if (rest && rest.btn === btn) stopRest();
-    return;
-  }
-  btn.classList.remove('pop'); void btn.offsetWidth;   // Animation neu starten
-  btn.classList.add('on', 'pop');
-  startRest(btn, demoFast ? 5 : +btn.dataset.rest, 0);
-}
+document.querySelectorAll('.rail').forEach(b => {
+  b.innerHTML = `<span class="rail-v"><span class="rail-fill"></span>` +
+    `<span class="rail-idle">${REST_ICO}<span class="rail-dur">${b.dataset.rest} s</span></span>` +
+    `<span class="rail-run"><span class="rail-t"></span><span class="rail-hint">Stopp</span></span></span>`;
+  b.setAttribute('aria-label', `Pause starten (${b.dataset.rest} s)`);
+  b.onclick = () => (rest && rest.btn === b) ? stopRest() : startRest(b, demoFast ? 5 : +b.dataset.rest, 0);
+});
 
 function startRest(btn, total, elapsed) {
-  stopRest();   // läuft schon eine woanders, fährt sie zu und diese hier auf
-  const el = document.createElement('div');
-  el.className = 'rest-in';
-  el.innerHTML = '<div class="rest-in-box"><span class="rest-in-l">Pause · Haken antippen stoppt</span>' +
-                 '<span class="rest-in-n"></span><i class="rest-in-bar"></i></div>';
-  btn.closest('.set, .round').after(el);
-  void el.offsetHeight;
-  el.classList.add('open');
-  rest = { btn, el, total, end: Date.now() + (total - elapsed) * 1000 };
+  stopRest();
+  btn.classList.remove('end'); restChip.classList.remove('end');
+  btn.classList.add('run');
+  rest = { btn, total, end: Date.now() + (total - elapsed) * 1000 };
   tickRest();
   rest.iv = setInterval(tickRest, 250);
 }
@@ -1447,34 +1467,40 @@ function startRest(btn, total, elapsed) {
 function tickRest() {
   if (!rest) return;
   const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
-  rest.el.querySelector('.rest-in-n').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-  rest.el.querySelector('.rest-in-bar').style.width = (left / rest.total * 100) + '%';
+  const b = rest.btn;
+  b.style.setProperty('--p', left / rest.total);
+  b.querySelector('.rail-t').textContent = left;          // Sekunden, nicht m:ss
+  restChip.hidden = false;
+  document.getElementById('rest-chip-t').textContent = left + ' s';
   if (left <= 0) {
-    clearInterval(rest.iv);
-    const el = rest.el; rest = null;
-    el.classList.add('done');
-    setTimeout(() => collapse(el), 1500);
+    clearInterval(rest.iv); rest = null;
+    b.classList.remove('run'); b.classList.add('end'); restChip.classList.add('end');
+    setTimeout(() => {
+      b.classList.remove('end');
+      if (!rest) { restChip.hidden = true; restChip.classList.remove('end'); }
+    }, 1500);
   }
 }
 
 function stopRest() {
   if (!rest) return;
-  clearInterval(rest.iv); collapse(rest.el); rest = null;
+  clearInterval(rest.iv);
+  rest.btn.classList.remove('run', 'paused');
+  rest = null;
+  restChip.hidden = true;
 }
-
-function collapse(el) { el.classList.remove('open'); setTimeout(() => el.remove(), 340); }
 
 // Minimieren friert die Satzpause ein, Fortsetzen lässt die Restzeit weiterlaufen
 function pauseRest() {
   if (!rest || rest.left != null) return;
   clearInterval(rest.iv);
   rest.left = Math.max(0, rest.end - Date.now());
-  rest.el.classList.add('paused');
+  rest.btn.classList.add('paused');
 }
 function resumeRest() {
   if (!rest || rest.left == null) return;
   rest.end = Date.now() + rest.left; rest.left = null;
-  rest.el.classList.remove('paused');
+  rest.btn.classList.remove('paused');
   tickRest();
   rest.iv = setInterval(tickRest, 250);
 }

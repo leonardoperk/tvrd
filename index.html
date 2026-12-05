@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TVRD">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#101a0b">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -1709,23 +1709,40 @@
      BUGFIXES 2026-12-05 (Leo, iPhone)
      ══════════════════════════════════════════════════════════════════════ */
 
-  /* Oben unscharf auf allen Screens außer Home. Home hat keinen Kopf, alle
-     anderen den Glas-Kopf, und der reichte mit Blur und Tönung bis unter die
-     Statusleiste. Der Blur hatte keine Funktion: Der Kopf sitzt über der
-     Scrollfläche, nicht auf ihr, es läuft nie Inhalt darunter durch. Sticky
-     war aus demselben Grund wirkungslos, und die Kombination sticky +
-     backdrop-filter + Kinder mit eigenem backdrop-filter ist in WebKit
-     fehleranfällig. Darum: kein Blur, nicht sticky, und die Tönung setzt
-     erst unter der Statusleiste ein. Die Statuszone sieht damit aus wie auf
-     Home, der Kopf bleibt als Band erhalten. */
+  /* Oben unscharf auf allen Screens außer Home (LL-79).
+     Erster Anlauf (8e2f1c1): Kopf ohne Blur und nicht sticky. Die Begründung
+     damals war falsch (korrigiert 05.12.): Die Unschärfe kam nicht vom Kopf,
+     sondern von iOS selbst, siehe .edge-strip darunter. Der Blur am Kopf
+     bleibt trotzdem weg, er hatte keine Funktion, unter dem Kopf läuft nie
+     Inhalt durch. Die Tönung beginnt an der Unterkante der Statusleiste,
+     damit es dort keine Kante gibt. */
   .header {
     position: relative;
     backdrop-filter: none; -webkit-backdrop-filter: none;
     background: linear-gradient(180deg,
-      rgba(9,12,9,0) 0,
-      rgba(9,12,9,0) calc(env(safe-area-inset-top) - 12px),
-      rgba(9,12,9,0.78) calc(env(safe-area-inset-top) + 14px),
+      rgba(9,12,9,0) env(safe-area-inset-top),
+      rgba(9,12,9,0.78) calc(env(safe-area-inset-top) + 26px),
       rgba(9,12,9,0.55) 100%);
+  }
+
+  /* Zweiter Anlauf (05.12.): iOS 26 legt über installierte Web-Apps oben
+     einen eigenen Blur (Scroll Edge Effect), nach oben stärker. Darum war
+     der Titel weich und die Unterzeile darunter scharf. Laut Analysen des
+     WebKit-Codes (Community, kein Apple-Dokument) lässt WebKit ihn weg,
+     wenn oben mittig, 4px unter der Kante, ein fixed/sticky Element sitzt,
+     mindestens 90% breit, über 10px hoch, mit deckender background-color.
+     Der Streifen erfüllt das und bleibt unsichtbar: background-clip: text
+     malt die Farbe nur in Text, und er hat keinen. pointer-events: none,
+     Taps gehen durch, WebKit findet ihn trotzdem.
+     Wirkt laut den Berichten nur ohne black-translucent, darum steht die
+     Statusleiste oben im Meta auf default. iOS speichert die Statusleiste
+     beim Hinzufügen zum Home-Bildschirm: Die Änderung greift erst, wenn
+     die App gelöscht und neu hinzugefügt wird (vorher Backup sichern). */
+  .edge-strip {
+    position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 1000;
+    pointer-events: none;
+    background-color: #101a0b;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
   /* Zittern beim Öffnen. Das Dokument soll nie scrollen oder federn, auch
@@ -1739,6 +1756,7 @@
 </style>
 </head>
 <body>
+<div class="edge-strip" aria-hidden="true"></div>
 
 <!-- HOME SCREEN (FOCUS VIEW) -->
 <div class="screen active" id="screen-home">

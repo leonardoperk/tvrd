@@ -10,7 +10,7 @@
 // Bei einem Deploy, der die vorgecachten Dateien ändert (z.B. das Icon),
 // CACHE hochzählen (tvrd-v2, ...). Für reine index.html-Änderungen nicht nötig.
 
-const CACHE = 'tvrd-v1';
+const CACHE = 'tvrd-v2';
 const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg',
   './icon-180.png', './icon-192.png', './icon-512.png'];
 

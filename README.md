@@ -68,9 +68,11 @@ Every decision below exists to reduce something specific I noticed getting in my
 
 **Entering a value commits the set.** No confirm step. A set without a value yet shows a dashed field, so the one thing that still needs input stands out.
 
-**The checkmark starts the rest.** Each row has a `✓`. It doesn't log anything, the values already did that. Tapping it confirms the set with a short animation and starts the rest timer, which slides open right under that set. Tap the `✓` again to stop it. Same single tap the old ⏱ button needed, it just feels better.
+**One tap on the rail starts the rest.** Each exercise has one rest button: a rail along the right side of its sets. It doesn't log anything, the values already did that. Tap it and it empties from the top like an hourglass while the seconds count down. The remaining time also sits in the header next to the workout clock. Tap either one to stop. When the rest is over, the rail flashes red for a moment and is ready for the next set.
 
-**Supersets run as one block.** Two or more exercises back to back, no rest in between. In the workout they show up as rounds: every exercise of a round stacked, one `✓` per round, rest only after the round.
+For a while every set had its own `✓` that started the rest with a small reward animation. That was a deliberate experiment: wrap the rest in a reward and maybe pressing it becomes the reward. It worked, but only as long as I ticked every single one. Skip one and the unticked rows felt unfinished. So the reward went and the inconsistency with minimal input went with it. The button just starts the rest now.
+
+**Supersets run as one block.** Two or more exercises back to back, no rest in between. In the workout they show up as rounds: every exercise of a round stacked, one rest rail for the whole block, rest only after the round.
 
 **Screen stays awake mid-workout** (Wake Lock API), and re-engages automatically if I background the tab. My phone never locks in the middle of a set.
 
@@ -156,6 +158,9 @@ Supersets live here too. Long-press the drag handle of an exercise, check the on
 
 It did inherit the full visual treatment, though. That fell out of doing the design work at the token layer instead of screen by screen.
 
+<img src="docs/plan.png" width="270" alt="Plan mode: the training days of the active plan, one day expanded with its exercises, each with edit and remove">
+
+
 **Plans.** I can keep several plans, but exactly one is active. Home, history and stats only show that one, because a plan follows one goal and tracking two at once splits the focus. The exception is the progression chart, which follows a module across plans. Switching is one tap on the plan name. A new plan starts empty or as a copy and doesn't activate itself, the app asks at the end. Exercises stay modules across plans, so a copy keeps their history and PRs. Periodization across plans isn't a feature of its own, see [working hypotheses](#working-hypotheses).
 
 ---
@@ -221,7 +226,18 @@ flowchart LR
 
 ## Screens
 
+**Training**
+
 <p>
   <img src="docs/overview.png" width="270" alt="Overview: all training days with last volume, trend, and a four-week activity trail">
-  <img src="docs/workout.png" width="270" alt="Workout mode: a superset as one block, first round checked off with the rest timer running right below it, upcoming rounds still dashed">
+  <img src="docs/day-preview.png" width="270" alt="Day preview: the last session of a training day with exercise count, sets, total volume and each exercise's top weight">
+  <img src="docs/workout.png" width="270" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
+</p>
+
+**Stats**
+
+<p>
+  <img src="docs/stats.png" width="270" alt="Stats: progression summary, new PRs in the last four weeks, and consistency">
+  <img src="docs/progression.png" width="270" alt="Progression: each exercise's best set today against four weeks ago, filterable by up, same and down">
+  <img src="docs/consistency.png" width="270" alt="Consistency: trainings per week against the plan, as a twelve-week heatmap">
 </p>

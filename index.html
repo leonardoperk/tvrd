@@ -2910,7 +2910,7 @@ function logActiveRest() {
   }
   showConfirm(
     'Aktive Erholung loggen?',
-    'Heute wird als Erholungstag festgehalten — zählt für Streak & Heatmap, aber nicht als Training.',
+    'Heute wird als Erholungstag festgehalten. Er erscheint im Wochenstreifen und in der Heatmap, zählt aber nicht als Training.',
     () => {
       db.history.unshift({
         id: Date.now().toString(), planId: db.plan.id, dayId: null, dayName: 'Aktive Erholung',

@@ -69,7 +69,7 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 - ✅ Discard by opening the draft and cancelling it, no separate button
 
 **"Some days I'm not training. I still want that to count without pretending it was a workout."**
-- ✅ Active Rest: log today as recovery from Focus View. Counts for streak/heatmap, excluded from PR/progression
+- ✅ Active Rest: log today as recovery from Focus View. Shows in the week strip and the heatmap, never counts as a training, stays out of PRs and progression
 
 ---
 

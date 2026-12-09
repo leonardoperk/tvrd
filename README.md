@@ -10,7 +10,22 @@ https://github.com/user-attachments/assets/1b2cb737-dddd-4aae-87c9-517e63bec5af
 
 > *tvrd* is Bosnian for "hard / tough."
 
-<img src="docs/home.png" width="280" alt="TVRD home screen: the next suggested training day, a rolling 7-day activity strip, and the day's exercises">
+**Training**
+
+<p>
+  <img src="docs/home.png" width="200" alt="Home: the next suggested training day, a rolling 7-day activity strip, and the day's exercises">
+  <img src="docs/overview.png" width="200" alt="Overview: all training days with last volume, trend, and a four-week activity trail">
+  <img src="docs/day-preview.png" width="200" alt="Day preview: the last session of a training day with exercise count, sets, total volume and each exercise's top weight">
+  <img src="docs/workout.png" width="200" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
+</p>
+
+**Stats**
+
+<p>
+  <img src="docs/stats.png" width="200" alt="Stats: progression summary, new PRs in the last four weeks, and consistency">
+  <img src="docs/progression.png" width="200" alt="Progression: each exercise's best set today against four weeks ago, filterable by up, same and down">
+  <img src="docs/consistency.png" width="200" alt="Consistency: trainings per week against the plan, as a twelve-week heatmap">
+</p>
 
 **n=1 by design.** I'm the only user. This isn't a product case study with a user base and dashboards. It's the tool I wanted, built and iterated in the open. What this README covers: the thinking, the built-in restraint, and how it was made.
 
@@ -221,23 +236,3 @@ flowchart LR
 - **Platform APIs:** Wake Lock (screen stays on mid-workout), Vibration (rest-timer alert), installable PWA (standalone, custom home-screen icon).
 - **Deploy:** GitHub Pages with a custom domain via `CNAME`. Push to `main` deploys.
 - **No backend, no auth, no analytics.** By design. See above.
-
----
-
-## Screens
-
-**Training**
-
-<p>
-  <img src="docs/overview.png" width="270" alt="Overview: all training days with last volume, trend, and a four-week activity trail">
-  <img src="docs/day-preview.png" width="270" alt="Day preview: the last session of a training day with exercise count, sets, total volume and each exercise's top weight">
-  <img src="docs/workout.png" width="270" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
-</p>
-
-**Stats**
-
-<p>
-  <img src="docs/stats.png" width="270" alt="Stats: progression summary, new PRs in the last four weeks, and consistency">
-  <img src="docs/progression.png" width="270" alt="Progression: each exercise's best set today against four weeks ago, filterable by up, same and down">
-  <img src="docs/consistency.png" width="270" alt="Consistency: trainings per week against the plan, as a twelve-week heatmap">
-</p>

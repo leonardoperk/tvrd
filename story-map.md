@@ -1,5 +1,5 @@
 # TVRD · User Story Map
-Status quo · Oct 2026 · interactive version: [docs/story-map.html](docs/story-map.html)
+Status quo · Dec 2026 · interactive version: [docs/story-map.html](docs/story-map.html)
 
 **Design principle:** Execution mode (Start Training → Log Training → Finish & Review) is optimized for zero friction and minimal decisions. Tracking is a cost, not the goal. Plan mode (Set Up Plan, Track Progress, Manage Data) is deliberately rougher: I rarely reconfigure, so it gets built out only as real needs surface.
 
@@ -49,7 +49,7 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 - ✅ Focus View (Home): shows the next suggested day directly, no picking required
 - ✅ Suggestion is self-healing: recomputed from whichever day was actually last trained, no manual reset
 - ✅ Direct "Training starten" from Focus View, skips the preview screen entirely
-- ✅ Day's exercises on home: first three visible, the rest behind a toggle. A superset is one line
+- ✅ Day's exercises on home: at least three visible, more if the screen has room, the rest behind a toggle. A superset is one line
 - ✅ Rolling 7-day activity strip, colored by training day type, always filled (never blank at week start)
 - ✅ Today's status on home: "trained" or "active rest logged" chip when applicable
 - ✅ Nudge on home after 3 or more days without training
@@ -66,7 +66,7 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 **"I want to pick up where I left off if I had to stop mid-session."**
 - ✅ Draft-resume takes priority on Focus View whenever an interrupted workout exists
 - ✅ Resume restores timer + all entered values
-- ✅ Discard option to start fresh
+- ✅ Discard by opening the draft and cancelling it, no separate button
 
 **"Some days I'm not training. I still want that to count without pretending it was a workout."**
 - ✅ Active Rest: log today as recovery from Focus View. Counts for streak/heatmap, excluded from PR/progression
@@ -84,27 +84,26 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 - ✅ Reps ±1 stepper: standard input for every exercise, no special-cased modes
 - ✅ Weight stepper (exercise-defined increment, e.g. 2.5 kg for dumbbells, 5 kg for cables)
 - ✅ Direct numeric input also available
-- ✅ Entering a value commits the set. The ✓ only starts the rest, it logs nothing.
+- ✅ Every set starts pre-filled and counts as logged. Same values need no tap at all. Unlogged is the exception and shows dashed
 
 **"I want to rest between sets without losing my phone or my train of thought."**
-- ✅ ✓ per set confirms it with a short animation and starts the rest timer, inline under that set. Duration configurable per exercise.
-- ✅ Vibration + visual alert at zero, tap the ✓ again to stop early
+- ✅ One rest rail per exercise, along the right side of its sets. One tap starts the rest, the rail empties like an hourglass. Duration configurable per exercise
+- ✅ Remaining rest also sits in the header. Tap the rail or the header to stop early. At zero: vibration, the rail flashes red
 - ✅ No rest timer when backfilling a past day
 - ✅ Screen stays awake during the workout (Wake Lock, re-engages after backgrounding)
 
 **"I want to run a superset as one flow."**
-- ✅ One block, rounds alternate the exercises, one ✓ per round, rest only after the round
+- ✅ One block, rounds alternate the exercises, one rest rail for the block, rest only after the round
 - ✅ Superset exercises keep their own history, labelled "· Superset" in PRs and progression
 
 **"I want to know instantly when I hit a personal record."**
 - ✅ ⚡ Weight PR badge on set (debounced, auto-removes)
-- ✅ ⚡ Volume PR badge on set
-- ✅ 🏆 Exercise session PR glow on the whole block
 
 **"I don't want to lose everything if I accidentally close the app mid-workout."**
 - ✅ Auto-save draft on every value change
 - ✅ Self-correcting timer (survives backgrounding)
 - ✅ Abandon confirmation if sets have been logged
+- ✅ Finishing takes two taps: end, then confirm. One tap used to end workouts by accident
 - 💡 Notes per session or per exercise · Pain 2
 - 🚫 RPE (Rate of Perceived Exertion): standard in strength apps, not needed for how I train, and it costs a tap per set. Has to earn its place. · Pain 2
 
@@ -118,10 +117,6 @@ As a user, I want to **end my session and see a summary** in order to feel the s
 - ✅ Summary card: sets, duration, exercises, total volume
 - ✅ Uncommitted sets filtered out, only real work is counted
 
-**"I want to know if today was my best session ever for THIS training day, not some global number."**
-- ✅ Per-day PR detection (best session ever for this day, replaces the old global all-time comparison)
-- ✅ 🏆 icon + pulsing badge naming the day if it's a per-day PR
-
 **"I want to share my session or save a screenshot to show progress."**
 - 💡 Share / export session summary · Pain 0
 
@@ -132,21 +127,22 @@ As a user, I want to **end my session and see a summary** in order to feel the s
 As a user, I want to **see if I'm getting stronger over time** in order to stay motivated and train with purpose.
 
 **"I want to look back at past sessions to remember what I did."**
-- ✅ Full session history of the active plan under Statistik → Verlauf (collapsible, set pills per exercise)
+- ✅ Every session opens from the consistency heatmap or the home week strip. No separate history list
 - ✅ Tap a trained day in the home week strip to jump straight to that session
 
-**"I want to know my all-time best weight and volume per exercise."**
-- ✅ PRs tab: max weight + best set volume per exercise
+**"I want to know my all-time best weight per exercise."**
+- ✅ PRs: max weight per exercise, newest first. New in the last four weeks on top
 
 **"I want a chart that shows whether my lifts are going up over time."**
-- ✅ Progression tab: weight over time + volume over time (hand-rolled SVG charts)
-- ✅ Exercise selector to switch between movements
+- ✅ Stats overview: progression summary, new PRs in the last four weeks, consistency at a glance
+- ✅ Progression: each exercise's best set today against four weeks ago, filterable by up, same and down
+- ✅ Tap an exercise for its detail: max-weight chart with PRs marked, best value, last ten sessions
 - ✅ A module's chart runs across plans: the periodization lives in the modules, so the cycle stays visible after a plan switch
 
 **"I want to see how consistently I'm training, broken down by day, so I stay accountable."**
-- ✅ Konsistenz: 16-week heatmap, color-coded by training day type with a legend
+- ✅ Konsistenz: 12-week heatmap, color-coded by training day type with a legend
 - ✅ Distinct neutral color for Aktive Erholung entries
-- ✅ Avg sessions/week · current streak · total sessions
+- ✅ Trainings per week against the plan: last 7 days, average per week, weeks on target
 
 ---
 
@@ -156,7 +152,7 @@ As a user, I want my **training history to always be there** in order to never l
 
 **"I want the app to save everything automatically. I shouldn't have to think about it."**
 - ✅ Auto-save to localStorage on every change (stable key: `tvrd_db`, never changes)
-- ✅ Versioned schema with sequential migrations. v2 moved exercises out of the days into a shared module catalog, old backups get migrated on import
+- ✅ Versioned schema with sequential migrations, currently v3: v2 moved exercises into a shared module catalog, v3 added plans. Old backups get migrated on import
 - ✅ Custom domain `tvrd.app`: bookmark / URL changes no longer look like data loss
 - ✅ Works offline (service worker: fresh page when online, last cached version when not)
 

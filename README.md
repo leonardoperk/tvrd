@@ -217,7 +217,7 @@ flowchart LR
 
   subgraph Deploy["🚀  Deployment"]
     direction LR
-    Git["git push"] --> Pages["GitHub Pages"] --> CNAME["CNAME"] --> Domain["tvrd.app"]
+    Git["pull request + check"] --> Pages["GitHub Pages"] --> CNAME["CNAME"] --> Domain["tvrd.app"]
   end
 
   Client -.backup / restore.-> JSON["JSON export / import<br/>(manual, dated file)"]
@@ -234,5 +234,5 @@ flowchart LR
 - **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v3: v2 turned exercises into shared modules, v3 added plans). Backup and restore via JSON file (manual).
 - **Charts:** hand-rolled inline SVG, no charting library.
 - **Platform APIs:** Wake Lock (screen stays on mid-workout), Vibration (rest-timer alert), installable PWA (standalone, custom home-screen icon).
-- **Deploy:** GitHub Pages with a custom domain via `CNAME`. Push to `main` deploys.
+- **Deploy:** GitHub Pages with a custom domain via `CNAME`. Every merge to `main` deploys. Changes reach `main` through a pull request that has to pass a check.
 - **No backend, no auth, no analytics.** By design. See above.

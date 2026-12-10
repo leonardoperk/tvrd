@@ -1,0 +1,68 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context: constraints an agent cannot infer by reading the code.
+context: |
+  tvrd is a personal gym tracker: a PWA for one user, built for the iPhone at 375 px width, dark theme.
+  The UI is German. Specs, artifacts, tests, new code comments, commits and pull requests are English.
+  Quote UI text in German, exactly as the app shows it.
+
+  Product principle: logging with minimal input. For every change that touches logging, ask first
+  whether it reduces the taps needed. Entries count as logged by default. Confirming each entry
+  was considered and rejected.
+
+  Module identity: the same movement with the same parameters is one exercise module with one
+  shared history. Different parameters make a different module.
+
+  Data lives only in localStorage under the key tvrd_db. The key never changes. A change to the
+  stored shape needs a migration in migrateDB and scenarios for data that already exists.
+
+  Specs are cut by feature: one capability per feature, named in English kebab-case. A change may
+  touch several capabilities. Existing behaviour is not documented after the fact. A spec grows
+  only through changes.
+
+  When a change gets specs: a Jira story (a new function or an extension) does. A bug does not,
+  unless the fix changes a scenario. Pure visual tuning at token level, refactoring, docs and
+  tooling get no change at all.
+
+  Jira (project LL) holds the reason for a change, the product owner's decisions and the status.
+  The specs hold the behaviour.
+
+  Visual design is settled in docs/design-prototype.html before specs are written. Specs record
+  the settled behaviour, not visual values.
+
+# Per-artifact rules. Every rule is quoted: an unquoted ": " would turn the item into a
+# key/value pair and OpenSpec would drop the whole list for that artifact.
+rules:
+  proposal:
+    - "Name the Jira key together with its title in the first sentence of Why."
+    - "List what the change leaves out under a 'Non-goals' heading inside What Changes."
+    - "If the change touches logging, state the number of taps before and after."
+  specs:
+    - "Describe behaviour the user can observe on the phone. No function names, no CSS, no storage details unless the requirement is about stored data."
+    - "Per requirement cover the normal case, every case where two reasonable people would expect different outcomes, and every case that touches existing data or a running or paused workout."
+    - "Stop adding scenarios when one more would neither change what gets built nor need a decision from the product owner."
+    - "Never choose between two readings of a criterion. Put the open reading to the product owner as a question and wait for the answer."
+    - "Use concrete values in scenarios, for example days A, B, C, instead of general wording."
+    - "Choose scenario names to last. A scenario cannot be renamed through a delta later."
+    - "Quote German UI text exactly, in quotation marks."
+  design:
+    - "Record the product owner's reason for each product decision, with its date."
+    - "State whether the shape of the stored data changes. If it does, describe the migration."
+    - "State whether precached assets change. Only then is the CACHE constant in sw.js bumped."
+  tasks:
+    - "Add one Playwright test per scenario in tests/<capability>.spec.js, named exactly like the scenario and grouped under its requirement."
+    - "Run the tests with npm test before a task is checked off."
+    - "Add a task that checks the story map (docs/story-map.html and story-map.md) and updates it in the same change if a card is affected."
+    - "Add a task that verifies the result by screenshot at 375 px width."
+
+# Advisory guidance for the apply and archive operations.
+operations:
+  apply:
+    guidance:
+      - "Port UI from docs/design-prototype.html. Do not design in index.html."
+      - "Record the product owner's reason for a product decision as a code comment at the place it applies."
+      - "Run npm test and report the result before marking tasks as done."
+  archive:
+    guidance:
+      - "After syncing the specs, run openspec validate --all --strict and report the result."

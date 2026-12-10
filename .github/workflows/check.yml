@@ -1,0 +1,29 @@
+name: check
+
+# Runs on every pull request, without path filters: the ruleset on main requires
+# this check, and a skipped run would leave a pull request waiting forever.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm install -g @fission-ai/openspec@2.3.0
+      - name: Specs are valid
+        run: openspec validate --all --strict
+      - name: Tests pass
+        run: npx playwright test

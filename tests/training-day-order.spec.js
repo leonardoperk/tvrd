@@ -97,7 +97,17 @@ test.describe('Feedback while a day is being moved', () => {
     await dragTo(page, f, 'above', 'B');
     await f.up();
     await expect(page.locator('#plan-days .plan-day-block.landed .plan-day-name')).toHaveText('C');
+    expect(await markRuns(page)).toBe(true);
     expect(await dayNames(page)).toEqual(['A', 'C', 'B']);
+    await dropped(page);
+
+    // The mark is also there with reduced motion, only without the fade.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const again = await hold(page, 'B');
+    await dragTo(page, again, 'above', 'C');
+    await again.up();
+    await expect(page.locator('#plan-days .plan-day-block.landed .plan-day-name')).toHaveText('B');
+    expect(await markRuns(page)).toBe(true);
   });
 
   test('Open day is open again after the drop', async ({ page }) => {
@@ -196,7 +206,13 @@ test.describe('Reordering while a workout is paused', () => {
     await page.locator('#mini').tap();
     await expect(page.locator('#screen-workout .exercise-name')).toHaveText(['Übung B']);
     await expect(page.locator('#screen-workout .set-row')).toHaveCount(3);
-    await expect(page.locator('#screen-workout .set-row.done')).toHaveCount(2);
+    const logged = page.locator('#screen-workout .set-row.done');
+    await expect(logged).toHaveCount(2);
+    // the values of the two logged sets, as seeded in helpers.js
+    await expect(logged.nth(0).locator('.weight-widget .num-input')).toHaveValue('50');
+    await expect(logged.nth(0).locator('.reps-widget .num-input')).toHaveValue('10');
+    await expect(logged.nth(1).locator('.weight-widget .num-input')).toHaveValue('55');
+    await expect(logged.nth(1).locator('.reps-widget .num-input')).toHaveValue('8');
   });
 });
 
@@ -205,6 +221,11 @@ async function gapOrder(page) {
   return page.locator('#plan-days').evaluate(list => [...list.children]
     .filter(c => !c.classList.contains('lift'))
     .map(c => c.classList.contains('plan-day-ph') ? 'gap' : c.querySelector('.plan-day-name').textContent));
+}
+
+/** True while the marked day really shows its mark: the class alone would also pass with the animation switched off. */
+async function markRuns(page) {
+  return page.locator('#plan-days .plan-day-block.landed').evaluate(el => getComputedStyle(el).animationName === 'plan-day-landed');
 }
 
 async function openKonsistenz(page) {

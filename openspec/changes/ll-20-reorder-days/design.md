@@ -31,7 +31,9 @@ The interaction was settled in `docs/design-prototype.html` (Plan screen) on 202
 
 ### 1. Press and hold on the day header, then drag
 
-A pointer down on the day header, outside its buttons, starts a timer of 300 ms. When it fires, the day lifts and follows the finger. Movement of more than 8 px before that cancels the timer, so the list scrolls as usual. A release before that is the tap that opens or closes the day.
+A touch on the day header, outside its buttons, starts a timer of 300 ms. When it fires, the day lifts and follows the finger. Movement of more than 8 px before that cancels the timer, so the list scrolls as usual. A release before that is the tap that opens or closes the day.
+
+The gesture is built on touch events, like the existing exercise drag, which is proven on the product owner's iPhone. The design prototype uses pointer events. A consequence: with a mouse a day cannot be moved. The app is built for the iPhone and the specs do not ask for it.
 
 Product owner, 2026-12-11: chose "Halten und ziehen" over a grip in the day header and over a separate sort mode. His model is moving apps on the iPhone, "aber nicht so lange" (2026-12-10). The hold time of 0.3 s is accepted and will be judged on the phone: "passt werde es testen".
 
@@ -47,7 +49,7 @@ Product owner, 2026-12-11: "die interaktion muss inuitiv sein. das ist jetzt erf
 
 ### 3. Feedback is visual
 
-While a day is held, the list gets a state class that hides all day bodies, a placeholder in the day's colour marks the target, the lifted card is positioned absolutely inside the list, and the other days slide to their new place. After the drop the moved card gets a short mark, only if the order changed.
+While a day is held, the list gets a state class that hides all day bodies, a placeholder in the day's colour marks the target, the lifted card is positioned absolutely inside the list, and the other days slide to their new place. After the drop the moved card gets a short mark, only if the order changed. With the system setting for reduced motion the mark stays and only its fade goes: the ring holds for the same time and is then gone.
 
 The list is not re-rendered during the drag. On drop the array `db.plan.days` is reordered, saved, and the Plan tab is rendered again with the same days open as before. The click that follows a drag must not toggle the day.
 
@@ -81,7 +83,7 @@ Product owner, 2026-12-10, on why the colour belongs to the day: his current hyp
 
 Product owner, 2026-12-11: "es gibt max 7 tage. eine woche ist ein zyklus. kein 8ter tag oder farbe." And on the full plan: "wenn alle 7 tage befüllt, kann kein neuer hinzugefügt werden." With 7 days and 7 colours a free colour always exists.
 
-While the active plan holds 7 or more days, the "+" button in the Plan tab is not rendered. The dialog "Trainingstag hinzufügen" checks the limit again before it saves, so no other path adds an eighth day.
+While the active plan holds 7 or more days, the "+" button in the Plan tab is hidden. The dialog "Trainingstag hinzufügen" checks the limit again before it saves, so no other path adds an eighth day.
 
 Why the button disappears instead of staying visible: a disabled button or a message like a toast would need an explanation, and the product owner wants functions that need no description (decision 2). Alternatives considered: a disabled "+" and a toast on tap. Both keep a control on screen that does nothing. Product owner, 2026-12-11, on the missing button: "ja so machen wir das. verlangt eben die intuition die ich impliziere durch diese implementierung."
 
@@ -103,7 +105,7 @@ None change. Only `index.html` is edited, so `CACHE` in `sw.js` is not bumped.
 
 - [Touch behaviour on the iPhone is untested: hold against scroll, the prevented `touchmove`, the text selection callout on a long press] → Manual test on the iPhone before the merge. Playwright runs Chromium only.
 - [With 7 collapsed days the last header may sit under the tab bar at 812 px height, and there is no auto-scroll] → Check at 375 x 812 with 7 days. If the last day cannot be reached, scroll the list to its top on lift or add auto-scroll at the edges.
-- [A hold on the header competes with its edit and delete buttons] → Pointer downs on buttons never start the timer.
+- [A hold on the header competes with its edit and delete buttons] → Touches on buttons never start the timer.
 - [An unintended reorder while scrolling] → The 8 px threshold cancels the hold. A drop at the original position changes nothing and shows no mark.
 - [The colour mapping after the migration differs from today for someone] → It cannot for plans with up to 7 days. Tests load data in the old shape and compare the colours by position.
 

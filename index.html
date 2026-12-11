@@ -1219,7 +1219,9 @@
   .plan-day-block.landed { animation: plan-day-landed 0.9s var(--ease); }
   @media (prefers-reduced-motion: reduce) {
     .plan-day-block, .plan-day-block.holding, .plan-day-block.lift.settle { transition: none; }
-    .plan-day-block.landed { animation: none; }
+    /* The mark stays, only its fade goes: the ring holds for the same time
+       and is then gone. Without it the drop would give no feedback at all. */
+    .plan-day-block.landed { animation-timing-function: steps(1, end); }
   }
 
   .exercise-block, .focus-preview, .history-session, .chart-wrap,

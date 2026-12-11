@@ -70,7 +70,7 @@ function makeDb({ days = ['A', 'B', 'C'], version = 4, history = [], otherPlans 
           // two logged sets, one open
           sets: [
             { reps: 10, weight: 50, done: true },
-            { reps: 10, weight: 50, done: true },
+            { reps: 8, weight: 55, done: true },
             { reps: '', weight: '', done: false },
           ],
           lastSets: [],

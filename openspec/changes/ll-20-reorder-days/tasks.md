@@ -29,7 +29,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 5. At most 7 days per plan
 
-- [x] 5.1 Do not render the "+" button in the Plan tab while the active plan holds 7 or more days, and check the limit again when the dialog "Trainingstag hinzufügen" saves. Record the product owner's reason (design.md, decision 7) as a code comment. Verify with the 3 tests of "A plan has at most 7 training days" in `tests/training-day-limit.spec.js`.
+- [x] 5.1 Hide the "+" button in the Plan tab while the active plan holds 7 or more days, and check the limit again when the dialog "Trainingstag hinzufügen" saves. Record the product owner's reason (design.md, decision 7) as a code comment. Verify with the 3 tests of "A plan has at most 7 training days" in `tests/training-day-limit.spec.js`.
 - [x] 5.2 Check `docs/story-map.html` and `story-map.md` for the Plan card: reordering days, the fixed colour per day and the limit of 7. Update both in this change if the card is affected, and regenerate `docs/story-map.png` only if the content changed. Verify by opening the story map and reading the card.
 
 ## 6. Integration

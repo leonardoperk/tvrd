@@ -723,7 +723,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sel.pop, .rest-chip { animation: none; }
   .rail-v, .rail-fill, .sheet, .pex { transition: none; }
-  .pday.landed { animation: none; }
+  /* Die Markierung bleibt, nur das Ausblenden entfällt: der Ring steht gleich
+     lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
+  .pday.landed { animation-timing-function: steps(1, end); }
 }
 
 /* ═══ Untere Leiste im Flow (kein Tab-Bar-Screen) ═══ */

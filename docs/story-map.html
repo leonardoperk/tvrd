@@ -217,6 +217,8 @@
       <div class="fc built">Add exercise with sets, target reps, weight step &amp; rest duration</div>
       <div class="fc built">Edit or remove any exercise. Removing it from a day keeps its history</div>
       <div class="fc built">Drag to reorder exercises within a day (a superset moves as one block, its exercises reorder only inside it)</div>
+      <div class="fc built">Press and hold a day to move it in the plan. The suggested next day and the statistics follow the new order at once</div>
+      <div class="fc built">A day keeps its colour wherever it moves. A plan holds at most 7 days: a week is one cycle</div>
     </div>
 
     <div class="sub-block">
@@ -412,7 +414,7 @@
     <div class="sub-block">
       <div class="sub-story-text">"I want the app to save everything automatically. I shouldn't have to think about it."</div>
       <div class="fc built">Auto-save to localStorage on every change (stable key: <code>tvrd_db</code>, never changes)</div>
-      <div class="fc built">Versioned schema with sequential migrations, currently v3: v2 moved exercises into a shared module catalog, v3 added plans. Old backups get migrated on import</div>
+      <div class="fc built">Versioned schema with sequential migrations, currently v4: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day. Old backups get migrated on import</div>
       <div class="fc built">Custom domain <code>tvrd.app</code>: bookmark / URL changes no longer look like data loss</div>
       <div class="fc built">Works offline (service worker: fresh page when online, last cached version when not)</div>
     </div>

@@ -21,6 +21,8 @@ As a user, I want to **set up a training plan** in order to structure my workout
 - ✅ Add exercise with sets, target reps, weight step & rest duration
 - ✅ Edit or remove any exercise. Removing it from a day keeps its history
 - ✅ Drag to reorder exercises within a day (a superset moves as one block, its exercises reorder only inside it)
+- ✅ Press and hold a day to move it in the plan. The suggested next day and the statistics follow the new order at once
+- ✅ A day keeps its colour wherever it moves. A plan holds at most 7 days: a week is one cycle
 
 **"I want to reuse an exercise in another day without typing it in again."**
 - ✅ Exercises are modules: a searchable picker adds an existing one to another day, history stays shared
@@ -152,7 +154,7 @@ As a user, I want my **training history to always be there** in order to never l
 
 **"I want the app to save everything automatically. I shouldn't have to think about it."**
 - ✅ Auto-save to localStorage on every change (stable key: `tvrd_db`, never changes)
-- ✅ Versioned schema with sequential migrations, currently v3: v2 moved exercises into a shared module catalog, v3 added plans. Old backups get migrated on import
+- ✅ Versioned schema with sequential migrations, currently v4: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day. Old backups get migrated on import
 - ✅ Custom domain `tvrd.app`: bookmark / URL changes no longer look like data loss
 - ✅ Works offline (service worker: fresh page when online, last cached version when not)
 

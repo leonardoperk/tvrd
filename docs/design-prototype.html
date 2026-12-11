@@ -546,6 +546,46 @@ body {
 .pday-tg { color: var(--text-muted); font-size: 10px; }
 .pday-b { padding: 4px 14px 14px; }
 
+/* Tage umsortieren (LL-20, Variante "Halten und ziehen", Leo 11.12.): Tag-Kopf
+   0,3 s halten, die Karte hebt sich, dann ziehen. Vorbild ist das Verschieben
+   von Apps am iPhone, nur kürzer. Die Farbe gehört zum Tag und wandert mit
+   (Leo 10.12.: These, dass man so intuitiv lernt, welche Farbe welches Training
+   ist). Rückmeldung während der Geste: Karte hebt sich und leuchtet in der
+   Tagesfarbe, die Nachbarn rücken, die gestrichelte Lücke zeigt den Zielplatz.
+   Keine Hinweiszeile über der Liste (Leo 11.12.): Die Interaktion soll intuitiv
+   sein, das macht sie auffindbar. Ein Hinweis für etwas, das intuitiv sein
+   soll, wäre das Anti-Pattern. tvrd soll generell ohne Beschreibung auskommen. */
+.pday-list { position: relative; }
+.pday { transition: transform .2s var(--ease), box-shadow .2s, opacity .2s; }
+.pday-h { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pday.holding { transform: scale(.975); transition: transform .3s linear; }
+/* Beim Anheben klappen alle Tage ein, damit die ganze Reihenfolge ins Bild passt */
+.pday-list.collapsed .pday-b { display: none; }
+.pday-list.collapsed .pday.open .pday-h { border-bottom-color: transparent; }
+.pday.lift {
+  position: absolute; left: 0; right: 0; z-index: 5; margin: 0; cursor: grabbing;
+  transform: scale(1.035);
+  background:
+    linear-gradient(158deg, color-mix(in srgb, var(--tint) 22%, transparent), transparent 70%),
+    linear-gradient(158deg, rgba(30,36,32,.92), rgba(16,20,18,.96));
+  box-shadow:
+    0 20px 44px -10px rgba(0,0,0,.9),
+    0 0 0 1px color-mix(in srgb, var(--tint) 60%, transparent),
+    0 0 36px -6px color-mix(in srgb, var(--tint) 50%, transparent);
+}
+.pday.lift.settle { transform: scale(1); transition: top .18s var(--ease), transform .18s var(--ease), box-shadow .18s; }
+.pday-list.dragging .pday:not(.lift) { opacity: .7; }
+.pday-ph {
+  margin-bottom: 13px; border-radius: var(--r-card);
+  border: 1.5px dashed color-mix(in srgb, var(--tint) 70%, transparent);
+  background: color-mix(in srgb, var(--tint) 9%, transparent);
+}
+@keyframes pday-landed {
+  0%   { box-shadow: var(--lift-1), 0 0 0 1.5px var(--tint), 0 0 34px -2px color-mix(in srgb, var(--tint) 70%, transparent); }
+  100% { box-shadow: var(--lift-1), 0 0 0 1.5px transparent, 0 0 34px -2px transparent; }
+}
+.pday.landed { animation: pday-landed .9s var(--ease); }
+
 .pex {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 6px; margin: 0 -6px;
@@ -683,6 +723,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sel.pop, .rest-chip { animation: none; }
   .rail-v, .rail-fill, .sheet, .pex { transition: none; }
+  /* Die Markierung bleibt, nur das Ausblenden entfällt: der Ring steht gleich
+     lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
+  .pday.landed { animation-timing-function: steps(1, end); }
 }
 
 /* ═══ Untere Leiste im Flow (kein Tab-Bar-Screen) ═══ */
@@ -1203,6 +1246,7 @@ body {
       </div>
     </div>
     <div class="body">
+      <div class="pday-list" id="pday-list">
       <div class="glass pday open" id="pday" style="--tint:#ff8a4c">
         <div class="pday-h">
           <div style="flex:1"><div class="pday-n">Schulter &amp; Arme</div><div class="pday-m">6 Übungen · 19 Sets</div></div>
@@ -1233,6 +1277,7 @@ body {
       <div class="glass pday" style="--tint:#5ac8f0"><div class="pday-h"><div style="flex:1"><div class="pday-n">Beine</div><div class="pday-m">6 Übungen · 26 Sets</div></div><span class="pday-tg">▼</span></div></div>
       <div class="glass pday" style="--tint:#b07cf0"><div class="pday-h"><div style="flex:1"><div class="pday-n">Rücken</div><div class="pday-m">7 Übungen · 21 Sets</div></div><span class="pday-tg">▼</span></div></div>
       <div class="glass pday" style="--tint:#ffb84d"><div class="pday-h"><div style="flex:1"><div class="pday-n">Rumpf</div><div class="pday-m">3 Übungen · 9 Sets</div></div><span class="pday-tg">▼</span></div></div>
+      </div>
     </div>
   </section>
 
@@ -1574,6 +1619,106 @@ function pick(row, on) {
   if (on) { const s = row.querySelector('.sel'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
   document.getElementById('ss-create').disabled = picked().length < 2;
 }
+
+// ── Plan: Tage umsortieren (LL-20) ──
+// Tag-Kopf halten hebt die Karte an, danach folgt sie dem Finger. Bewegt sich
+// der Finger vor Ablauf der Haltezeit, ist es Scrollen und nichts hebt sich.
+const dayList = document.getElementById('pday-list');
+const DAY_HOLD_MS = 300;   // Leo 11.12.: passt, wird am iPhone getestet. Bei Übungen sind es 450 ms.
+let dayPend = null, dayDrag = null;
+
+function cancelDayPend() {
+  if (!dayPend) return;
+  clearTimeout(dayPend.t); dayPend.card.classList.remove('holding'); dayPend = null;
+}
+// Nachbarn gleiten an ihren neuen Platz, statt zu springen
+function flipDays(mutate) {
+  const els = [...dayList.children].filter(c => c !== dayDrag.card);
+  const before = new Map(els.map(c => [c, c.getBoundingClientRect().top]));
+  mutate();
+  els.forEach(c => {
+    const d = before.get(c) - c.getBoundingClientRect().top;
+    if (!d) return;
+    c.style.transition = 'none'; c.style.transform = `translateY(${d}px)`;
+    c.getBoundingClientRect();
+    c.style.transition = 'transform .2s cubic-bezier(.32,.72,0,1), opacity .2s'; c.style.transform = '';
+  });
+}
+// grabY: wo der Finger aufgesetzt hat. Daraus der Abstand zur Kartenkante,
+// damit die Karte nach dem Einklappen unter dem Finger bleibt.
+function liftDay(card, e, grabY) {
+  const off = Math.max(10, Math.min(grabY - card.getBoundingClientRect().top, 52));
+  const order = [...dayList.querySelectorAll('.pday')];
+  dayList.classList.add('collapsed', 'dragging');
+  const ph = document.createElement('div');
+  ph.className = 'pday-ph';
+  ph.style.height = card.offsetHeight + 'px';
+  ph.style.setProperty('--tint', card.style.getPropertyValue('--tint'));
+  dayList.insertBefore(ph, card);
+  dayDrag = { card, ph, off, order };
+  card.style.top = ph.offsetTop + 'px';
+  card.classList.add('lift');
+  moveDay(e);
+  if (navigator.vibrate) navigator.vibrate(12);   // am iPhone gibt es das für Web-Apps nicht
+}
+function moveDay(e) {
+  const lr = dayList.getBoundingClientRect(), h = dayDrag.card.offsetHeight;
+  let top = e.clientY - lr.top - dayDrag.off;
+  top = Math.max(-10, Math.min(dayList.offsetHeight - h + 10, top));
+  dayDrag.card.style.top = top + 'px';
+  const mid = top + h / 2;
+  let before = null;
+  for (const s of dayList.querySelectorAll('.pday')) {
+    if (s !== dayDrag.card && mid < s.offsetTop + s.offsetHeight / 2) { before = s; break; }
+  }
+  let cur = dayDrag.ph.nextElementSibling;
+  if (cur === dayDrag.card) cur = cur.nextElementSibling;
+  if (cur !== before) flipDays(() => dayList.insertBefore(dayDrag.ph, before));
+}
+function dropDay() {
+  const d = dayDrag;
+  d.card.classList.add('settle');
+  d.card.style.top = d.ph.offsetTop + 'px';
+  setTimeout(() => {
+    dayList.insertBefore(d.card, d.ph);
+    d.ph.remove();
+    d.card.classList.remove('lift', 'settle');
+    d.card.style.top = '';
+    dayList.classList.remove('collapsed', 'dragging');
+    dayDrag = null;
+    const changed = [...dayList.querySelectorAll('.pday')].some((c, i) => c !== d.order[i]);
+    if (changed) {
+      d.card.classList.add('landed');
+      d.card.addEventListener('animationend', () => d.card.classList.remove('landed'), { once: true });
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+    // verschobenen Tag im Bild halten
+    const body = dayList.closest('.body'), cr = d.card.getBoundingClientRect(), br = body.getBoundingClientRect();
+    if (cr.top < br.top + 8) body.scrollTop -= br.top + 8 - cr.top;
+  }, 190);
+}
+
+dayList.addEventListener('pointerdown', e => {
+  const head = e.target.closest('.pday-h');
+  if (!head || dayDrag || dayPend || e.button > 0 || selecting()) return;
+  const card = head.closest('.pday');
+  dayPend = { card, x: e.clientX, y: e.clientY, last: e };
+  card.classList.add('holding');
+  dayPend.t = setTimeout(() => { const p = dayPend; cancelDayPend(); liftDay(p.card, p.last, p.y); }, DAY_HOLD_MS);
+});
+window.addEventListener('pointermove', e => {
+  if (dayDrag) { if (!dayDrag.card.classList.contains('settle')) moveDay(e); return; }
+  if (!dayPend) return;
+  dayPend.last = e;
+  if (Math.hypot(e.clientX - dayPend.x, e.clientY - dayPend.y) > 8) cancelDayPend();
+});
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => {
+  cancelDayPend();
+  if (dayDrag && !dayDrag.card.classList.contains('settle')) dropDay();
+}));
+dayList.addEventListener('contextmenu', e => { if (e.target.closest('.pday-h')) e.preventDefault(); });
+// Solange eine Karte angehoben ist, darf die Liste unter dem Finger nicht scrollen
+document.addEventListener('touchmove', e => { if (dayDrag) e.preventDefault(); }, { passive: false });
 
 // ── Erstellen: weichen Sets oder Pause ab, gebündelt im Sheet fragen ──
 const sheetOv = document.getElementById('sheet-ov');

@@ -1180,6 +1180,48 @@
     opacity: 0.75; height: 1.5px;
   }
 
+  /* ─── REORDER TRAINING DAYS (LL-20) ───────────────────────────────────
+     Ported from docs/design-prototype.html. Feedback while a day is held:
+     the card lifts and glows in the day's colour, all days collapse to their
+     headers so the whole order fits on screen, the other days make room and
+     a dashed gap marks where the day will land. After the drop the moved
+     day is marked briefly. */
+  .plan-days { position: relative; }
+  .plan-day-block { transition: transform 0.2s var(--ease), box-shadow 0.2s, opacity 0.2s; }
+  .plan-day-header { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .plan-day-block.holding { transform: scale(0.975); transition: transform 0.3s linear; }
+  .plan-days.collapsed .plan-day-body { display: none; }
+  .plan-day-block.lift {
+    position: absolute; left: 0; right: 0; z-index: 5; margin: 0;
+    transform: scale(1.035);
+    background:
+      linear-gradient(158deg, color-mix(in srgb, var(--day-color, transparent) 22%, transparent), transparent 70%),
+      linear-gradient(158deg, rgba(30,36,32,0.92), rgba(16,20,18,0.96));
+    box-shadow:
+      0 20px 44px -10px rgba(0,0,0,0.9),
+      0 0 0 1px color-mix(in srgb, var(--day-color, transparent) 60%, transparent),
+      0 0 36px -6px color-mix(in srgb, var(--day-color, transparent) 50%, transparent);
+  }
+  .plan-day-block.lift.settle {
+    transform: scale(1);
+    transition: top 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s;
+  }
+  .plan-days.dragging .plan-day-block:not(.lift) { opacity: 0.7; }
+  .plan-day-ph {
+    margin-bottom: 8px; border-radius: var(--radius);
+    border: 1.5px dashed color-mix(in srgb, var(--day-color, transparent) 70%, transparent);
+    background: color-mix(in srgb, var(--day-color, transparent) 9%, transparent);
+  }
+  @keyframes plan-day-landed {
+    0%   { box-shadow: var(--lift-1), 0 0 0 1.5px var(--day-color), 0 0 34px -2px color-mix(in srgb, var(--day-color) 70%, transparent); }
+    100% { box-shadow: var(--lift-1), 0 0 0 1.5px transparent, 0 0 34px -2px transparent; }
+  }
+  .plan-day-block.landed { animation: plan-day-landed 0.9s var(--ease); }
+  @media (prefers-reduced-motion: reduce) {
+    .plan-day-block, .plan-day-block.holding, .plan-day-block.lift.settle { transition: none; }
+    .plan-day-block.landed { animation: none; }
+  }
+
   .exercise-block, .focus-preview, .history-session, .chart-wrap,
   .stat-card, .finish-stat { border-radius: var(--radius); }
   .preview-ex-item { border-radius: var(--radius); }
@@ -1894,7 +1936,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
       </button>
     </div>
-    <button class="btn-icon" onclick="showAddDayModal()" title="Tag hinzufügen">+</button>
+    <button class="btn-icon" id="plan-add-day" onclick="showAddDayModal()" title="Tag hinzufügen">+</button>
   </div>
   <div class="scroll-area" id="plan-body"></div>
 </div>
@@ -2091,7 +2133,12 @@
 // ─── STATE ────────────────────────────────────────────────────────────────────
 
 const DB_KEY = 'tvrd_db';         // stable forever — never change this key
-const CURRENT_VERSION = 3;        // bump when schema changes, add migration below
+const CURRENT_VERSION = 4;        // bump when schema changes, add migration below
+
+// A plan holds at most 7 training days. Product owner (2026-12-11): a week is
+// one cycle, so there is no eighth day and no eighth colour. The colour pool
+// (DAY_PALETTE) has the same size, so a free colour always exists.
+const MAX_PLAN_DAYS = 7;
 
 function migrateDB(db) {
   // Each block runs only once per user, in order.
@@ -2139,6 +2186,18 @@ function migrateDB(db) {
     });
     delete db.plan;
     db.version = 3;
+  }
+
+  // v4: the colour belongs to the day, no longer to its position in the plan
+  // (LL-20). Every day stores its slot in the colour pool. A day keeps the
+  // colour it showed before: the slot of its position at this moment. Applies
+  // to all plans, not only the active one. Idempotent: a day that already has
+  // a slot is left alone.
+  if (db.version < 4) {
+    Object.values(db.plans || {}).forEach(p => (p.days || []).forEach((d, i) => {
+      if (!Number.isInteger(d.color)) d.color = i % MAX_PLAN_DAYS;
+    }));
+    db.version = 4;
   }
 
   return db;
@@ -2461,9 +2520,26 @@ const DAY_PALETTE = ['#c8f135','#7ec8e3','#ff8a5c','#c77dff','#ffb84d','#4caf50'
 const REST_COLOR = '#666';
 const OTHER_PLAN_COLOR = '#a3aaa1';   // Training in einem anderen Plan (Wochenstreifen)
 
+// The colour belongs to the day and stays with it when the day moves in the
+// plan. Product owner (2026-12-10): colour and training day go together, his
+// current hypothesis is that the user then learns intuitively which colour is
+// which training. The day stores a slot in the pool, not the colour value, so
+// the palette can be tuned later without touching stored data.
 function getDayColor(dayId) {
   const i = db.plan.days.findIndex(d => d.id === dayId);
-  return i === -1 ? REST_COLOR : DAY_PALETTE[i % DAY_PALETTE.length];
+  if (i === -1) return REST_COLOR;
+  const slot = db.plan.days[i].color;
+  return DAY_PALETTE[(Number.isInteger(slot) ? slot : i) % DAY_PALETTE.length];
+}
+
+// Slot for a new day: the lowest one no other day in the same plan uses.
+// Product owner (2026-12-11): no colour logic of its own is needed, "das kann
+// plump sein", what matters is that colour and day belong together. Free means
+// free within the plan, all plans share the one pool.
+function freeDayColor(plan) {
+  const used = new Set(plan.days.map(d => d.color));
+  for (let s = 0; s < MAX_PLAN_DAYS; s++) if (!used.has(s)) return s;
+  return plan.days.length % MAX_PLAN_DAYS;
 }
 
 // ─── DATUM ────────────────────────────────────────────────────────────────────
@@ -3005,6 +3081,10 @@ function startBacklogWorkout(dayId) {
 // wird der chronologisch nächste Tag, einen anderen zu wählen ist also eine
 // bewusste Eingabe. (2) Sonst stünde der übersprungene Tag so lange oben,
 // bis man ihn macht, bei bewusstem Auslassen schnell eine Woche.
+// The rule "the day after the last trained one" always reads the plan order as
+// it is now, also when the last trained day itself was moved (LL-20). Product
+// owner (2026-12-11): "im plan mode lege ich die reihenfolge fest. falls ich
+// diese ändere wird dies sofot die neue reihenfolgenlogik."
 function getSuggestedDayId() {
   const days = db.plan.days;
   if (!days.length) return null;
@@ -3895,6 +3975,163 @@ function onExDragEnd() {
   renderPlan(dayId);
 }
 
+// ─── REORDER TRAINING DAYS (LL-20) ────────────────────────────────────────────
+// Press and hold a day header, then drag. The product owner chose this on
+// 2026-12-11 over a grip in the header and over a separate sort mode. His model
+// is moving apps on the iPhone, only shorter (2026-12-10).
+// No hint text explains the interaction. Product owner (2026-12-11): "die
+// interaktion muss inuitiv sein. das ist jetzt erfüllt. das macht sie dann
+// einfach zu finden. eine hinweiszeile wäre das anti-pattern dazu."
+// The day of a running or paused workout can be moved like any other. Its lock
+// covers the content only: a content change would not take effect in the
+// running workout, the order takes effect immediately (accepted 2026-12-11).
+// Vibration is a bonus where the browser has it. iOS Safari does not, so the
+// visual feedback carries the criterion.
+const DAY_HOLD_MS = 300;   // accepted 2026-12-11, to be judged on the phone. Exercise handles hold 450 ms.
+let dayPend = null;        // a finger rests on a day header, the hold timer runs
+let dayDrag = null;        // a day is lifted
+let dayDragEndedAt = 0;
+
+function cancelDayPend() {
+  if (!dayPend) return;
+  clearTimeout(dayPend.timer);
+  dayPend.card.classList.remove('holding');
+  dayPend = null;
+}
+
+// The other days slide to their new place instead of jumping.
+function flipPlanDays(mutate) {
+  const els = [...dayDrag.list.children].filter(c => c !== dayDrag.card);
+  const before = new Map(els.map(c => [c, c.getBoundingClientRect().top]));
+  mutate();
+  els.forEach(c => {
+    const d = before.get(c) - c.getBoundingClientRect().top;
+    if (!d) return;
+    c.style.transition = 'none';
+    c.style.transform = `translateY(${d}px)`;
+    c.getBoundingClientRect();
+    c.style.transition = '';
+    c.style.transform = '';
+  });
+}
+
+// grabY is where the finger first touched. It gives the distance to the card's
+// edge, so the card stays under the finger after the list has collapsed.
+function liftPlanDay(card, y, grabY) {
+  const list = document.getElementById('plan-days');
+  const off = Math.max(10, Math.min(grabY - card.getBoundingClientRect().top, 52));
+  const openIds = [...list.querySelectorAll('.plan-day-body.open')].map(b => b.id.slice(3));
+  const order = [...list.querySelectorAll('.plan-day-block')].map(c => c.dataset.dayId);
+  list.classList.add('collapsed', 'dragging');
+  const ph = document.createElement('div');
+  ph.className = 'plan-day-ph';
+  ph.style.height = card.offsetHeight + 'px';
+  ph.style.setProperty('--day-color', card.style.getPropertyValue('--day-color'));
+  list.insertBefore(ph, card);
+  dayDrag = { list, card, ph, off, order, openIds, settling: false };
+  card.style.top = ph.offsetTop + 'px';
+  card.classList.add('lift');
+  movePlanDay(y);
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
+function movePlanDay(y) {
+  const { list, card, ph, off } = dayDrag;
+  const h = card.offsetHeight;
+  let top = y - list.getBoundingClientRect().top - off;
+  top = Math.max(-10, Math.min(list.offsetHeight - h + 10, top));
+  card.style.top = top + 'px';
+  const mid = top + h / 2;
+  let before = null;
+  for (const s of list.querySelectorAll('.plan-day-block')) {
+    if (s !== card && mid < s.offsetTop + s.offsetHeight / 2) { before = s; break; }
+  }
+  let cur = ph.nextElementSibling;
+  if (cur === card) cur = cur.nextElementSibling;
+  if (cur !== before) flipPlanDays(() => list.insertBefore(ph, before));
+}
+
+function dropPlanDay() {
+  const d = dayDrag;
+  d.settling = true;
+  d.card.classList.add('settle');
+  d.card.style.top = d.ph.offsetTop + 'px';
+  setTimeout(() => {
+    const movedId = d.card.dataset.dayId;
+    const ids = [...d.list.children].filter(c => c !== d.card)
+      .map(c => c === d.ph ? movedId : c.dataset.dayId);
+    const changed = ids.some((id, i) => id !== d.order[i]);
+    if (changed) {
+      // The new order applies at once to everything that follows the plan
+      // order: the suggested next day and the order of days in the statistics.
+      db.plan.days = ids.map(id => db.plan.days.find(day => day.id === id));
+      saveDB();
+    }
+    dayDrag = null;
+    dayDragEndedAt = Date.now();
+    renderPlan();
+    d.openIds.forEach(id => {
+      const body = document.getElementById('pd-' + id);
+      const toggle = document.getElementById('pdt-' + id);
+      if (body) body.classList.add('open');
+      if (toggle) toggle.classList.add('open');
+    });
+    if (!changed) return;
+    const card = document.querySelector(`#plan-days .plan-day-block[data-day-id="${movedId}"]`);
+    if (!card) return;
+    card.classList.add('landed');
+    card.addEventListener('animationend', () => card.classList.remove('landed'), { once: true });
+    if (navigator.vibrate) navigator.vibrate(8);
+    // keep the moved day in view
+    const area = document.getElementById('plan-body');
+    const cr = card.getBoundingClientRect(), ar = area.getBoundingClientRect();
+    if (cr.top < ar.top + 8) area.scrollTop -= ar.top + 8 - cr.top;
+  }, 190);
+}
+
+(function initPlanDayDrag() {
+  const area = document.getElementById('plan-body');
+  area.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { cancelDayPend(); return; }
+    const head = e.target.closest('.plan-day-header');
+    // Buttons in the header keep their own tap, they never start a hold.
+    if (!head || e.target.closest('button')) return;
+    if (planSel || drag || gesture || dayDrag || dayPend) return;
+    const card = head.closest('.plan-day-block');
+    const t = e.touches[0];
+    dayPend = { card, x: t.clientX, y: t.clientY, lastY: t.clientY };
+    card.classList.add('holding');
+    dayPend.timer = setTimeout(() => {
+      const p = dayPend;
+      cancelDayPend();
+      liftPlanDay(p.card, p.lastY, p.y);
+    }, DAY_HOLD_MS);
+  }, { passive: true });
+  // Not passive: while a day is lifted the list must not scroll under the
+  // finger. Before the hold time is over, movement means scrolling and
+  // nothing lifts.
+  area.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (dayDrag) {
+      if (e.cancelable) e.preventDefault();
+      if (!dayDrag.settling) movePlanDay(t.clientY);
+      return;
+    }
+    if (!dayPend) return;
+    dayPend.lastY = t.clientY;
+    if (Math.hypot(t.clientX - dayPend.x, t.clientY - dayPend.y) > MOVE_PX) cancelDayPend();
+  }, { passive: false });
+  const end = e => {
+    cancelDayPend();
+    if (!dayDrag || dayDrag.settling) return;
+    if (e.cancelable) e.preventDefault();   // no tap on the header after a drag
+    dropPlanDay();
+  };
+  area.addEventListener('touchend', end);
+  area.addEventListener('touchcancel', end);
+  area.addEventListener('contextmenu', e => { if (e.target.closest('.plan-day-header')) e.preventDefault(); });
+})();
+
 // ─── SUPERSET-AUSWAHL ─────────────────────────────────────────────────────────
 // Long-Press auf den Griff einer Einzelübung: alle Einzelübungen des Tages
 // bekommen einen Haken statt Griff, die gedrückte ist vorausgewählt.
@@ -4163,9 +4400,18 @@ function backToSSEdit() {
 }
 
 function renderPlan(expandDayId) {
+  // A render replaces the day cards, so a hold or drag still in progress ends
+  // here. Otherwise its touchend would never arrive and the state would stick.
+  cancelDayPend();
+  dayDrag = null;
   const body = document.getElementById('plan-body');
   const days = db.plan.days;
   document.getElementById('plan-name').textContent = db.plan.name;
+  // A full plan offers no "+". The button disappears instead of staying
+  // disabled or answering with a message: both would need an explanation, and
+  // the product owner wants functions that need no description (2026-12-11:
+  // "verlangt eben die intuition die ich impliziere durch diese implementierung").
+  document.getElementById('plan-add-day').style.display = days.length >= MAX_PLAN_DAYS ? 'none' : '';
 
   if (!days.length) {
     body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">Noch keine Trainingstage. Tippe + oben rechts.</div></div>`;
@@ -4237,7 +4483,7 @@ function renderPlan(expandDayId) {
       : `<button class="add-exercise-btn" onclick="showAddExerciseModal('${day.id}')">＋ Übung hinzufügen</button>`;
 
     return `
-      <div class="plan-day-block${locked ? ' locked' : ''}" style="--day-color:${getDayColor(day.id)}">
+      <div class="plan-day-block${locked ? ' locked' : ''}" data-day-id="${day.id}" style="--day-color:${getDayColor(day.id)}">
         <div class="plan-day-header" onclick="togglePlanDay('pd-${day.id}')">
           <div class="plan-day-titles">
             <div class="plan-day-name">${day.name}</div>
@@ -4262,7 +4508,7 @@ function renderPlan(expandDayId) {
   body.innerHTML = `
     <div class="plan-section">
       <div class="plan-section-title">${days.length} Trainingstage · ${totalEx} Übungen</div>
-      ${daysHTML}
+      <div class="plan-days" id="plan-days">${daysHTML}</div>
     </div>
     <div class="plan-advanced" id="plan-advanced">
       <button class="plan-advanced-toggle" onclick="togglePlanAdvanced()">
@@ -4296,6 +4542,8 @@ function togglePlanAdvanced() {
 }
 
 function togglePlanDay(id) {
+  // The tap that ends a hold or a drag of the day is not a toggle.
+  if (dayDrag || Date.now() - dayDragEndedAt < 400) return;
   const body = document.getElementById(id);
   const toggle = document.getElementById('pdt-' + id.replace('pd-',''));
   body.classList.toggle('open');
@@ -4640,7 +4888,10 @@ function saveDayModal() {
     renderPlan();
     showToast('Tag aktualisiert');
   } else {
-    db.plan.days.push({ id: 'd' + Date.now(), name, exercises: [] });
+    // The "+" is gone while the plan is full (see renderPlan). This check
+    // keeps every other path from adding an eighth day.
+    if (db.plan.days.length >= MAX_PLAN_DAYS) { closeModal('modal-day'); return; }
+    db.plan.days.push({ id: 'd' + Date.now(), name, color: freeDayColor(db.plan), exercises: [] });
     saveDB();
     closeModal('modal-day');
     renderPlan();

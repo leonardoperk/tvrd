@@ -21,9 +21,12 @@ context: |
   touch several capabilities. Existing behaviour is not documented after the fact. A spec grows
   only through changes.
 
-  When a change gets specs: a Jira story (a new function or an extension) does. A bug does not,
-  unless the fix changes a scenario. Pure visual tuning at token level, refactoring, docs and
-  tooling get no change at all.
+  When a change gets specs: a Jira story (a new function, an extension or a new design) does. A
+  bug does not, unless the fix changes a scenario. Small visual tuning, refactoring, docs and
+  tooling get no change at all. Small means: the value of an existing token changes (a colour, a
+  spacing, a font size). No element is added, removed or moved. A new design for a screen or for
+  the whole app is a story, also when no function changes. Its specs record what the user sees
+  and can do, not visual values.
 
   Jira (project LL) holds the reason for a change, the product owner's decisions and the status.
   The specs hold the behaviour.

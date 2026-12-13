@@ -41,9 +41,10 @@ Everything that is not UI is English: specs, tests, new code comments, commits a
 
 Changes are specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec), pinned to version 2.3.0. Specs live in `openspec/specs/`, one capability per feature. The rules for the spec documents are in `openspec/config.yaml`.
 
-- A story (a new function or an extension) gets a change with specs.
+- A story (a new function, an extension or a new design) gets a change with specs.
 - A bug does not, unless the fix changes a scenario.
-- Pure visual tuning at token level, refactoring, docs and tooling get no change.
+- Small visual tuning, refactoring, docs and tooling get no change. Small means: the value of an existing token changes (a colour, a spacing, a font size). No element is added, removed or moved.
+- A new design for a screen or for the whole app is a story, also when no function changes. Its specs record what the user sees and can do, not visual values.
 - Existing behaviour is not documented after the fact. A spec grows only through changes.
 
 Never choose between two readings of a criterion. Put the question to the product owner.

@@ -1798,10 +1798,13 @@ function openExEdit(row) {
     ${inSS ? '<div class="sheet-note">Sets und Pause gelten für das ganze Superset.</div>' : ''}
     <div class="sheet-btns"><button class="btn-t alert" id="xe-del">Entfernen</button><button class="btn-p" id="xe-ok">Speichern</button></div>`, PDAY_C);
   $('xe-del').onclick = () => { closeSheet(); removeEx(row); };
+  // The same required fields as in "Neue Übung": saving waits for them.
+  const req = ['xe-name', 'xe-sets', 'xe-reps'].map($).filter(Boolean);
+  req.forEach(f => { f.oninput = () => { $('xe-ok').disabled = req.some(x => !x.value.trim()); }; });
   $('xe-ok').onclick = () => {
     const name = $('xe-name').value.trim();
-    if (!name) return;
-    const next = { name, reps: $('xe-reps').value.trim() || d.reps, step: $('xe-step').value.trim() };
+    if ($('xe-ok').disabled) return;
+    const next = { name, reps: $('xe-reps').value.trim(), step: $('xe-step').value.trim() };
     if (!inSS) { next.sets = Math.max(1, parseInt($('xe-sets').value) || +d.sets); next.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
     const apply = msg => { Object.assign(d, next); renderRow(row); paintDayMeta(); closeSheet(); toast(msg); };
     // A new name alone is the same exercise and never asks (rule of the app).
@@ -1962,6 +1965,8 @@ function openDayEdit() {
     <div class="sheet-btns"><button class="btn-t alert" id="de-del">Tag löschen</button><button class="btn-p" id="de-ok">Speichern</button></div>`, PDAY_C);
   $('de-del').onclick = () => ask({ t: 'Tag löschen?', p: `„${esc(cur)}" und alle zugehörigen Übungen werden entfernt.`, no: 'Abbrechen', yes: 'Löschen',
     onYes: () => { closeSheet(); toast('Demo: der Tag bleibt stehen'); } });
+  // As in "Neuer Tag": saving waits for a name.
+  $('de-name').oninput = () => { $('de-ok').disabled = !$('de-name').value.trim(); };
   $('de-ok').onclick = () => {
     const name = $('de-name').value.trim();
     if (!name) return;

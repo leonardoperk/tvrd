@@ -30,6 +30,13 @@ test.describe('A rail marks what belongs to a training day', () => {
       expect(await h.railColour(rows.nth(i))).toBe(await h.poolColour(page, i + 1));
     }
   });
+
+  test('Sheet without a day carries no rail', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await page.locator('#screen-plan .addrow', { hasText: /^Tag$/ }).tap();
+    await expect(h.sheet(page)).toContainText('Neuer Tag');
+    expect(await h.railColour(h.sheet(page))).toBeNull();
+  });
 });
 
 test.describe('One filled main action per screen', () => {
@@ -106,6 +113,15 @@ test.describe('Red means attention', () => {
     await expect(display).toBeVisible();
     expect(h.isRed((await h.paint(display))[0])).toBe(true);
   });
+
+  test('Deleting is a red word', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await h.editDay(page, 'A');
+    const word = h.sheet(page).getByText('Tag löschen', { exact: true });
+    await expect(word).toBeVisible();
+    expect(h.isRed(await h.textColour(word))).toBe(true);
+    expect(await h.isFilled(word)).toBe(false);
+  });
 });
 
 test.describe('Dashed means not logged', () => {
@@ -117,6 +133,56 @@ test.describe('Dashed means not logged', () => {
     for (const [i, dashed] of [false, false, true].entries()) {
       for (const field of await sets.nth(i).locator('.step').all()) expect(await h.isDashed(field)).toBe(dashed);
     }
+  });
+});
+
+// The active plan "P" and a second plan "Q".
+const twoPlans = { days: ['A', 'B', 'C'], otherPlans: [{ id: 'p2', name: 'Q', days: ['X', 'Y'] }] };
+
+test.describe('Adding is a row with a plus and a word', () => {
+  test('Plan list adds a plan through a row', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb(twoPlans));
+    await h.openPlanList(page);
+    const last = h.sheet(page).locator('.rows > *').last();
+    await expect(last).toHaveText('Plan');
+    await expect(last.locator('svg')).toBeVisible();
+    expect(await h.isFilled(last)).toBe(false);
+    // it is a row of the list: as wide as the rows of the plans
+    expect((await last.boundingBox()).width).toBe((await h.planRow(page, 'P').boundingBox()).width);
+  });
+});
+
+test.describe('The app asks only where something is lost', () => {
+  test('Deleting a plan asks with two equal answers', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb(twoPlans));
+    await h.openPlanList(page);
+    await h.planRow(page, 'Q').getByLabel('Plan bearbeiten').tap();
+    await h.sheet(page).getByText('Plan löschen', { exact: true }).tap();
+    const answers = h.question(page).locator('button');
+    await expect(answers).toHaveCount(2);
+    const [keep, del] = [answers.nth(0), answers.nth(1)];
+    await expect(del).toHaveText('Löschen');
+    const [a, b] = [await keep.boundingBox(), await del.boundingBox()];
+    expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
+    expect(a.height).toBe(b.height);
+    expect(await h.isFilled(keep)).toBe(false);
+    expect(await h.isFilled(del)).toBe(false);
+    expect((await h.paint(keep))[0]).toBe((await h.paint(del))[0]);
+    expect(h.isRed(await h.textColour(del))).toBe(true);
+    expect(h.isRed(await h.textColour(keep))).toBe(false);
+  });
+});
+
+test.describe('A sheet opened from a sheet leads back', () => {
+  test('Neuer Plan leads back to the plan list', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb(twoPlans));
+    await h.openPlanList(page);
+    await h.sheet(page).locator('.rows > *').last().tap();
+    await expect(h.sheet(page).locator('.sheet-t')).toHaveText('Neuer Plan');
+    await h.sheet(page).locator('.sheet-t').getByLabel('Zurück').tap();
+    await expect(h.sheet(page).locator('.sheet-t')).toHaveText('Pläne');
+    await expect(h.planRow(page, 'P')).toBeVisible();
+    await expect(h.planRow(page, 'Q')).toBeVisible();
   });
 });
 
@@ -144,5 +210,14 @@ test.describe('Active states are neutral', () => {
       const other = page.locator('#tabbar .tab', { hasText: name });
       await expect.poll(async () => (await h.paint(other))[0]).toBe('rgba(0, 0, 0, 0)');
     }
+  });
+
+  test('Active plan is marked neutral', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb(twoPlans));
+    await h.openPlanList(page);
+    await expect(h.planRow(page, 'P')).toContainText('Aktiv');
+    await expectNeutralMark(page, h.planRow(page, 'P').locator('.mark'));
+    // the plan that is not active carries no mark
+    expect((await h.paint(h.planRow(page, 'Q').locator('.mark')))[0]).toBe('rgba(0, 0, 0, 0)');
   });
 });

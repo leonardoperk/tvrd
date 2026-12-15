@@ -389,51 +389,7 @@
   .btn-secondary:active { background: var(--border); }
 
   /* PLAN EDITOR */
-  .plan-section { margin-bottom: 26px; }
-  .plan-section-title {
-    font-size: var(--fs-micro); font-weight: 700; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: var(--tr-label);
-    margin-bottom: 10px; padding: 0 2px;
-  }
   /* Farbakzent links wie in der Übersicht — derselbe Tag sieht überall gleich aus. */
-  .plan-day-block {
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-left: 3px solid var(--day-color, rgba(255,255,255,0.13));
-    border-radius: 14px;
-    margin-bottom: 8px; overflow: hidden;
-  }
-  .plan-day-header {
-    padding: 13px 12px 13px 14px; display: flex; align-items: center; gap: 8px;
-    cursor: pointer; border-bottom: 1px solid transparent;
-    transition: border-color 0.2s;
-  }
-  .plan-day-header.open { border-bottom-color: rgba(255,255,255,0.07); }
-  .plan-day-titles { flex: 1; min-width: 0; }
-  .plan-day-name {
-    font-size: var(--fs-md); font-weight: 700;
-    letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .plan-day-meta {
-    font-size: var(--fs-xs); color: var(--text-muted);
-    line-height: var(--lh-snug); margin-top: 1px;
-  }
-  .plan-day-btn {
-    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-    background: transparent; border: none; color: var(--text-muted);
-    font-size: var(--fs-sm); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s, color 0.15s;
-  }
-  .plan-day-btn:active { background: var(--surface2); color: var(--text); }
-  .plan-day-btn.danger:active { color: var(--red); }
-  .plan-day-toggle {
-    color: var(--text-muted); font-size: var(--fs-micro);
-    transition: transform 0.22s; flex-shrink: 0; padding-left: 2px;
-  }
-  .plan-day-toggle.open { transform: rotate(180deg); }
-  .plan-day-body { display: none; padding: 4px 14px 12px; }
-  .plan-day-body.open { display: block; }
 
   .plan-exercise-row {
     display: flex; align-items: center; gap: 8px;
@@ -485,25 +441,6 @@
   .add-exercise-btn:active { background: rgba(255,255,255,0.07); color: var(--text); }
 
   /* ERWEITERT — eingeklappter Bereich für Backup & Plan-Reset */
-  .plan-advanced {
-    margin-top: 26px; border-top: 1px solid var(--border); padding-top: 16px;
-  }
-  .plan-advanced-toggle {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; height: 40px; background: none; border: none;
-    color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600;
-    font-family: inherit; letter-spacing: var(--tr-base); cursor: pointer;
-    transition: color 0.15s;
-  }
-  .plan-advanced-toggle:active { color: var(--text); }
-  .plan-advanced-chevron { font-size: 9px; transition: transform 0.22s ease; }
-  .plan-advanced.open .plan-advanced-chevron { transform: rotate(180deg); }
-  .plan-advanced-body { display: none; padding-top: 12px; }
-  .plan-advanced.open .plan-advanced-body { display: block; }
-  .plan-advanced-hint {
-    font-size: var(--fs-xs); color: var(--text-muted);
-    line-height: var(--lh-body); margin-bottom: 12px;
-  }
 
   /* MODAL */
   .modal-overlay {
@@ -689,12 +626,12 @@
   }
   .plan-exercise-row.picked .plan-sel svg { opacity: 1; }
   .plan-sel.pop { animation: chk-pop 0.34s var(--ease); }
-  .plan-day-body.selecting .plan-exercise-row[data-solo] { cursor: pointer; }
-  .plan-day-body.selecting .plan-exercise-row[data-solo] .drag-handle { display: none; }
-  .plan-day-body.selecting .plan-exercise-row[data-solo] .plan-sel { display: flex; }
-  .plan-day-body.selecting .plan-ex-edit,
-  .plan-day-body.selecting .plan-ex-delete { visibility: hidden; }
-  .plan-day-body.selecting .plan-ss-box { opacity: 0.35; pointer-events: none; }
+  .pday-b.selecting .plan-exercise-row[data-solo] { cursor: pointer; }
+  .pday-b.selecting .plan-exercise-row[data-solo] .drag-handle { display: none; }
+  .pday-b.selecting .plan-exercise-row[data-solo] .plan-sel { display: flex; }
+  .pday-b.selecting .plan-ex-edit,
+  .pday-b.selecting .plan-ex-delete { visibility: hidden; }
+  .pday-b.selecting .plan-ss-box { opacity: 0.35; pointer-events: none; }
   .plan-sel-hint { font-size: var(--fs-xs); font-weight: 600; color: var(--accent); padding: 8px 0 4px; }
   .plan-sel-actions { display: flex; gap: 10px; margin-top: 10px; }
   .plan-sel-actions .btn-secondary { flex: 1; }
@@ -800,82 +737,23 @@
   /* ─── GLAS ────────────────────────────────────────────────────────────
      Die Lichtkante oben (::before) ist das, was Glas von „dunkles Rechteck"
      unterscheidet — sie simuliert eine Kante, die Licht fängt. */
-  .plan-day-block, .stat-card, .chart-wrap, .history-session, .modal {
+  .stat-card, .chart-wrap, .history-session, .modal {
     position: relative;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: var(--lift-1);
   }
-  .plan-day-block::before, .stat-card::before, .chart-wrap::before, .history-session::before, .modal::before {
+  .stat-card::before, .chart-wrap::before, .history-session::before, .modal::before {
     content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
     background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
     pointer-events: none; z-index: 1;
   }
 
   /* Karten, die vorher Volltonfarbe hatten, auf Glas ziehen */
-  .plan-day-block {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
   /* Der Farbstreifen links wird zur getönten Fläche: die Tagesfarbe
      durchzieht die ganze Karte und leuchtet aus der Oberkante. */
   /* Im Planeditor identifiziert die Farbe den Tag — sie wandert vom
      Streifen links auf dieselbe Oberkante wie in der Übersicht, damit ein
      Tag in beiden Ansichten gleich aussieht. */
-  .plan-day-block {
-    border-left: 1px solid var(--border);
-    background:
-      linear-gradient(158deg, color-mix(in srgb, var(--day-color, transparent) 12%, transparent), transparent 55%),
-      var(--surface);
-  }
-  .plan-day-block::before {
-    background: linear-gradient(90deg, transparent, var(--day-color, var(--edge-hi)), transparent);
-    opacity: 0.75; height: 1.5px;
-  }
-
-  /* ─── REORDER TRAINING DAYS (LL-20) ───────────────────────────────────
-     Ported from docs/design-prototype.html. Feedback while a day is held:
-     the card lifts and glows in the day's colour, all days collapse to their
-     headers so the whole order fits on screen, the other days make room and
-     a dashed gap marks where the day will land. After the drop the moved
-     day is marked briefly. */
-  .plan-days { position: relative; }
-  .plan-day-block { transition: transform 0.2s var(--ease), box-shadow 0.2s, opacity 0.2s; }
-  .plan-day-header { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  .plan-day-block.holding { transform: scale(0.975); transition: transform 0.3s linear; }
-  .plan-days.collapsed .plan-day-body { display: none; }
-  .plan-day-block.lift {
-    position: absolute; left: 0; right: 0; z-index: 5; margin: 0;
-    transform: scale(1.035);
-    background:
-      linear-gradient(158deg, color-mix(in srgb, var(--day-color, transparent) 22%, transparent), transparent 70%),
-      linear-gradient(158deg, rgba(30,36,32,0.92), rgba(16,20,18,0.96));
-    box-shadow:
-      0 20px 44px -10px rgba(0,0,0,0.9),
-      0 0 0 1px color-mix(in srgb, var(--day-color, transparent) 60%, transparent),
-      0 0 36px -6px color-mix(in srgb, var(--day-color, transparent) 50%, transparent);
-  }
-  .plan-day-block.lift.settle {
-    transform: scale(1);
-    transition: top 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s;
-  }
-  .plan-days.dragging .plan-day-block:not(.lift) { opacity: 0.7; }
-  .plan-day-ph {
-    margin-bottom: 8px; border-radius: var(--radius);
-    border: 1.5px dashed color-mix(in srgb, var(--day-color, transparent) 70%, transparent);
-    background: color-mix(in srgb, var(--day-color, transparent) 9%, transparent);
-  }
-  @keyframes plan-day-landed {
-    0%   { box-shadow: var(--lift-1), 0 0 0 1.5px var(--day-color), 0 0 34px -2px color-mix(in srgb, var(--day-color) 70%, transparent); }
-    100% { box-shadow: var(--lift-1), 0 0 0 1.5px transparent, 0 0 34px -2px transparent; }
-  }
-  .plan-day-block.landed { animation: plan-day-landed 0.9s var(--ease); }
-  @media (prefers-reduced-motion: reduce) {
-    .plan-day-block, .plan-day-block.holding, .plan-day-block.lift.settle { transition: none; }
-    /* The mark stays, only its fade goes: the ring holds for the same time
-       and is then gone. Without it the drop would give no feedback at all. */
-    .plan-day-block.landed { animation-timing-function: steps(1, end); }
-  }
 
   .history-session, .chart-wrap, .stat-card { border-radius: var(--radius); }
 
@@ -893,8 +771,7 @@
   /* ─── DISPLAY ─────────────────────────────────────────────────────────
      Kein Farbverlauf im Text — der macht die wichtigste Zeile weich. */
   .preview-hero-name { font-weight: var(--w-display); font-stretch: 108%; letter-spacing: var(--tr-display); }
-  .plan-day-name { font-weight: var(--w-card); }
-  .u-label, .plan-section-title {
+  .u-label {
     font-weight: var(--w-label); letter-spacing: var(--tr-label);
   }
   /* Text direkt auf der Verlaufsfläche ist eine Stufe heller als Text auf
@@ -950,9 +827,7 @@
      beim Redesign mitgenommen. Wo die sichtbare Größe nicht wachsen soll,
      wächst nur die unsichtbare Fläche darüber. */
   .btn-icon { width: 44px; height: 44px; }
-  .plan-day-btn { position: relative; }
-  .plan-day-btn::after { content: ""; position: absolute; inset: -6px; }
-  .plan-advanced-toggle, .add-exercise-btn { height: 44px; }
+  .add-exercise-btn { height: 44px; }
   .plan-ex-delete, .plan-ex-edit { position: relative; }
   .plan-ex-delete::after, .plan-ex-edit::after { content: ""; position: absolute; inset: -8px; }
 
@@ -1105,7 +980,6 @@
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
   /* Im Plan gesperrt, solange er im pausierten Training steckt */
-  .plan-day-block.locked .plan-day-body { pointer-events: none; opacity: 0.55; }
   @media (prefers-reduced-motion: reduce) {
     #screen-workout { transition: none; animation: none; }
   }
@@ -1117,40 +991,8 @@
      sich nur der aktive. Ein neuer Plan wird nicht automatisch aktiv, am
      Ende der Erstellung wird gefragt (Leo).
      ══════════════════════════════════════════════════════════════════════ */
-  .plan-sw {
-    appearance: none; border: 0; background: transparent; cursor: pointer; padding: 0;
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
-    color: var(--text); font: inherit; text-align: left;
-  }
-  .plan-sw .header-title { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .plan-sw svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: var(--text-dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .pl-sub { font-size: var(--fs-sm); color: var(--text-dim); margin: 2px 0 14px; line-height: var(--lh-snug); }
-  .pl-list { margin: 0 0 16px; }
-  .pl-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 13px 0; border-bottom: 1px solid var(--border-soft); cursor: pointer;
-  }
-  .pl-row:last-child { border-bottom: 0; }
-  .pl-mark {
-    width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%;
-    display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,0.22);
-  }
-  .pl-row.on .pl-mark { border: 0; color: var(--on-accent); background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo)); }
-  .pl-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; display: none; }
-  .pl-row.on .pl-mark svg { display: block; }
-  .pl-t { flex: 1; min-width: 0; }
-  .pl-n { font-size: var(--fs-md); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pl-m { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 1px; }
-  .pl-edit { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--text-dim); padding: 8px; margin: -8px -4px -8px 0; display: flex; }
   .ico-edit { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .plan-ex-edit .ico-edit { width: 14px; height: 14px; }
-  .pl-label { font-size: var(--fs-micro); font-weight: 700; letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--text-muted); margin: 4px 0 6px; }
-  .pl-note { font-size: var(--fs-xs); color: var(--text-muted); margin: -8px 0 16px; line-height: var(--lh-snug); }
-  .pl-btns { display: flex; gap: 10px; margin-top: 6px; }
-  .pl-btns .btn-secondary { flex: 1; }
-  .pl-btns .btn-primary { flex: 1.5; }
-  .pl-danger { color: var(--red) !important; }
-  .pl-danger:disabled { opacity: 0.4; }
 
   /* ══════════════════════════════════════════════════════════════════════
      RUNDE 2026-11-20: Home ohne Kopf, Konsistenz-Header, Tag-Detail, Statistik
@@ -1502,6 +1344,8 @@
   .addrow { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 var(--pad); color: var(--text-dim); font-weight: var(--w-ui); }
   .addrow .slot { width: 24px; display: grid; place-items: center; }
   .addrow[hidden] { display: none; }
+  /* A control that is not offered is not there. */
+  .btn-p[hidden], .btn-s[hidden], .btn-t[hidden], .ibtn[hidden] { display: none; }
 
   /* ─── Figures: always the same bar, always inside a card ─── */
   .figs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; }
@@ -1876,6 +1720,89 @@
     .rail-v, .rail-fill { transition: none; }
     .rest-chip, .mini { animation: none; }
   }
+  /* ═══ PLAN ═══
+     Tab title is "Plan". The plan switcher sits in the line below it.
+     Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Home,
+     Tage und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
+     klares Ziel, das will man tracken. Mehrere parallel lenken ab, sie
+     parallel zu tracken noch mehr. Wer andere Pläne sehen will, wechselt. */
+  .plan-sw { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; max-width: 60%; color: var(--text); font-size: var(--fs-sm); font-weight: var(--w-ui); }
+  .plan-sw span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plan-sw .ico { width: 14px; height: 14px; color: var(--text-dim); }
+  #plan-sub { white-space: nowrap; }
+
+  .pday { padding: 0; overflow: hidden; }
+  .pday-h { display: flex; align-items: center; padding: 15px 10px 15px var(--pad); min-height: 70px; cursor: pointer; }
+  .pday-h > div { flex: 1; min-width: 0; }
+  .pday.open .pday-h { border-bottom: 1px solid var(--hair); }
+  .pday-n { font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pday-m { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; }
+  .pday .arrow .ico { transition: transform .2s var(--ease); }
+  .pday.open .arrow .ico { transform: rotate(180deg); }
+  .pday-b { padding: 0 var(--pad); }
+  .pday:not(.open) .pday-b { display: none; }
+  /* The day of a paused training: its content is locked until the training is
+     over. Der Tag im pausierten Training ist gesperrt (Leo): die Session ist
+     ein Snapshot, eine Änderung griffe im laufenden Training nicht. The header
+     stays live, the day can still be moved (LL-20). */
+  .pday.locked .pday-b { opacity: .55; pointer-events: none; }
+
+  /* Tage umsortieren (LL-20, Variante "Halten und ziehen", Leo 11.12.): Tag-Kopf
+     0,3 s halten, die Karte hebt sich, dann ziehen. Vorbild ist das Verschieben
+     von Apps am iPhone, nur kürzer. Die Farbe gehört zum Tag und wandert mit
+     (Leo 10.12.: These, dass man so intuitiv lernt, welche Farbe welches Training
+     ist). Rückmeldung während der Geste: Karte hebt sich und leuchtet in der
+     Tagesfarbe, die Nachbarn rücken, die gestrichelte Lücke zeigt den Zielplatz.
+     Keine Hinweiszeile über der Liste (Leo 11.12.): Die Interaktion soll intuitiv
+     sein, das macht sie auffindbar. Ein Hinweis für etwas, das intuitiv sein
+     soll, wäre das Anti-Pattern. tvrd soll generell ohne Beschreibung auskommen.
+     LL-95 leaves this feedback as approved. It is the one place where the day
+     colour glows and where a second dashed form appears, both only during the
+     gesture. */
+  .pday-list { position: relative; }
+  .pday { transition: transform .2s var(--ease), box-shadow .2s, opacity .2s; }
+  .pday-h { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .pday.holding { transform: scale(.975); transition: transform .3s linear; }
+  /* Beim Anheben klappen alle Tage ein, damit die ganze Reihenfolge ins Bild passt */
+  .pday-list.collapsed .pday-b { display: none; }
+  .pday-list.collapsed .pday.open .pday-h { border-bottom-color: transparent; }
+  .pday.lift {
+    position: absolute; left: 0; right: 0; z-index: 5; margin: 0; cursor: grabbing;
+    transform: scale(1.035);
+    background: var(--sheet);
+    box-shadow:
+      0 20px 44px -10px rgba(0,0,0,.9),
+      0 0 0 1px color-mix(in srgb, var(--day) 60%, transparent),
+      0 0 36px -6px color-mix(in srgb, var(--day) 50%, transparent);
+  }
+  .pday.lift.settle { transform: scale(1); transition: top .18s var(--ease), transform .18s var(--ease), box-shadow .18s; }
+  .pday-list.dragging .pday:not(.lift) { opacity: .7; }
+  .pday-ph {
+    margin-bottom: var(--gap); border-radius: var(--radius);
+    border: 1.5px dashed color-mix(in srgb, var(--day) 70%, transparent);
+    background: color-mix(in srgb, var(--day) 9%, transparent);
+  }
+  @keyframes pday-landed {
+    0%   { box-shadow: var(--lift-1), 0 0 0 1.5px var(--day), 0 0 34px -2px color-mix(in srgb, var(--day) 70%, transparent); }
+    100% { box-shadow: var(--lift-1), 0 0 0 1.5px transparent, 0 0 34px -2px transparent; }
+  }
+  .pday.landed { animation: pday-landed .9s var(--ease); }
+
+  /* Backup: a matter of once a year, folded in below the days. */
+  .padv { padding: 14px var(--pad) 0; }
+  .padv .more .ico { transition: transform .2s var(--ease); }
+  .padv.open .more .ico { transform: rotate(180deg); }
+  .padv-b { display: none; padding-top: 8px; }
+  .padv.open .padv-b { display: block; }
+  .padv-b p { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--text-muted); }
+  .padv-b .btn-s { cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pday, .pday.holding, .pday.lift.settle { transition: none; }
+    /* Die Markierung bleibt, nur das Ausblenden entfällt: der Ring steht gleich
+       lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
+    .pday.landed { animation-timing-function: steps(1, end); }
+  }
 </style>
 </head>
 <body>
@@ -2012,19 +1939,19 @@
 
 <!-- PLAN SCREEN -->
 <div class="screen" id="screen-plan">
-  <div class="header">
-    <button class="btn-icon" onclick="showScreen('screen-home')">←</button>
-    <!-- Plan-Wechsler lebt hier (Leo 2026-11-20): Pläne aktiviert und tauscht
-         man im Plan-Screen, nicht mehr auf Start. -->
-    <div style="flex:1;min-width:0">
-      <button class="plan-sw" onclick="openPlans()" aria-label="Plan wechseln">
-        <span class="header-title" id="plan-name"></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
-      </button>
+  <!-- Plan-Wechsler lebt hier (Leo 2026-11-20): Pläne aktiviert und tauscht
+       man im Plan-Screen, nicht mehr auf Start.
+       LL-95: the title is "Plan" like the tab, the switcher sits in the line
+       below it. -->
+  <div class="top">
+    <div class="top-t">Plan</div>
+    <div class="top-m">
+      <button class="plan-sw" onclick="openPlans()" aria-label="Plan wechseln"><span id="plan-name"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+      <span id="plan-sub"></span>
     </div>
-    <button class="btn-icon" id="plan-add-day" onclick="showAddDayModal()" title="Tag hinzufügen">+</button>
   </div>
-  <div class="scroll-area" id="plan-body"></div>
+  <div class="body" id="plan-body"></div>
+  <div class="fade"></div>
 </div>
 
 <!-- TAB-BAR — Ziele siehe TABBAR in showScreen() -->
@@ -2157,22 +2084,22 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-day" onclick="closeModalIfBg(event, 'modal-day')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="modal-day-title">Trainingstag hinzufügen</div>
-    <div class="form-field">
-      <label class="form-label">Name des Tages</label>
-      <input class="form-input" id="day-name-input" placeholder="z.B. Brust & Bizeps" type="text">
+<div class="sheet-ov" id="modal-day" onclick="closeModalIfBg(event, 'modal-day')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div class="sheet-t" id="modal-day-title">Neuer Tag</div>
+    <div class="fld"><label class="eb" for="day-name-input">Name des Tages</label><input class="inp" id="day-name-input" placeholder="z.B. Brust &amp; Bizeps" type="text" autocomplete="off" oninput="checkDayModal()"></div>
+    <div class="sheet-btns">
+      <button class="btn-t alert" id="day-modal-del-btn" onclick="deletePlanDay(editingDayId)">Tag löschen</button>
+      <button class="btn-p" id="day-modal-save-btn" onclick="saveDayModal()">Hinzufügen</button>
     </div>
-    <button class="btn-primary" style="width:100%;margin-top:8px" id="day-modal-save-btn" onclick="saveDayModal()">Hinzufügen</button>
   </div>
 </div>
 
 <!-- Pläne: wechseln, neu, umbenennen, löschen. Inhalt kommt aus renderPlans*(). -->
-<div class="modal-overlay" id="modal-plans" onclick="closeModalIfBg(event, 'modal-plans')">
-  <div class="modal">
-    <div class="modal-handle"></div>
+<div class="sheet-ov" id="modal-plans" onclick="closeModalIfBg(event, 'modal-plans')">
+  <div class="sheet">
+    <div class="sheet-grab"></div>
     <div id="plans-body"></div>
   </div>
 </div>
@@ -3889,6 +3816,8 @@ let dayPend = null;        // a finger rests on a day header, the hold timer run
 let dayDrag = null;        // a day is lifted
 let dayDragEndedAt = 0;
 
+const planDayCard = id => document.querySelector(`#plan-days .pday[data-day-id="${id}"]`);
+
 function cancelDayPend() {
   if (!dayPend) return;
   clearTimeout(dayPend.timer);
@@ -3917,13 +3846,13 @@ function flipPlanDays(mutate) {
 function liftPlanDay(card, y, grabY) {
   const list = document.getElementById('plan-days');
   const off = Math.max(10, Math.min(grabY - card.getBoundingClientRect().top, 52));
-  const openIds = [...list.querySelectorAll('.plan-day-body.open')].map(b => b.id.slice(3));
-  const order = [...list.querySelectorAll('.plan-day-block')].map(c => c.dataset.dayId);
+  const openIds = [...list.querySelectorAll('.pday.open')].map(c => c.dataset.dayId);
+  const order = [...list.querySelectorAll('.pday')].map(c => c.dataset.dayId);
   list.classList.add('collapsed', 'dragging');
   const ph = document.createElement('div');
-  ph.className = 'plan-day-ph';
+  ph.className = 'pday-ph';
   ph.style.height = card.offsetHeight + 'px';
-  ph.style.setProperty('--day-color', card.style.getPropertyValue('--day-color'));
+  ph.style.setProperty('--day', card.style.getPropertyValue('--day'));
   list.insertBefore(ph, card);
   dayDrag = { list, card, ph, off, order, openIds, settling: false };
   card.style.top = ph.offsetTop + 'px';
@@ -3940,7 +3869,7 @@ function movePlanDay(y) {
   card.style.top = top + 'px';
   const mid = top + h / 2;
   let before = null;
-  for (const s of list.querySelectorAll('.plan-day-block')) {
+  for (const s of list.querySelectorAll('.pday')) {
     if (s !== card && mid < s.offsetTop + s.offsetHeight / 2) { before = s; break; }
   }
   let cur = ph.nextElementSibling;
@@ -3968,13 +3897,11 @@ function dropPlanDay() {
     dayDragEndedAt = Date.now();
     renderPlan();
     d.openIds.forEach(id => {
-      const body = document.getElementById('pd-' + id);
-      const toggle = document.getElementById('pdt-' + id);
-      if (body) body.classList.add('open');
-      if (toggle) toggle.classList.add('open');
+      const open = planDayCard(id);
+      if (open) open.classList.add('open');
     });
     if (!changed) return;
-    const card = document.querySelector(`#plan-days .plan-day-block[data-day-id="${movedId}"]`);
+    const card = planDayCard(movedId);
     if (!card) return;
     card.classList.add('landed');
     card.addEventListener('animationend', () => card.classList.remove('landed'), { once: true });
@@ -3990,11 +3917,11 @@ function dropPlanDay() {
   const area = document.getElementById('plan-body');
   area.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { cancelDayPend(); return; }
-    const head = e.target.closest('.plan-day-header');
+    const head = e.target.closest('.pday-h');
     // Buttons in the header keep their own tap, they never start a hold.
     if (!head || e.target.closest('button')) return;
     if (planSel || drag || gesture || dayDrag || dayPend) return;
-    const card = head.closest('.plan-day-block');
+    const card = head.closest('.pday');
     const t = e.touches[0];
     dayPend = { card, x: t.clientX, y: t.clientY, lastY: t.clientY };
     card.classList.add('holding');
@@ -4026,7 +3953,7 @@ function dropPlanDay() {
   };
   area.addEventListener('touchend', end);
   area.addEventListener('touchcancel', end);
-  area.addEventListener('contextmenu', e => { if (e.target.closest('.plan-day-header')) e.preventDefault(); });
+  area.addEventListener('contextmenu', e => { if (e.target.closest('.pday-h')) e.preventDefault(); });
 })();
 
 // ─── SUPERSET-AUSWAHL ─────────────────────────────────────────────────────────
@@ -4304,14 +4231,15 @@ function renderPlan(expandDayId) {
   const body = document.getElementById('plan-body');
   const days = db.plan.days;
   document.getElementById('plan-name').textContent = db.plan.name;
-  // A full plan offers no "+". The button disappears instead of staying
+  // A full plan offers no row "Tag". It disappears instead of staying
   // disabled or answering with a message: both would need an explanation, and
   // the product owner wants functions that need no description (2026-12-11:
   // "verlangt eben die intuition die ich impliziere durch diese implementierung").
-  document.getElementById('plan-add-day').style.display = days.length >= MAX_PLAN_DAYS ? 'none' : '';
+  const addDay = `<button class="addrow" id="plan-add-day" onclick="showAddDayModal()"${days.length >= MAX_PLAN_DAYS ? ' hidden' : ''}><span class="slot">${I.plus}</span>Tag</button>`;
 
   if (!days.length) {
-    body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">Noch keine Trainingstage. Tippe + oben rechts.</div></div>`;
+    document.getElementById('plan-sub').textContent = '';
+    body.innerHTML = `<div class="empty-note">Noch keine Trainingstage.</div>${addDay}`;
     return;
   }
 
@@ -4379,19 +4307,18 @@ function renderPlan(expandDayId) {
           </div>`
       : `<button class="add-exercise-btn" onclick="showAddExerciseModal('${day.id}')">＋ Übung hinzufügen</button>`;
 
+    // LL-95: the card of a day carries the rail of that day. The header
+    // offers the pencil and the arrow, and no control to delete: deleting sits
+    // in "Tag bearbeiten" (see deletePlanDay). The day of a paused training
+    // has no pencil, so it can neither be renamed nor deleted.
     return `
-      <div class="plan-day-block${locked ? ' locked' : ''}" data-day-id="${day.id}" style="--day-color:${getDayColor(day.id)}">
-        <div class="plan-day-header" onclick="togglePlanDay('pd-${day.id}')">
-          <div class="plan-day-titles">
-            <div class="plan-day-name">${day.name}</div>
-            <div class="plan-day-meta">${meta}</div>
-          </div>
-          ${locked ? '' : `
-          <button class="plan-day-btn" onclick="event.stopPropagation();showEditDayModal('${day.id}')" aria-label="Tag bearbeiten">${EDIT_SVG}</button>
-          <button class="plan-day-btn danger" onclick="event.stopPropagation();deletePlanDay('${day.id}')">✕</button>`}
-          <div class="plan-day-toggle" id="pdt-${day.id}">▼</div>
+      <div class="card pday of-day${locked ? ' locked' : ''}" data-day-id="${day.id}" style="--day:${getDayColor(day.id)}"><i class="dr"></i>
+        <div class="pday-h" onclick="togglePlanDay('${day.id}')">
+          <div><div class="pday-n">${escHTML(day.name)}</div><div class="pday-m">${meta}</div></div>
+          ${locked ? '' : `<button class="ibtn" onclick="event.stopPropagation();showEditDayModal('${day.id}')" aria-label="Tag bearbeiten">${I.edit}</button>`}
+          <span class="ibtn arrow">${I.down}</span>
         </div>
-        <div class="plan-day-body${selecting ? ' selecting' : ''}" id="pd-${day.id}">
+        <div class="pday-b${selecting ? ' selecting' : ''}" id="pd-${day.id}">
           ${selecting ? '<div class="plan-sel-hint">Übungen für das Superset auswählen</div>' : ''}
           ${exHTML}
           ${footHTML}
@@ -4400,37 +4327,27 @@ function renderPlan(expandDayId) {
     `;
   }).join('');
 
+  document.getElementById('plan-sub').textContent = `· ${days.length} ${days.length === 1 ? 'Tag' : 'Tage'} · ${totalEx} Übungen`;
   // Backup & Plan-Reset sind Jahres-Aktionen — eingeklappt ganz unten,
   // damit sie den Alltag nicht zustellen.
   body.innerHTML = `
-    <div class="plan-section">
-      <div class="plan-section-title">${days.length} Trainingstage · ${totalEx} Übungen</div>
-      <div class="plan-days" id="plan-days">${daysHTML}</div>
-    </div>
-    <div class="plan-advanced" id="plan-advanced">
-      <button class="plan-advanced-toggle" onclick="togglePlanAdvanced()">
-        Erweitert <span class="plan-advanced-chevron">▼</span>
-      </button>
-      <div class="plan-advanced-body">
-        <div class="plan-advanced-hint">
-          Backup sichert Plan und komplette History als Datei. Import überschreibt
-          alle vorhandenen Daten.
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button class="btn-ghost" onclick="exportData()">⬇ Backup sichern</button>
-          <label class="btn-ghost" style="cursor:pointer">
-            ⬆ Backup laden<input type="file" accept=".json" style="display:none" onchange="importData(this)">
-          </label>
+    <div class="pday-list" id="plan-days">${daysHTML}</div>
+    ${addDay}
+    <div class="padv" id="plan-advanced">
+      <button class="more" onclick="togglePlanAdvanced()">Erweitert${I.down}</button>
+      <div class="padv-b">
+        <p>Backup sichert Plan und komplette History als Datei. Import überschreibt alle vorhandenen Daten.</p>
+        <div class="sheet-btns">
+          <button class="btn-s" onclick="exportData()">Backup sichern</button>
+          <label class="btn-s">Backup laden<input type="file" accept=".json" hidden onchange="importData(this)"></label>
         </div>
       </div>
     </div>
   `;
 
   if (expandDayId) {
-    const body2 = document.getElementById(`pd-${expandDayId}`);
-    const toggle = document.getElementById(`pdt-${expandDayId}`);
-    if (body2) { body2.classList.add('open'); }
-    if (toggle) { toggle.classList.add('open'); }
+    const open = planDayCard(expandDayId);
+    if (open) open.classList.add('open');
   }
 }
 
@@ -4438,13 +4355,11 @@ function togglePlanAdvanced() {
   document.getElementById('plan-advanced').classList.toggle('open');
 }
 
-function togglePlanDay(id) {
+function togglePlanDay(dayId) {
   // The tap that ends a hold or a drag of the day is not a toggle.
   if (dayDrag || Date.now() - dayDragEndedAt < 400) return;
-  const body = document.getElementById(id);
-  const toggle = document.getElementById('pdt-' + id.replace('pd-',''));
-  body.classList.toggle('open');
-  if (toggle) toggle.classList.toggle('open');
+  const card = planDayCard(dayId);
+  if (card) card.classList.toggle('open');
 }
 
 // Einstiegspunkt "＋ Übung hinzufügen": Picker mit vorhandenen Modulen plus
@@ -4744,49 +4659,65 @@ function deleteExercise(dayId, exIdx) {
   }, { yes: 'Entfernen', alert: true });
 }
 
+// "Tag löschen" sits in the sheet "Tag bearbeiten", not in the header of the
+// day (LL-94, product owner 2026-12-11: there, deleting "kann schnell mal
+// ausversehen passieren"). A deleted day is gone, so the app asks first.
 function deletePlanDay(dayId) {
   const day = db.plan.days.find(d => d.id === dayId);
-  showConfirm('Tag löschen?', `"${day.name}" und alle zugehörigen Übungen werden entfernt.`, () => {
+  if (!day) return;
+  showConfirm('Tag löschen?', `„${day.name}" und alle zugehörigen Übungen werden entfernt.`, () => {
     db.plan.days = db.plan.days.filter(d => d.id !== dayId);
     saveDB();
-    closeModal('modal-confirm');
+    closeModal('modal-day');
     renderPlan();
   }, { yes: 'Löschen', alert: true });
 }
 
 let editingDayId = null;
 
-function showAddDayModal() {
-  editingDayId = null;
-  document.getElementById('modal-day-title').textContent = 'Trainingstag hinzufügen';
-  document.getElementById('day-modal-save-btn').textContent = 'Hinzufügen';
-  document.getElementById('day-name-input').value = '';
+// One sheet for "Neuer Tag" and "Tag bearbeiten". A new day belongs to no
+// day yet, so its sheet is neutral and carries no rail.
+function openDayModal(dayId) {
+  const day = dayId ? db.plan.days.find(d => d.id === dayId) : null;
+  editingDayId = day ? day.id : null;
+  document.getElementById('modal-day-title').textContent = day ? 'Tag bearbeiten' : 'Neuer Tag';
+  document.getElementById('day-modal-save-btn').textContent = day ? 'Speichern' : 'Hinzufügen';
+  document.getElementById('day-modal-del-btn').hidden = !day;
+  document.getElementById('day-name-input').value = day ? day.name : '';
+  setSheetDay('modal-day', editingDayId);
+  checkDayModal();
   openModal('modal-day');
 }
 
+function showAddDayModal() {
+  openDayModal(null);
+  focusSoon('day-name-input');
+}
+
 function showEditDayModal(dayId) {
-  const day = db.plan.days.find(d => d.id === dayId);
-  if (!day) return;
-  editingDayId = dayId;
-  document.getElementById('modal-day-title').textContent = 'Trainingstag bearbeiten';
-  document.getElementById('day-modal-save-btn').textContent = 'Speichern';
-  document.getElementById('day-name-input').value = day.name;
-  openModal('modal-day');
+  // The day of a running or paused training is locked (see renderPlan).
+  if (!db.plan.days.some(d => d.id === dayId) || dayId === activeSessionIds().dayId) return;
+  openDayModal(dayId);
+}
+
+// The main action waits for a name. Spaces are no name.
+function checkDayModal() {
+  document.getElementById('day-modal-save-btn').disabled = !document.getElementById('day-name-input').value.trim();
 }
 
 function saveDayModal() {
   const name = document.getElementById('day-name-input').value.trim();
-  if (!name) { showToast('Bitte Name eingeben'); return; }
+  if (!name) return;
   if (editingDayId !== null) {
     const day = db.plan.days.find(d => d.id === editingDayId);
     if (day) day.name = name;
     saveDB();
     closeModal('modal-day');
     renderPlan();
-    showToast('Tag aktualisiert');
+    showToast('Gespeichert');
   } else {
-    // The "+" is gone while the plan is full (see renderPlan). This check
-    // keeps every other path from adding an eighth day.
+    // The row "Tag" is gone while the plan is full (see renderPlan). This
+    // check keeps every other path from adding an eighth day.
     if (db.plan.days.length >= MAX_PLAN_DAYS) { closeModal('modal-day'); return; }
     db.plan.days.push({ id: 'd' + Date.now(), name, color: freeDayColor(db.plan), exercises: [] });
     saveDB();
@@ -4813,22 +4744,28 @@ function planSwitchLocked() {
 
 function planMetaText(p) {
   const n = db.history.filter(h => h.dayId && h.planId === p.id).length;
-  return `${p.days.length} Trainingstag${p.days.length === 1 ? '' : 'e'} · ${n ? n + ' Session' + (n === 1 ? '' : 's') : 'noch nicht trainiert'}`;
+  return `${p.days.length} ${p.days.length === 1 ? 'Tag' : 'Tage'} · ${n ? n + (n === 1 ? ' Training' : ' Trainings') : 'noch nicht trainiert'}`;
 }
 
+// The title of a sheet that lies one step below the plan list: the way back
+// sits in the title, the sheet has no button "Zurück".
+const plansNavTitle = t => `<div class="sheet-t nav"><button class="ibtn" onclick="openPlans()" aria-label="Zurück">${I.back}</button>${t}</div>`;
+
+// LL-95: the active plan is marked in the neutral light tone, colour belongs
+// to the training days. A plan is added through the last row of the list.
 function openPlans() {
   const plans = livePlans().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   document.getElementById('plans-body').innerHTML = `
-    <div class="modal-title" style="margin-bottom:2px">Pläne</div>
-    <div class="pl-sub">Aktiv ist immer genau einer. Start, Tage und Statistik zeigen nur ihn.</div>
-    <div class="pl-list">${plans.map(p => `
-      <div class="pl-row${p.id === db.activePlanId ? ' on' : ''}" onclick="switchPlan('${p.id}')">
-        <span class="pl-mark">${CHECK_SVG}</span>
-        <div class="pl-t"><div class="pl-n">${escHTML(p.name)}</div><div class="pl-m">${p.id === db.activePlanId ? 'Aktiv · ' : ''}${planMetaText(p)}</div></div>
-        <button class="pl-edit" onclick="event.stopPropagation();openPlanEdit('${p.id}')" aria-label="Plan bearbeiten">${EDIT_SVG}</button>
+    <div class="sheet-t">Pläne</div>
+    <div class="sheet-s">Aktiv ist immer genau einer. Start, Tage und Statistik zeigen nur ihn.</div>
+    <div class="rows tap">${plans.map(p => `
+      <div class="r${p.id === db.activePlanId ? ' on' : ''}" onclick="switchPlan('${p.id}')">
+        <span class="mark">${I.check}</span>
+        <div class="r-n">${escHTML(p.name)}<small>${p.id === db.activePlanId ? 'Aktiv · ' : ''}${planMetaText(p)}</small></div>
+        <button class="ibtn" onclick="event.stopPropagation();openPlanEdit('${p.id}')" aria-label="Plan bearbeiten">${I.edit}</button>
       </div>`).join('')}
-    </div>
-    <button class="btn-secondary" style="width:100%" onclick="openPlanNew()">＋ Neuer Plan</button>`;
+      <button class="r add" onclick="openPlanNew()"><span class="slot">${I.plus}</span><span class="r-n">Plan</span></button>
+    </div>`;
   openModal('modal-plans');
 }
 
@@ -4847,24 +4784,20 @@ let planNewFrom = null;   // null = leer, sonst ID des Plans, der kopiert wird
 function openPlanNew() {
   planNewFrom = null;
   document.getElementById('plans-body').innerHTML = `
-    <div class="modal-title" style="margin-bottom:12px">Neuer Plan</div>
-    <div class="pl-label">Name</div>
-    <input class="form-input" id="pl-name" placeholder="z.B. Kraftblock Frühjahr" autocomplete="off" oninput="document.getElementById('pl-ok').disabled = !this.value.trim()" style="margin-bottom:18px">
-    <div class="pl-label">Start</div>
-    <div class="ss-chips">
-      <button class="ss-chip on" onclick="pickPlanFrom(this, null)"><b>Leer</b><span>ohne Tage</span></button>
-      ${livePlans().map(p => `<button class="ss-chip" onclick="pickPlanFrom(this, '${p.id}')"><b>Kopie</b><span>${escHTML(p.name)}</span></button>`).join('')}
-    </div>
-    <div class="pl-note">Übungen sind Module: In der Kopie stecken dieselben, mit ihrer History.</div>
-    <div class="pl-btns">
-      <button class="btn-secondary" onclick="openPlans()">Zurück</button>
-      <button class="btn-primary" id="pl-ok" onclick="createPlan()" disabled>Erstellen</button>
-    </div>`;
-  setTimeout(() => { const i = document.getElementById('pl-name'); if (i) i.focus(); }, 300);
+    ${plansNavTitle('Neuer Plan')}
+    <div class="fld"><label class="eb" for="pl-name">Name</label><input class="inp" id="pl-name" placeholder="z.B. Kraftblock Frühjahr" autocomplete="off" oninput="document.getElementById('pl-ok').disabled = !this.value.trim()"></div>
+    <div class="fld"><span class="eb">Start</span>
+      <div class="chips">
+        <button class="chip two on" onclick="pickPlanFrom(this, null)"><b>Leer</b><span>ohne Tage</span></button>
+        ${livePlans().map(p => `<button class="chip two" onclick="pickPlanFrom(this, '${p.id}')"><b>Kopie</b><span>${escHTML(p.name)}</span></button>`).join('')}
+      </div></div>
+    <div class="sheet-note">Übungen sind Module: in der Kopie stecken dieselben, mit ihrer History.</div>
+    <div class="sheet-btns"><button class="btn-p" id="pl-ok" onclick="createPlan()" disabled>Erstellen</button></div>`;
+  focusSoon('pl-name');
 }
 
 function pickPlanFrom(btn, id) {
-  btn.parentNode.querySelectorAll('.ss-chip').forEach(c => c.classList.toggle('on', c === btn));
+  btn.parentNode.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === btn));
   planNewFrom = id;
 }
 
@@ -4889,11 +4822,11 @@ function createPlan() {
 function askActivatePlan(id) {
   const p = db.plans[id];
   document.getElementById('plans-body').innerHTML = `
-    <div class="modal-title" style="margin-bottom:2px">"${escHTML(p.name)}" aktivieren?</div>
-    <div class="pl-sub" style="margin-bottom:20px">Bearbeiten kannst du nur den aktiven Plan. Start, Tage und Statistik zeigen dann ihn.</div>
-    <div class="pl-btns">
-      <button class="btn-secondary" onclick="openPlans();showToast('Plan erstellt')">Später</button>
-      <button class="btn-primary" onclick="switchPlan('${id}')">Aktivieren</button>
+    <div class="sheet-t">„${escHTML(p.name)}" aktivieren?</div>
+    <div class="sheet-s" style="margin-bottom:22px">Bearbeiten kannst du nur den aktiven Plan. Start, Tage und Statistik zeigen dann ihn.</div>
+    <div class="sheet-btns">
+      <button class="btn-t" onclick="openPlans();showToast('Plan erstellt')">Später</button>
+      <button class="btn-p" onclick="switchPlan('${id}')">Aktivieren</button>
     </div>`;
 }
 
@@ -4901,14 +4834,12 @@ function openPlanEdit(id) {
   const p = db.plans[id];
   const isActive = id === db.activePlanId;
   document.getElementById('plans-body').innerHTML = `
-    <div class="modal-title" style="margin-bottom:12px">Plan bearbeiten</div>
-    <div class="pl-label">Name</div>
-    <input class="form-input" id="pl-name" value="${escHTML(p.name)}" autocomplete="off" style="margin-bottom:18px">
-    <button class="btn-secondary pl-danger" style="width:100%;margin-bottom:${isActive ? '18px' : '18px'}" onclick="openPlanDelete('${id}')"${isActive ? ' disabled' : ''}>Plan löschen</button>
-    ${isActive ? '<div class="pl-note">Den aktiven Plan löschst du, nachdem du gewechselt hast.</div>' : ''}
-    <div class="pl-btns">
-      <button class="btn-secondary" onclick="openPlans()">Zurück</button>
-      <button class="btn-primary" onclick="renamePlan('${id}')">Speichern</button>
+    ${plansNavTitle('Plan bearbeiten')}
+    <div class="fld"><label class="eb" for="pl-name">Name</label><input class="inp" id="pl-name" value="${escHTML(p.name)}" autocomplete="off" oninput="document.getElementById('pl-ok').disabled = !this.value.trim()"></div>
+    ${isActive ? '<div class="sheet-note">Den aktiven Plan löschst du, nachdem du gewechselt hast.</div>' : ''}
+    <div class="sheet-btns">
+      <button class="btn-t alert" onclick="openPlanDelete('${id}')"${isActive ? ' disabled' : ''}>Plan löschen</button>
+      <button class="btn-p" id="pl-ok" onclick="renamePlan('${id}')">Speichern</button>
     </div>`;
 }
 
@@ -4922,16 +4853,14 @@ function renamePlan(id) {
   showToast('Gespeichert');
 }
 
+// LL-95: the question is the one of the whole app, two answers of equal
+// weight, the red lies on the word. The filled button is gone.
 function openPlanDelete(id) {
   if (id === db.activePlanId) return;
   const p = db.plans[id];
-  document.getElementById('plans-body').innerHTML = `
-    <div class="modal-title" style="margin-bottom:2px">"${escHTML(p.name)}" löschen?</div>
-    <div class="pl-sub" style="margin-bottom:20px">Die Tage und ihre Anordnung verschwinden. Übungen bleiben erhalten, ebenso ihre Bestwerte und Vorwerte. Die Sessions dieses Plans siehst du danach nicht mehr im Verlauf.</div>
-    <div class="pl-btns">
-      <button class="btn-secondary" onclick="openPlanEdit('${id}')">Abbrechen</button>
-      <button class="btn-primary pl-danger" style="background:var(--surface2);box-shadow:none" onclick="deletePlan('${id}')">Löschen</button>
-    </div>`;
+  showConfirm(`„${p.name}" löschen?`,
+    'Die Tage und ihre Anordnung verschwinden. Übungen bleiben erhalten, ebenso ihre Bestwerte und Vorwerte. Die Sessions dieses Plans siehst du danach nicht mehr im Verlauf.',
+    () => deletePlan(id), { yes: 'Löschen', alert: true });
 }
 
 // Soft-Delete: Für den User ist der Plan weg. In den Daten bleibt er mit
@@ -4950,6 +4879,10 @@ function deletePlan(id) {
 
 // A sheet of the new layout (.sheet-ov, .dlg-ov) is shown by "on", one of
 // the old layout by "active". Both are set, so each overlay reads its own.
+// Opens the keyboard on a field once its sheet has come up.
+function focusSoon(id) {
+  setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 300);
+}
 function openModal(id) {
   document.getElementById(id).classList.add('active', 'on');
 }

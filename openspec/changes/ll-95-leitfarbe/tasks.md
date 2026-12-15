@@ -33,12 +33,12 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 5. Plan tab: days and plans
 
-- [ ] 5.1 Port the Plan tab frame: title "Plan", the line with the plan name, the day cards with rail, the day header with pencil and arrow and no control to delete, the row "Tag". Keep the data attributes the press-and-hold code reads. Verify that the tests of `training-day-order` and `training-day-limit` pass after their selectors follow the new markup, with unchanged scenario names.
-- [ ] 5.2 Port "Neuer Tag" and "Tag bearbeiten": the field "Name des Tages", the main action not available while the name is empty or spaces only. Verify with the 3 tests of "A new day needs a name" and the 2 tests of "A day is renamed in its sheet".
-- [ ] 5.3 Move "Tag löschen" into "Tag bearbeiten" with the question "Tag löschen?". Record the product owner's reason of 2026-12-11 (LL-94) as a code comment. Verify with the 4 tests of "A day is deleted from its sheet" and with the existing tests that delete a day, now through the sheet.
-- [ ] 5.4 Hide the pencil on the day of a paused training. Verify with the 2 tests of "The day of a paused training cannot be edited or deleted".
-- [ ] 5.5 Port the plan list, "Neuer Plan" and "Plan bearbeiten": neutral mark for the active plan, the row "Plan", the way back in the title, "Plan löschen" as a red word with the question. Verify with the tests "Active plan is marked neutral", "Plan list adds a plan through a row", "Deleting a plan asks with two equal answers", "Neuer Plan leads back to the plan list", "Sheet without a day carries no rail" and "Deleting is a red word".
-- [ ] 5.6 Verify by screenshot at 375 px next to the prototype: plan with 5 and with 7 days, a day held and dragged, "Neuer Tag", "Tag bearbeiten", the question "Tag löschen?", the plan list, the day of a paused training.
+- [x] 5.1 Port the Plan tab frame: title "Plan", the line with the plan name, the day cards with rail, the day header with pencil and arrow and no control to delete, the row "Tag". Keep the data attributes the press-and-hold code reads. Verify that the tests of `training-day-order` and `training-day-limit` pass after their selectors follow the new markup, with unchanged scenario names.
+- [x] 5.2 Port "Neuer Tag" and "Tag bearbeiten": the field "Name des Tages", the main action not available while the name is empty or spaces only. Verify with the 3 tests of "A new day needs a name" and the 2 tests of "A day is renamed in its sheet".
+- [x] 5.3 Move "Tag löschen" into "Tag bearbeiten" with the question "Tag löschen?". Record the product owner's reason of 2026-12-11 (LL-94) as a code comment. Verify with the 4 tests of "A day is deleted from its sheet" and with the existing tests that delete a day, now through the sheet.
+- [x] 5.4 Hide the pencil on the day of a paused training. Verify with the 2 tests of "The day of a paused training cannot be edited or deleted".
+- [x] 5.5 Port the plan list, "Neuer Plan" and "Plan bearbeiten": neutral mark for the active plan, the row "Plan", the way back in the title, "Plan löschen" as a red word with the question. Verify with the tests "Active plan is marked neutral", "Plan list adds a plan through a row", "Deleting a plan asks with two equal answers", "Neuer Plan leads back to the plan list", "Sheet without a day carries no rail" and "Deleting is a red word".
+- [x] 5.6 Verify by screenshot at 375 px next to the prototype: plan with 5 and with 7 days, a day held and dragged, "Neuer Tag", "Tag bearbeiten", the question "Tag löschen?", the plan list, the day of a paused training.
 
 ## 6. Plan tab: exercises
 

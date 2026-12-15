@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { makeDb, openTab, openPlanWith, dayNames, dayCard, finger, headerPoint, hold, dragTo, dropped, moveDay } = require('./helpers');
 
-const lifted = page => page.locator('#plan-days .plan-day-block.lift');
+const lifted = page => page.locator('#plan-days .pday.lift');
 
 test.describe('Reorder training days in the Plan tab', () => {
   test('Move a day to an earlier position', async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe('Reorder training days in the Plan tab', () => {
 
   test('Short tap opens a day', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
-    await dayCard(page, 'B').locator('.plan-day-titles').tap();
+    await dayCard(page, 'B').locator('.pday-n').tap();
     await expect(dayCard(page, 'B').locator('.plan-ex-name')).toHaveText('Übung B');
     await expect(dayCard(page, 'B').locator('.plan-ex-name')).toBeVisible();
     expect(await dayNames(page)).toEqual(['A', 'B', 'C']);
@@ -56,7 +56,7 @@ test.describe('Reorder training days in the Plan tab', () => {
 
   test('Press and hold inside an open day does not lift the day', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
-    await dayCard(page, 'A').locator('.plan-day-titles').tap();
+    await dayCard(page, 'A').locator('.pday-n').tap();
     const row = await dayCard(page, 'A').locator('.plan-ex-name').boundingBox();
     const f = await finger(page);
     await f.down(row.x + row.width / 2, row.y + row.height / 2);
@@ -70,12 +70,12 @@ test.describe('Reorder training days in the Plan tab', () => {
 test.describe('Feedback while a day is being moved', () => {
   test('Held day lifts and the list collapses', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
-    await dayCard(page, 'A').locator('.plan-day-titles').tap();
-    await expect(dayCard(page, 'A').locator('.plan-day-body')).toBeVisible();
+    await dayCard(page, 'A').locator('.pday-n').tap();
+    await expect(dayCard(page, 'A').locator('.pday-b')).toBeVisible();
     const f = await hold(page, 'C');
-    await expect(lifted(page).locator('.plan-day-name')).toHaveText('C');
-    for (const name of ['A', 'B', 'C']) await expect(dayCard(page, name).locator('.plan-day-body')).toBeHidden();
-    await expect(page.locator('#plan-days .plan-day-ph')).toBeVisible();
+    await expect(lifted(page).locator('.pday-n')).toHaveText('C');
+    for (const name of ['A', 'B', 'C']) await expect(dayCard(page, name).locator('.pday-b')).toBeHidden();
+    await expect(page.locator('#plan-days .pday-ph')).toBeVisible();
     // the gap is where C was: after B
     expect(await gapOrder(page)).toEqual(['A', 'B', 'gap']);
     await f.up();
@@ -96,7 +96,7 @@ test.describe('Feedback while a day is being moved', () => {
     const f = await hold(page, 'C');
     await dragTo(page, f, 'above', 'B');
     await f.up();
-    await expect(page.locator('#plan-days .plan-day-block.landed .plan-day-name')).toHaveText('C');
+    await expect(page.locator('#plan-days .pday.landed .pday-n')).toHaveText('C');
     expect(await markRuns(page)).toBe(true);
     expect(await dayNames(page)).toEqual(['A', 'C', 'B']);
     await dropped(page);
@@ -106,13 +106,13 @@ test.describe('Feedback while a day is being moved', () => {
     const again = await hold(page, 'B');
     await dragTo(page, again, 'above', 'C');
     await again.up();
-    await expect(page.locator('#plan-days .plan-day-block.landed .plan-day-name')).toHaveText('B');
+    await expect(page.locator('#plan-days .pday.landed .pday-n')).toHaveText('B');
     expect(await markRuns(page)).toBe(true);
   });
 
   test('Open day is open again after the drop', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
-    await dayCard(page, 'A').locator('.plan-day-titles').tap();
+    await dayCard(page, 'A').locator('.pday-n').tap();
     await moveDay(page, 'C', 'above', 'B');
     await expect(dayCard(page, 'A').locator('.plan-ex-name')).toBeVisible();
     await expect(dayCard(page, 'A').locator('.plan-ex-name')).toHaveText('Übung A');
@@ -123,7 +123,7 @@ test.describe('Feedback while a day is being moved', () => {
     const f = await hold(page, 'B');
     await f.up();
     await dropped(page);
-    await expect(page.locator('#plan-days .plan-day-block.landed')).toHaveCount(0);
+    await expect(page.locator('#plan-days .pday.landed')).toHaveCount(0);
   });
 });
 
@@ -191,7 +191,7 @@ test.describe('Reordering while a workout is paused', () => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'], pausedDay: 'B' }));
     await moveDay(page, 'B', 'below', 'C');
     expect(await dayNames(page)).toEqual(['A', 'C', 'B']);
-    await expect(dayCard(page, 'B').locator('.plan-day-meta')).toHaveText('Im laufenden Training, danach wieder bearbeitbar');
+    await expect(dayCard(page, 'B').locator('.pday-m')).toHaveText('Im laufenden Training, danach wieder bearbeitbar');
   });
 
   test('Another day can be moved while a workout is paused', async ({ page }) => {
@@ -220,12 +220,12 @@ test.describe('Reordering while a workout is paused', () => {
 async function gapOrder(page) {
   return page.locator('#plan-days').evaluate(list => [...list.children]
     .filter(c => !c.classList.contains('lift'))
-    .map(c => c.classList.contains('plan-day-ph') ? 'gap' : c.querySelector('.plan-day-name').textContent));
+    .map(c => c.classList.contains('pday-ph') ? 'gap' : c.querySelector('.pday-n').textContent));
 }
 
 /** True while the marked day really shows its mark: the class alone would also pass with the animation switched off. */
 async function markRuns(page) {
-  return page.locator('#plan-days .plan-day-block.landed').evaluate(el => getComputedStyle(el).animationName === 'plan-day-landed');
+  return page.locator('#plan-days .pday.landed').evaluate(el => getComputedStyle(el).animationName === 'pday-landed');
 }
 
 async function openKonsistenz(page) {

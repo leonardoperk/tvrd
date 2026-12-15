@@ -106,7 +106,7 @@ Where the statistics list the training days of the active plan, the days SHALL a
 #### Scenario: Konsistenz values stay the same
 - **GIVEN** the active plan has the days A, B, C with workouts in the last weeks
 - **WHEN** the user moves C to the first position and opens "Konsistenz"
-- **THEN** the tiles and the week rows show the same values as before the move
+- **THEN** the figures above the weeks and the week rows show the same values as before the move
 
 ### Requirement: Reordering while a workout is paused
 While a workout is paused, the user SHALL be able to reorder all days of the active plan, including the day being trained. The content of the day being trained SHALL stay locked, and the paused workout SHALL NOT change.

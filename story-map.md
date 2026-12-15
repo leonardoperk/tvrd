@@ -19,20 +19,20 @@ As a user, I want to **set up a training plan** in order to structure my workout
 **"I want to configure a day: add exercises, name it, tweak the details."**
 - ✅ Create / rename / delete training day
 - ✅ Add exercise with sets, target reps, weight step & rest duration
-- ✅ Edit or remove any exercise. Removing it from a day keeps its history
+- ✅ Tap an exercise to edit or remove it. Removing it from a day keeps its history and can be undone right away
 - ✅ Drag to reorder exercises within a day (a superset moves as one block, its exercises reorder only inside it)
 - ✅ Press and hold a day to move it in the plan. The suggested next day and the statistics follow the new order at once
 - ✅ A day keeps its colour wherever it moves. A plan holds at most 7 days: a week is one cycle
 
 **"I want to reuse an exercise in another day without typing it in again."**
 - ✅ Exercises are modules: a searchable picker adds an existing one to another day, history stays shared
-- ✅ ↔ marks a module used in several days. Changing its sets, reps, step or rest asks: everywhere, or its own exercise here
+- ✅ An exercise used in several days says so when you open it. Changing its sets, reps, step or rest asks: everywhere, or its own exercise here
 - ✅ A pure rename applies everywhere and never splits the history
 
 **"I want to pair exercises I do back to back, without rest in between."**
 - ✅ Create a superset: long-press an exercise's drag handle, pick 2 or more. Differing sets or rest are asked once, bundled
-- ✅ Superset is its own module: reusable across days (↔), fork question when edited while shared
-- ✅ Superset shows as a box in the plan: tap to edit, add/remove exercises, dissolve
+- ✅ Superset is its own module: reusable across days, fork question when edited while shared
+- ✅ Superset shows as one bracketed block in the plan: tap to edit, add/remove exercises, dissolve
 
 **"I want to activate a new plan when my focus changes, without losing old history."**
 - ✅ Several plans, exactly one active. Switch with one tap; a new plan starts empty or as a copy, history stays intact
@@ -51,13 +51,12 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 - ✅ Focus View (Home): shows the next suggested day directly, no picking required
 - ✅ Suggestion is self-healing: recomputed from whichever day was actually last trained, no manual reset
 - ✅ Direct "Training starten" from Focus View, skips the preview screen entirely
-- ✅ Day's exercises on home: at least three visible, more if the screen has room, the rest behind a toggle. A superset is one line
+- ✅ Day's exercises on home in one list, a long one scrolls in place. A bracket joins the exercises of a superset
 - ✅ Rolling 7-day activity strip, colored by training day type, always filled (never blank at week start)
-- ✅ Today's status on home: "trained" or "active rest logged" chip when applicable
-- ✅ Nudge on home after 3 or more days without training
+- ✅ Today's status on home: a quiet line says "trained" or "active rest logged" when applicable
 
 **"If I want to see everything or train something different, that should be one tap away."**
-- ✅ Overview screen ("Alle Tage"): last volume, trend, 4-week activity dots, "Empfohlen" tag
+- ✅ Tage tab: every day with its name and when it was last trained, the suggested one marked "Empfohlen"
 - ✅ Day preview (exercise list + last weights) shown when manually picking a day
 - 🚫 Training reminders / push notifications. The app doesn't nag, I open it when I train · Pain 0
 
@@ -68,10 +67,10 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 **"I want to pick up where I left off if I had to stop mid-session."**
 - ✅ Draft-resume takes priority on Focus View whenever an interrupted workout exists
 - ✅ Resume restores timer + all entered values
-- ✅ Discard by opening the draft and cancelling it, no separate button
+- ✅ Discard by opening the draft and tapping "Verwerfen", no separate button
 
 **"Some days I'm not training. I still want that to count without pretending it was a workout."**
-- ✅ Active Rest: log today as recovery from Focus View. Shows in the week strip and the heatmap, never counts as a training, stays out of PRs and progression
+- ✅ Active Rest: one tap on Focus View logs today as recovery, and it can be undone right away. Shows in the week strip and the heatmap, never counts as a training, stays out of PRs and progression
 
 ---
 
@@ -90,7 +89,7 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 
 **"I want to rest between sets without losing my phone or my train of thought."**
 - ✅ One rest rail per exercise, along the right side of its sets. One tap starts the rest, the rail empties like an hourglass. Duration configurable per exercise
-- ✅ Remaining rest also sits in the header. Tap the rail or the header to stop early. At zero: vibration, the rail flashes red
+- ✅ Remaining rest also sits in the header. Tap the rail or the header to stop early. At zero: vibration, the rail turns red
 - ✅ No rest timer when backfilling a past day
 - ✅ Screen stays awake during the workout (Wake Lock, re-engages after backgrounding)
 
@@ -99,7 +98,7 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 - ✅ Superset exercises keep their own history, labelled "· Superset" in PRs and progression
 
 **"I want to know instantly when I hit a personal record."**
-- ✅ ⚡ Weight PR badge on set (debounced, auto-removes)
+- ✅ A new max weight is marked "PR" on the set, once per exercise
 
 **"I don't want to lose everything if I accidentally close the app mid-workout."**
 - ✅ Auto-save draft on every value change
@@ -116,7 +115,7 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 As a user, I want to **end my session and see a summary** in order to feel the satisfaction of what I just did.
 
 **"I want to see the key numbers (time, volume, sets) in one clean view."**
-- ✅ Summary card: sets, duration, exercises, total volume
+- ✅ Summary: sets, duration, total volume, and the new max weights of this training
 - ✅ Uncommitted sets filtered out, only real work is counted
 
 **"I want to share my session or save a screenshot to show progress."**

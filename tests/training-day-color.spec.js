@@ -1,21 +1,8 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { makeDb, openTab, openPlanWith, dayNames, dayCard, colourOf, moveDay } = require('./helpers');
+const { makeDb, openTab, openPlanWith, dayNames, dayCard, colourOf, moveDay, addDay, deleteDay, openPlanList, planRow, sheet } = require('./helpers');
 
 // Colours are named by their place in the pool, 1 to 7, as in the spec.
-
-async function addDay(page, name) {
-  await page.locator('#plan-add-day').tap();
-  await page.locator('#day-name-input').fill(name);
-  await page.locator('#day-modal-save-btn').tap();
-  await expect(dayCard(page, name)).toHaveCount(1);
-}
-
-async function deleteDay(page, name) {
-  await dayCard(page, name).locator('.plan-day-btn.danger').tap();
-  await page.locator('#confirm-ok-btn').tap();
-  await expect(dayCard(page, name)).toHaveCount(0);
-}
 
 const sevenDays = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
@@ -75,12 +62,12 @@ test.describe('A new day gets a free colour', () => {
 test.describe('A copied plan keeps the day colours', () => {
   test('Copy keeps the colours of its source', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: [{ name: 'A', color: 0 }, { name: 'C', color: 2 }] }));
-    await page.locator('.plan-sw').tap();
-    await page.locator('[onclick="openPlanNew()"]').tap();
-    await page.locator('#pl-name').fill('Zweiter Plan');
-    await page.locator('.ss-chip', { hasText: 'Kopie' }).tap();
-    await page.locator('#pl-ok').tap();
-    await page.locator('#plans-body .btn-primary', { hasText: 'Aktivieren' }).tap();
+    await openPlanList(page);
+    await sheet(page).locator('.r.add').tap();
+    await sheet(page).locator('input').fill('Zweiter Plan');
+    await sheet(page).locator('.chip', { hasText: 'Kopie' }).tap();
+    await sheet(page).getByText('Erstellen', { exact: true }).tap();
+    await sheet(page).getByText('Aktivieren', { exact: true }).tap();
     await expect(page.locator('#plan-name')).toHaveText('Zweiter Plan');
     expect(await dayNames(page)).toEqual(['A', 'C']);
     expect([await colourOf(page, 'A'), await colourOf(page, 'C')]).toEqual([1, 3]);
@@ -102,9 +89,8 @@ test.describe('Existing data keeps the colours it shows today', () => {
 
   test('Days of an inactive plan keep their colours', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'], version: 3, otherPlans: [{ id: 'p2', name: 'R', days: ['X', 'Y'] }] }));
-    await page.locator('.plan-sw').tap();
-    // by id: the name "R" also matches the word "Trainingstage" in every row
-    await page.locator(`#plans-body .pl-row[onclick="switchPlan('p2')"]`).tap();
+    await openPlanList(page);
+    await planRow(page, 'R').tap();
     await expect(page.locator('#plan-name')).toHaveText('R');
     // Reorder first: a colour that only followed the position would change now.
     await moveDay(page, 'Y', 'above', 'X');

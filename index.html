@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TVRD">
-<meta name="theme-color" content="#101a0b">
+<meta name="theme-color" content="#121512">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -118,6 +118,42 @@
 
     /* Breitenachse — nur das Display läuft breit */
     --wd-display: 116%;
+
+    /* ─── LEITFARBE (LL-95) ─────────────────────────────────────────────
+       Day colours: a pool of seven, a day keeps its place (LL-20). Places 3
+       and 7 changed on 2026-12-13: coral #ff8a5c and pink #ff6b9d were too
+       close to the red for attention (distance 0.094 and 0.082 in OKLab),
+       "Pause vorbei" on the coral day barely changed colour. Now every day
+       colour is at least 0.141 away from the red. The same values stand in
+       DAY_PALETTE in the script. */
+    --d-1: #c8f135;  --d-2: #7ec8e3;  --d-3: #e794ba;  --d-4: #c77dff;
+    --d-5: #ffb84d;  --d-6: #4caf50;  --d-7: #6e9bfb;
+    --on-color: #0b0f04;                 /* text on every day colour, at least 4.6:1 */
+
+    /* Colour outside the day: three roles, no more */
+    --neutral-act: #eef1ea;              /* main action on a screen without a day */
+    --up: #6ee787;                       /* direction: more */
+    --red-text: #ff9494;                 /* the red as text, lightened for contrast */
+    --on-bg: rgba(255,255,255,.14);      /* "active / selected", always the same */
+    --on-bd: rgba(255,255,255,.30);
+    --mark: rgba(255,255,255,.28);       /* neutral mark: bracket, grip, empty circle */
+    --rest: rgba(255,255,255,.17);       /* active recovery, does not count */
+    --other: #a3aaa1;                    /* training in another plan, counts */
+
+    --sheet: linear-gradient(158deg, rgba(30,36,32,.96), rgba(14,18,16,.98));
+    --glass-nav: linear-gradient(158deg, rgba(28,33,30,.86), rgba(12,15,14,.92));
+    --hair: rgba(255,255,255,.06);       /* the one divider line */
+
+    --pad: 20px;                         /* inner margin of every card, left and right */
+    --rail-w: 4px;  --rail-x: 8px;       /* the rail: same width everywhere, always in the margin */
+    --cell-lg: 11px;  --cell-md: 8px;  --cell-sm: 3px;
+    --row-y: 11px;                       /* a row: top and bottom */
+    --gap: 11px;                         /* distance between cards */
+    --w-ui: 600;
+
+    /* The prototype measures from the top of its phone frame, the app from the safe area. */
+    --top: max(12px, env(safe-area-inset-top));
+    --safe-b: env(safe-area-inset-bottom);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -142,26 +178,24 @@
        (Übersicht wirkte dadurch verschoben und blieb nicht sauber zentriert). */
     height: 100dvh;
     overflow: hidden;
+    /* Numbers are the content of a training app: tabular figures everywhere. */
+    font-variant-numeric: tabular-nums;
   }
   html { height: 100dvh; }
 
   /* ─── VERLAUFSFLÄCHE ─────────────────────────────────────────────────
-     Liegt fix hinter allem und scrollt nicht mit. Zwei Lichtquellen: das
-     Lime oben rechts (die Marke) und ein kühler Gegenpol für Tiefe.
-
-     Die Stärke ist ausgereizt, nicht willkürlich: Kicker, Datum und
-     Wochentage sitzen direkt auf dieser Fläche. Bei 0.24 Lime bleibt
-     --text-dim bei 5.3:1, bei 0.28 rund 4.9:1, bei 0.30 auf 4.6, bei 0.40 auf 3.3.
-     Das Lime bleibt darum bei 0.28 (über dem Text). Der kühle und der
-     violette Pol tragen keinen Text und dürfen kräftiger sein, die geben dem
-     Verlauf auf dem Handy sichtbar mehr Farbe. */
+     Liegt fix hinter allem und scrollt nicht mit.
+     Neutral since LL-95 (product owner, 2026-12-13: "ja bitte auf neutral
+     umstellen"): the lime glow was the largest coloured area on every screen,
+     now the day colour is the only colour. --text-muted measures at least
+     4.6:1 on the brightest point of this background. */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background:
-      radial-gradient(820px 560px at 80% -12%, rgba(200,241,53,0.28), transparent 66%),
-      radial-gradient(620px 480px at 6% 20%,   rgba(120,220,255,0.15),  transparent 62%),
-      radial-gradient(760px 600px at 18% 104%, rgba(140,110,255,0.18),  transparent 64%),
-      linear-gradient(180deg, #101a0b 0%, #090c08 46%, var(--bg-deep) 100%);
+      radial-gradient(820px 560px at 80% -12%, rgba(214,224,208,.15), transparent 66%),
+      radial-gradient(620px 480px at 6% 20%,   rgba(170,186,196,.08), transparent 62%),
+      radial-gradient(760px 600px at 18% 104%, rgba(160,160,186,.09), transparent 64%),
+      linear-gradient(180deg, #121512 0%, #0a0c0a 46%, var(--bg-deep) 100%);
   }
   /* Feines Korn gegen Banding — auf OLED sieht ein glatter Verlauf sonst
      streifig aus. */
@@ -1024,17 +1058,6 @@
     .rail-v, .rail-fill, .plan-exercise-row { transition: none; }
   }
 
-  /* TOAST */
-  .toast {
-    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 20px; padding: 11px 20px;
-    font-size: var(--fs-sm); font-weight: 500;
-    opacity: 0; transition: all 0.25s; z-index: 200;
-    white-space: nowrap;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   /* FINISH SCREEN */
   .finish-summary {
     text-align: center; padding: 40px 20px;
@@ -1135,13 +1158,11 @@
      unterscheidet — sie simuliert eine Kante, die Licht fängt. */
   .focus-preview, .day-row, .exercise-block, .plan-day-block, .stat-card,
   .chart-wrap, .finish-stat, .history-session, .modal,
-  .toast, .preview-ex-item {
+  .preview-ex-item {
     position: relative;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: var(--lift-1);
   }
-  /* Der Toast ist fixed; die Gruppe oben darf ihn nicht auf relative zurücksetzen */
-  .toast { position: fixed; }
   .focus-preview::before, .day-row::before, .exercise-block::before,
   .plan-day-block::before, .stat-card::before, .chart-wrap::before,
   .finish-stat::before, .history-session::before, .modal::before {
@@ -1431,7 +1452,6 @@
     border-radius: var(--radius-sm);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
   }
-  .toast { border-radius: var(--radius-pill); box-shadow: var(--lift-2); }
   .analytics-tabs, .nav-tabs {
     background: transparent;
     border-bottom: 1px solid var(--border-soft);
@@ -1445,35 +1465,26 @@
      ein laufendes Training ist ein Ablauf, kein Ort. Da darf man nicht mit
      einem Fehltipper rausfliegen. Geschaltet wird das in showScreen().
      ══════════════════════════════════════════════════════════════════════ */
-  .tabbar {
+  .tabs {
     position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60;
+    bottom: calc(18px + var(--safe-b)); z-index: 60;
     display: flex; gap: 3px; padding: 6px;
     border-radius: var(--radius-pill);
-    background: linear-gradient(158deg, rgba(28,33,30,0.86), rgba(12,15,14,0.92));
+    background: var(--glass-nav);
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     border: 1px solid var(--border);
-    box-shadow: var(--lift-nav), inset 0 1px 0 rgba(255,255,255,0.11);
+    box-shadow: var(--lift-nav), inset 0 1px 0 rgba(255,255,255,.11);
   }
-  .tabbar[hidden] { display: none; }
-  .tabbar-item {
-    appearance: none; border: 0; background: transparent; cursor: pointer;
+  .tabs[hidden] { display: none; }
+  .tab {
     display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 9px 16px; border-radius: var(--radius-pill);
-    color: var(--text-muted); font-family: inherit;
-    font-size: 10px; font-weight: var(--w-label); letter-spacing: -0.005em;
-    line-height: 1; min-width: 62px;
-    transition: color 0.2s var(--ease), background 0.2s var(--ease);
+    min-width: 62px; padding: 9px 16px; border-radius: var(--radius-pill);
+    color: var(--text-muted); font-size: var(--fs-micro); font-weight: var(--w-label); line-height: 1;
+    transition: color .2s var(--ease), background .2s var(--ease);
   }
-  .tabbar-item svg {
-    width: 19px; height: 19px; fill: none; stroke: currentColor;
-    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .tabbar-item.active {
-    color: var(--on-accent);
-    background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
-    box-shadow: 0 5px 18px -5px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
-  }
+  .tab .ico { width: 19px; height: 19px; }
+  /* The selected tab is "active": light, never coloured (LL-95) */
+  .tab.on { color: var(--text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd); }
   /* Scrollfläche braucht unten Platz für die schwebende Pille */
   .screen:not(#screen-day-preview):not(#screen-finish) .scroll-area {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
@@ -1505,10 +1516,10 @@
   #screen-workout::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(820px 560px at 80% -12%, rgba(200,241,53,0.28), transparent 66%),
-      radial-gradient(620px 480px at 6% 20%,   rgba(120,220,255,0.15),  transparent 62%),
-      radial-gradient(760px 600px at 18% 104%, rgba(140,110,255,0.18),  transparent 64%),
-      linear-gradient(180deg, #101a0b 0%, #090c08 46%, var(--bg-deep) 100%);
+      radial-gradient(820px 560px at 80% -12%, rgba(214,224,208,.15), transparent 66%),
+      radial-gradient(620px 480px at 6% 20%,   rgba(170,186,196,.08), transparent 62%),
+      radial-gradient(760px 600px at 18% 104%, rgba(160,160,186,.09), transparent 64%),
+      linear-gradient(180deg, #121512 0%, #0a0c0a 46%, var(--bg-deep) 100%);
   }
   #screen-workout .header { position: relative; touch-action: none; cursor: grab; }
   .wsheet-grab {
@@ -1544,7 +1555,6 @@
   .mini-play svg { width: 15px; height: 15px; fill: currentColor; margin-left: 2px; }
   @keyframes mini-in { from { transform: translateY(14px); opacity: 0; } }
   /* Toast über die Leiste heben, sonst liegt er darauf */
-  body.has-min .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
   /* Platz für die Leiste, damit sie nichts verdeckt */
   body.has-min .screen:not(#screen-day-preview):not(#screen-finish) .scroll-area {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
@@ -1785,7 +1795,7 @@
   .edge-strip {
     position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 1000;
     pointer-events: none;
-    background-color: #101a0b;
+    background-color: #121512;
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
@@ -1797,6 +1807,309 @@
      Vorher lief das Einpassen mit der Ersatzschrift, danach sprang alles. */
   #focus-body { transition: opacity .18s ease; }
   body.boot #focus-body { opacity: 0; }
+  /* ══════════════════════════════════════════════════════════════════════
+     LEITFARBE (LL-95, 2026-12-15)
+     ──────────────────────────────────────────────────────────────────────
+     Ported from docs/design-prototype.html, with its class names. Product
+     owner, 2026-12-12: the app felt inharmonious, screens used colour in
+     different ways. His guiding sentence: "das design unterstützt und gibt,
+     statt auf sich zu ziehen." His criterion (2026-12-15): one design
+     language, consistent on all screens.
+
+     The principle: colour belongs to the training day. It appears in exactly
+     three forms, each with one meaning:
+       rail  (.dr)    belongs to this day. On a header, a card or a row, never nested.
+       cell  (.cell)  trained on this date. Week strip, weeks of Konsistenz, legend.
+       fill  (.btn-p, running pause)  is up now. At most one thing per screen.
+     Everything else is dark glass, white and grey.
+
+     Further rules:
+     - "Active" (tab, filter, focused field, selected plan) is light, never coloured.
+     - Green and red show direction, only in the statistics. The same red means
+       attention: pause over, delete.
+     - Dashed means "not logged" and nothing else. One exception stays as
+       approved in LL-20: the gap while a day is being dragged.
+     - A superset is a bracket, in every list and in a training.
+     - Adding is a row with a plus and a word.
+     - One icon set, stroke 2. No icons on buttons, no emojis.
+
+     Every screen and sheet is built from the parts below, so a later change
+     to one part reaches all screens. Where the prototype measures from the
+     top of its phone frame, the app measures from the safe area (--top).
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* Buttons of the new parts start without the browser's own look. Zero
+     specificity, so every rule of a part wins. */
+  :where(button) {
+    appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+    font: inherit; letter-spacing: inherit; color: inherit;
+  }
+
+  /* Without a day the main action is light and colourless. A screen, card or
+     sheet that belongs to one day sets --day and takes it for its main action. */
+  body { --act: var(--neutral-act); }
+  .of-day { --act: var(--day); }
+
+  .screen { position: relative; }
+
+  /* One set of line icons, one stroke width */
+  .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ─── Header: two kinds, by depth ─── */
+  /* Tab page: large title on the gradient, no back button. It is named like its tab. */
+  .top { padding: calc(var(--top) + 8px) 20px 8px; flex-shrink: 0; }
+  .top-t { font-size: var(--fs-xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.1; }
+  .top-m { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-dim); margin-top: 3px; min-height: 22px; }
+  /* Sub page and training: a band with a round button */
+  .hdr {
+    position: relative; flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px; height: calc(var(--top) + 56px); padding: var(--top) 16px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(9,12,9,0) 0%, rgba(9,12,9,.62) 60%, rgba(9,12,9,.62) 100%);
+  }
+  .hdr-b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .hdr-b > div { min-width: 0; }
+  .hdr-t { font-size: var(--fs-md); font-weight: var(--w-title); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-s { font-size: var(--fs-xs); color: var(--text-dim); line-height: 1.3; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rbtn {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--surface2); border: 1px solid var(--border-soft); color: var(--text-dim);
+    box-shadow: var(--lift-1), inset 0 1px 0 rgba(255,255,255,.07);
+    transition: transform .18s var(--ease);
+  }
+  .rbtn:active { transform: scale(.94); }
+  .rbtn .ico { width: 20px; height: 20px; }
+
+  /* ─── Scroll area ─── */
+  /* min-height: 0 lets the area shrink, so it scrolls inside instead of the document. */
+  .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(132px + var(--safe-b)); }
+  .body.flow { padding-bottom: calc(116px + var(--safe-b)); }
+  .body::-webkit-scrollbar { display: none; }
+  /* Under every floating bar the content fades out instead of showing through */
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(130px + var(--safe-b)); z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(6,7,9,0), rgb(6,7,9) 38%); }
+
+  /* ─── Form 1, the rail: "belongs to this day" ───
+     It sits on the highest object that belongs to one day as a whole (header,
+     card or row) and is never nested. In cards and rows it hangs at the same
+     place in the margin, so text starts at the same x everywhere. */
+  .dr { display: block; background: var(--c, var(--day)); border-radius: 2px; width: var(--rail-w); flex-shrink: 0; }
+  .hdr .dr { height: 34px; }
+  .card > .dr, .sheet > .dr { position: absolute; left: var(--rail-x); top: 12px; bottom: 12px; }
+  .r > .dr { position: absolute; left: calc(var(--rail-x) - var(--pad)); top: 9px; bottom: 9px; }
+
+  /* ─── Form 2, the cell: "trained on this date" ─── */
+  .cell { display: block; background: var(--c, transparent); border-radius: var(--cell-md); }
+  .cell.e { background: var(--surface2); border: 1px solid var(--border-soft); }
+  .cell.rest { background: var(--rest); }
+  .cell.other { background: var(--other); }
+  .cell.sm { width: 9px; height: 9px; border-radius: var(--cell-sm); display: inline-block; flex-shrink: 0; }
+
+  /* ─── Form 3, the fill: "is up now". At most one thing per screen. ───
+     No coloured glow: the colour stays inside the object. */
+  .btn-p {
+    display: flex; align-items: center; justify-content: center; width: 100%;
+    height: 54px; border-radius: var(--radius-pill);
+    font-size: var(--fs-md); font-weight: var(--w-title); letter-spacing: var(--tr-title);
+    color: var(--on-color);
+    background: linear-gradient(165deg, color-mix(in srgb, var(--act) 72%, #fff) 0%, var(--act) 46%, color-mix(in srgb, var(--act) 86%, #000) 100%);
+    box-shadow: 0 10px 22px -12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.14);
+    transition: transform .18s var(--ease), filter .18s var(--ease);
+  }
+  .btn-p:active { transform: scale(.975); filter: brightness(.94); }
+  .btn-p.sm { width: auto; height: 44px; padding: 0 18px; font-size: var(--fs-base); flex-shrink: 0; }
+  .btn-p:disabled { cursor: default; transform: none; filter: none; color: var(--text-muted); background: var(--surface2); box-shadow: inset 0 0 0 1px var(--border-soft); }
+
+  /* ─── Buttons below the main action: glass, then word only ─── */
+  .btn-s {
+    display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-base); font-weight: var(--w-ui); color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border-soft);
+    box-shadow: var(--lift-1), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    transition: transform .18s var(--ease);
+  }
+  .btn-s:active { transform: scale(.975); }
+  .btn-s.tall { height: 54px; font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); border-color: var(--border); }
+  .btn-t { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 14px; font-size: var(--fs-sm); font-weight: var(--w-ui); color: var(--text-dim); flex-shrink: 0; }
+  .btn-t.alert, .btn-s.alert { color: var(--red-text); }
+  .btn-t:disabled { opacity: .4; cursor: default; }
+  .foot { position: absolute; left: 16px; right: 16px; bottom: calc(26px + var(--safe-b)); z-index: 4; display: flex; align-items: center; gap: 6px; }
+  .foot > .btn-p, .foot > .btn-s { flex: 1; }
+
+  /* ─── The card ───
+     The light edge at the top (::before) is what tells glass from a dark
+     rectangle: it stands for an edge that catches light. */
+  .card {
+    position: relative;
+    background: var(--surface);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--lift-1);
+    padding: 15px var(--pad); margin-bottom: var(--gap);
+  }
+  .card::before {
+    content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
+    border-radius: 1px; pointer-events: none;
+  }
+  .card.hi { background: var(--surface-hi); border-color: rgba(255,255,255,.2); }
+  .card.list { padding-top: 4px; padding-bottom: 4px; }        /* a card that only holds rows */
+  .card.tap { cursor: pointer; transition: transform .18s var(--ease); }
+  .card.tap:active { transform: scale(.985); }
+  /* Card head: label left, quiet figure or "more" right */
+  .ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  .ch + .rows { margin-top: -5px; }
+  .eb { font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--text-dim); line-height: 1.3; }
+
+  /* ─── The row ─── */
+  .r { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--row-y) 0; border-bottom: 1px solid var(--hair); text-align: left; }
+  .rows > .r:last-child { border-bottom: 0; }
+  .card:not(.list) > .rows > .r:last-child { padding-bottom: 0; }
+  .rows.sep { border-top: 1px solid var(--hair); margin-top: 14px; }
+  .rows.tap > .r { cursor: pointer; }
+  .r-n { flex: 1; min-width: 0; font-size: var(--fs-base); font-weight: var(--w-row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-n small { display: block; font-size: var(--fs-xs); font-weight: var(--w-body); color: var(--text-muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; }
+  .r-v { flex-shrink: 0; text-align: right; font-size: var(--fs-base); font-weight: var(--w-title); letter-spacing: var(--tr-title); }
+  .unit { font-style: normal; font-size: var(--fs-xs); font-weight: var(--w-ui); color: var(--text-dim); margin-left: 2px; letter-spacing: 0; }
+  .r-m { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  .r.none .r-n { color: var(--text-dim); }
+  /* Superset: two or more rows with one bracket, the same in every list */
+  .r.ss-a, .r.ss-m, .r.ss-b { padding-left: 13px; }
+  .r.ss-a::before, .r.ss-m::before, .r.ss-b::before { content: ""; position: absolute; left: 0; width: 2px; background: var(--mark); }
+  .r.ss-a::before { top: 15px; bottom: -1px; border-radius: 1px 1px 0 0; }
+  .r.ss-m::before { top: 0; bottom: -1px; }
+  .r.ss-b::before { top: 0; bottom: 15px; border-radius: 0 0 1px 1px; }
+  /* Adding: a plus and a word, as a row */
+  .add { color: var(--text-dim); }
+  .add .r-n { font-weight: var(--w-ui); }
+  .add .slot { width: 24px; display: grid; place-items: center; flex-shrink: 0; }
+  .addrow { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 var(--pad); color: var(--text-dim); font-weight: var(--w-ui); }
+  .addrow .slot { width: 24px; display: grid; place-items: center; }
+  .addrow[hidden] { display: none; }
+
+  /* ─── Figures: always the same bar, always inside a card ─── */
+  .figs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; }
+  .figs b { display: block; font-size: var(--fs-lg); font-weight: var(--w-title); letter-spacing: var(--tr-title); line-height: 1.25; }
+  .figs span { display: block; font-size: var(--fs-xs); color: var(--text-muted); margin-top: 1px; }
+  .figs + .rows { border-top: 1px solid var(--hair); margin-top: 14px; }
+
+  /* ─── Direction: only in the statistics, as a number ─── */
+  .dir { flex-shrink: 0; min-width: 54px; text-align: right; font-size: var(--fs-sm); font-weight: var(--w-title); }
+  .dir.up { color: var(--up); } .dir.dn { color: var(--red-text); } .dir.eq { color: var(--text-muted); font-weight: var(--w-ui); }
+
+  /* ─── "Active": tab, filter, field, selected plan. Light, never coloured. ─── */
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 14px; }
+  .chip { font-size: var(--fs-sm); font-weight: var(--w-ui); padding: 7px 13px; border-radius: var(--radius-pill); color: var(--text-dim); background: var(--surface2); border: 1px solid var(--border-soft); transition: border-color .15s, background .15s, color .15s; }
+  .chip.on { color: var(--text); background: var(--on-bg); border-color: var(--on-bd); }
+  .chip.two { border-radius: 16px; padding: 9px 15px; text-align: left; }
+  .chip.two b { font-size: var(--fs-base); font-weight: var(--w-title); color: var(--text); }
+  .chip.two span { display: block; font-size: var(--fs-xs); font-weight: var(--w-body); color: var(--text-muted); margin-top: 1px; }
+
+  /* ─── Sheet, question, message: the same card in three positions ───
+     The overlays stay as elements with their ids, because the code and the
+     tests address them. Their content has the one sheet layout: title (with
+     the way back where the sheet opens from another sheet), content, actions. */
+  .sheet-ov, .dlg-ov {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(0,0,0,.58);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity .25s, visibility 0s .25s;
+  }
+  .sheet-ov.on, .dlg-ov.on { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .25s; }
+  .sheet {
+    position: relative; width: 100%; max-width: 480px; padding: 12px var(--pad) max(28px, var(--safe-b));
+    border-radius: 28px 28px 0 0;
+    background: var(--sheet);
+    border: 1px solid var(--border); border-bottom: 0;
+    box-shadow: var(--lift-2);
+    transform: translateY(100%); transition: transform .32s var(--ease);
+  }
+  .sheet-ov.on .sheet { transform: none; }
+  .sheet > .dr { top: 30px; bottom: 30px; }
+  /* A sheet without a day carries no rail */
+  .sheet:not(.of-day) > .dr { display: none; }
+  .sheet-grab { width: 36px; height: 4px; border-radius: 2px; background: var(--mark); margin: 0 auto 14px; }
+  .sheet-t { font-size: var(--fs-lg); font-weight: var(--w-title); letter-spacing: var(--tr-title); margin-bottom: 14px; }
+  .sheet-t.nav { display: flex; align-items: center; gap: 2px; margin-left: -14px; }
+  .sheet-s { font-size: var(--fs-sm); color: var(--text-dim); margin: -10px 0 16px; }
+  .sheet-hint { font-size: var(--fs-sm); color: var(--text-muted); margin: -2px 0 9px; }
+  .sheet-note { font-size: var(--fs-sm); color: var(--text-muted); margin: -4px 0 14px; }
+  .sheet-note[hidden] { display: none; }
+  .ibtn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); flex-shrink: 0; margin: -4px 0; }
+  .fld { margin-bottom: 13px; flex: 1; min-width: 0; }
+  .fld > .eb { display: block; margin-bottom: 6px; color: var(--text-muted); }
+  .frow { display: flex; gap: 10px; }
+  .frow.tight { gap: 6px; }
+  .inp {
+    display: block; width: 100%; height: 48px; padding: 0 14px; outline: none;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text);
+    font-family: inherit; letter-spacing: inherit;
+    font-size: 16px; font-weight: var(--w-row);   /* 16 px: below that iOS zooms into the field */
+  }
+  .inp::placeholder { color: var(--text-muted); }
+  /* The focused field is "active": the same light state as tab and filter */
+  .inp:focus { border-color: var(--on-bd); background: var(--on-bg); }
+  .inp-2 { display: flex; align-items: center; gap: 6px; }
+  .inp-2 .inp { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; text-align: center; }
+  .inp-2 span { font-size: var(--fs-xs); color: var(--text-muted); }
+  .inp-u { position: relative; }
+  .inp-u .inp { padding-right: 34px; }
+  .inp-u .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); margin: 0; }
+  .sheet-btns { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .sheet-btns .btn-t { margin-left: -14px; }
+  .sheet-btns .btn-p, .sheet-btns .btn-s { flex: 1; }
+  .sheet-btns .btn-s { height: 54px; }
+  .sheet .rows { margin-bottom: 6px; }
+  .sheet .r.gone .r-n { color: var(--text-muted); text-decoration: line-through; }
+  .sheet .r .ibtn { margin: -10px -12px -10px 0; }
+  .mark { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--mark); color: var(--text); }
+  .mark .ico { width: 13px; height: 13px; display: none; }
+  .r.on .mark { border-color: var(--on-bd); background: var(--on-bg); }
+  .r.on .mark .ico { display: block; }
+  /* Picker: the list keeps its height, so the sheet does not jump while the
+     search filters it. A tap on a row adds at once, so there is no main action. */
+  .pick-list { height: 300px; overflow-y: auto; margin: 4px calc(-1 * var(--pad)) -8px; padding: 0 var(--pad); }
+  .pick-empty { padding: 26px 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
+  /* Three answers are a column: the main one filled, the other glass, leaving as a word. */
+  .sheet-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .sheet-stack .btn-s { height: 54px; }
+  .sheet-stack .btn-t { align-self: center; margin-bottom: -10px; }
+
+  /* A question appears only where something is lost. Everything else works at
+     once and can be taken back (message with "Rückgängig"). Two equally heavy
+     buttons, the red lies on the word only. */
+  .dlg-ov { align-items: center; z-index: 110; }
+  .dialog { width: calc(100% - 48px); max-width: 432px; margin: 0; padding: 20px var(--pad) 16px; background: var(--sheet); transform: scale(.96); transition: transform .25s var(--ease); }
+  .dlg-ov.on .dialog { transform: none; }
+  .dialog h4 { margin: 0 0 6px; font-size: var(--fs-md); font-weight: var(--w-title); letter-spacing: var(--tr-title); }
+  .dialog p { margin: 0 0 16px; font-size: var(--fs-sm); color: var(--text-dim); }
+  .dialog p:empty { margin-bottom: 10px; }
+  .dialog .btns { display: flex; gap: 10px; }
+  .dialog .btns > * { flex: 1; padding: 0 10px; }
+
+  .toast-p {
+    position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); z-index: 200;
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 18px;
+    border-radius: var(--radius-pill); white-space: nowrap;
+    background: var(--sheet); border: 1px solid var(--border);
+    font-size: var(--fs-sm); font-weight: var(--w-ui);
+    box-shadow: 0 12px 32px rgba(0,0,0,.65);
+    transition: opacity .25s, transform .25s var(--ease);
+  }
+  .toast-p.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast-p .btn-t { color: var(--text); margin-right: -12px; }
+  /* Above the bar of a paused training, otherwise it lies on it */
+  body.has-min .toast-p { bottom: calc(168px + var(--safe-b)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .dialog { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -1953,15 +2266,15 @@
   <span class="mini-play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span>
 </div>
 
-<nav class="tabbar" id="tabbar">
-  <button class="tabbar-item active" data-target="screen-home" onclick="showScreen('screen-home')">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>Start</button>
-  <button class="tabbar-item" data-target="screen-overview" onclick="showScreen('screen-overview')">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9.5h18M8.5 2.5v3M15.5 2.5v3"/></svg>Tage</button>
-  <button class="tabbar-item" data-target="screen-analytics" onclick="showScreen('screen-analytics')">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-5"/></svg>Statistik</button>
-  <button class="tabbar-item" data-target="screen-plan" onclick="showScreen('screen-plan')">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2.6"/></svg>Plan</button>
+<nav class="tabs" id="tabbar">
+  <button class="tab on" data-target="screen-home" onclick="showScreen('screen-home')">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>Start</button>
+  <button class="tab" data-target="screen-overview" onclick="showScreen('screen-overview')">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Tage</button>
+  <button class="tab" data-target="screen-analytics" onclick="showScreen('screen-analytics')">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-5M12 20V5M18 20v-8"/></svg>Statistik</button>
+  <button class="tab" data-target="screen-plan" onclick="showScreen('screen-plan')">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h9"/><circle cx="18" cy="17" r="2"/></svg>Plan</button>
 </nav>
 
 <!-- MODALS -->
@@ -2105,14 +2418,14 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-confirm" onclick="closeModalIfBg(event, 'modal-confirm')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="confirm-title">Sicher?</div>
-    <div style="color:var(--text-muted);font-size:14px;margin-bottom:20px" id="confirm-body"></div>
-    <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1" onclick="closeModal('modal-confirm')">Abbrechen</button>
-      <button class="btn-primary" style="flex:1;background:var(--red)" id="confirm-ok-btn">Bestätigen</button>
+<!-- The one question of the app. It appears only where something is lost. -->
+<div class="dlg-ov" id="modal-confirm" onclick="closeModalIfBg(event, 'modal-confirm')">
+  <div class="card dialog" role="alertdialog" aria-labelledby="confirm-title">
+    <h4 id="confirm-title"></h4>
+    <p id="confirm-body"></p>
+    <div class="btns">
+      <button class="btn-s" id="confirm-no-btn">Abbrechen</button>
+      <button class="btn-s" id="confirm-ok-btn">Bestätigen</button>
     </div>
   </div>
 </div>
@@ -2129,7 +2442,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast-p" id="toast" role="status"></div>
 
 <script>
 // ─── STATE ────────────────────────────────────────────────────────────────────
@@ -2496,8 +2809,8 @@ function showScreen(id, fromBack) {
     tabbar.hidden = FLOW_SCREENS.includes(id);
     // Unterseiten markieren den Tab, aus dem sie geöffnet wurden
     const tab = TAB_SCREENS.includes(id) ? id : (navStack[0] && navStack[0].id) || id;
-    tabbar.querySelectorAll('.tabbar-item').forEach(b =>
-      b.classList.toggle('active', b.dataset.target === tab));
+    tabbar.querySelectorAll('.tab').forEach(b =>
+      b.classList.toggle('on', b.dataset.target === tab));
   }
 
   updateMiniBar(id);
@@ -2518,7 +2831,12 @@ function calcSessionVol(s) {
 // Eine Quelle für Übersichtsliste, Wochenstreifen und Heatmap — damit ein
 // Trainingstag überall in derselben Farbe auftaucht.
 
-const DAY_PALETTE = ['#c8f135','#7ec8e3','#ff8a5c','#c77dff','#ffb84d','#4caf50','#ff6b9d'];
+// Places 3 and 7 changed on 2026-12-13 (LL-95): coral #ff8a5c and pink #ff6b9d
+// were too close to the red for attention, "Pause vorbei" on the coral day
+// barely changed colour. Product owner: "ändere einfach die farbe". A day
+// stores its place, not the value, so stored data is untouched. The same
+// values stand in the tokens --d-1 to --d-7.
+const DAY_PALETTE = ['#c8f135','#7ec8e3','#e794ba','#c77dff','#ffb84d','#4caf50','#6e9bfb'];
 const REST_COLOR = '#666';
 const OTHER_PLAN_COLOR = '#a3aaa1';   // Training in einem anderen Plan (Wochenstreifen)
 
@@ -2998,7 +3316,8 @@ function logActiveRest() {
       closeModal('modal-confirm');
       renderFocusHome();
       showToast('Aktive Erholung geloggt ✓');
-    }
+    },
+    { yes: 'Loggen' }
   );
 }
 
@@ -3612,7 +3931,8 @@ function confirmExitWorkout() {
   showConfirm(
     'Training abbrechen?',
     'Der aktuelle Fortschritt geht verloren.',
-    exitWorkout
+    exitWorkout,
+    { yes: 'Abbrechen', no: 'Weitermachen', alert: true }
   );
 }
 
@@ -4846,7 +5166,7 @@ function deleteExercise(dayId, exIdx) {
     saveDB();
     closeModal('modal-confirm');
     renderPlan(dayId);
-  });
+  }, { yes: 'Entfernen', alert: true });
 }
 
 function deletePlanDay(dayId) {
@@ -4856,7 +5176,7 @@ function deletePlanDay(dayId) {
     saveDB();
     closeModal('modal-confirm');
     renderPlan();
-  });
+  }, { yes: 'Löschen', alert: true });
 }
 
 let editingDayId = null;
@@ -5053,22 +5373,48 @@ function deletePlan(id) {
 
 // ─── MODALS ───────────────────────────────────────────────────────────────────
 
+// A sheet of the new layout (.sheet-ov, .dlg-ov) is shown by "on", one of
+// the old layout by "active". Both are set, so each overlay reads its own.
 function openModal(id) {
-  document.getElementById(id).classList.add('active');
+  document.getElementById(id).classList.add('active', 'on');
 }
 function closeModal(id) {
-  document.getElementById(id).classList.remove('active');
+  const el = document.getElementById(id);
+  // Otherwise the keyboard stays open over the screen below.
+  if (el.contains(document.activeElement)) document.activeElement.blur();
+  el.classList.remove('active', 'on');
+}
+
+// A sheet that belongs to one training day is the card of that day: it
+// carries the rail, and its main action takes the day colour. A sheet without
+// a day (plans, "Tag nachtragen", "Neuer Tag") stays neutral and has no rail.
+function setSheetDay(id, dayId) {
+  const sheet = document.querySelector(`#${id} .sheet`);
+  if (!sheet) return;
+  const has = !!dayId && db.plan.days.some(d => d.id === dayId);
+  sheet.classList.toggle('of-day', has);
+  if (has) sheet.style.setProperty('--day', getDayColor(dayId));
+  else sheet.style.removeProperty('--day');
 }
 function closeModalIfBg(event, id) {
   if (event.target === document.getElementById(id)) closeModal(id);
 }
 
-let confirmCallback = null;
-function showConfirm(title, body, onOk) {
+// The one question. It appears only where something is lost; everything
+// else works at once and can be taken back with "Rückgängig" (LL-95).
+// Two equally heavy answers, none is filled. opts.yes and opts.no are the
+// words on the buttons, opts.alert marks the answer that deletes or discards:
+// the red lies on the word only.
+function showConfirm(title, body, onOk, opts = {}) {
   document.getElementById('confirm-title').textContent = title;
-  document.getElementById('confirm-body').textContent = body;
-  confirmCallback = onOk;
-  document.getElementById('confirm-ok-btn').onclick = () => { if (confirmCallback) confirmCallback(); };
+  document.getElementById('confirm-body').textContent = body || '';
+  const no = document.getElementById('confirm-no-btn');
+  const ok = document.getElementById('confirm-ok-btn');
+  no.textContent = opts.no || 'Abbrechen';
+  ok.textContent = opts.yes || 'Bestätigen';
+  ok.classList.toggle('alert', !!opts.alert);
+  no.onclick = () => closeModal('modal-confirm');
+  ok.onclick = () => { closeModal('modal-confirm'); if (onOk) onOk(); };
   openModal('modal-confirm');
 }
 
@@ -5112,13 +5458,19 @@ function importData(input) {
 
 // ─── TOAST ────────────────────────────────────────────────────────────────────
 
+// The one message. With undo it carries "Rückgängig" and stays 5 seconds:
+// what works at once must be easy to take back. Product owner (2026-12-15):
+// 5 seconds are enough ("ja das passt mit den 5 sek"). A new message replaces
+// the one that shows, and with it the way back of the old one is gone.
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, undo) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.innerHTML = escHTML(msg) + (undo ? '<button class="btn-t">Rückgängig</button>' : '');
+  const hide = () => { el.classList.remove('on'); el.onclick = null; };
+  el.onclick = undo ? e => { if (e.target.closest('button')) { clearTimeout(toastTimer); hide(); undo(); } } : null;
+  el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(hide, undo ? 5000 : 2200);
 }
 
 // ─── PR SYSTEM ────────────────────────────────────────────────────────────────

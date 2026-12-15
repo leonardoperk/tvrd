@@ -165,7 +165,7 @@ async function seed(page, db) {
 
 /** @param {import('@playwright/test').Page} page @param {string} screen */
 async function openTab(page, screen) {
-  await page.locator(`.tabbar-item[data-target="${screen}"]`).tap();
+  await page.locator(`#tabbar .tab[data-target="${screen}"]`).tap();
   await expect(page.locator(`#${screen}`)).toHaveClass(/active/);
 }
 

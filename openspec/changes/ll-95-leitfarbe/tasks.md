@@ -9,11 +9,11 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 2. Shared parts
 
-- [ ] 2.1 Port the tokens and the parts every screen uses from the prototype into the block `DESIGN-EBENE 2026`: rail, cell, figures bar, list row, add row, card, the three buttons (filled, glass, word), form field, sheet layout, question, message. Verify that `npm test` passes and that no screen changed yet, by screenshot of Start at 375 px.
-- [ ] 2.2 Change places 3 and 7 of `DAY_PALETTE` to `#e794ba` and `#6e9bfb`. Verify with the tests of `training-day-color` and by screenshot of a plan with 7 days.
-- [ ] 2.3 Make the background neutral and port the tab bar with the neutral mark for the selected tab. Verify with the test "Selected tab is neutral" in `tests/design-language.spec.js`.
-- [ ] 2.4 Give `showConfirm` two equal buttons, labels passed in and a flag for the answer that deletes or discards. Give `showToast` an optional undo that shows "Rückgängig", stays 5 seconds and is dropped when another message replaces it. Verify by calling both from the existing confirm and message paths: `npm test` passes, screenshot of one question and one message.
-- [ ] 2.5 Add the helper that sets the day colour on a sheet when it opens, so that rail and main action read it, and leaves a sheet without a day neutral. Verified by the tests of groups 5 and 6.
+- [x] 2.1 Port the tokens and the parts every screen uses from the prototype into the block `DESIGN-EBENE 2026`: rail, cell, figures bar, list row, add row, card, the three buttons (filled, glass, word), form field, sheet layout, question, message. Verify that `npm test` passes and that no screen changed yet, by screenshot of Start at 375 px.
+- [x] 2.2 Change places 3 and 7 of `DAY_PALETTE` to `#e794ba` and `#6e9bfb`. Verify with the tests of `training-day-color` and by screenshot of a plan with 7 days.
+- [x] 2.3 Make the background neutral and port the tab bar with the neutral mark for the selected tab. Verify with the test "Selected tab is neutral" in `tests/design-language.spec.js`.
+- [x] 2.4 Give `showConfirm` two equal buttons, labels passed in and a flag for the answer that deletes or discards. Give `showToast` an optional undo that shows "Rückgängig", stays 5 seconds and is dropped when another message replaces it. Verify by calling both from the existing confirm and message paths: `npm test` passes, screenshot of one question and one message.
+- [x] 2.5 Add the helper that sets the day colour on a sheet when it opens, so that rail and main action read it, and leaves a sheet without a day neutral. Verified by the tests of groups 5 and 6.
 
 ## 3. Start and Tage
 

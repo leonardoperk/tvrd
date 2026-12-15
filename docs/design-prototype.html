@@ -802,6 +802,30 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .r.on .mark { border-color: var(--on-bd); background: var(--on-bg); }
 .r.on .mark .ico { display: block; }
 
+/* ═══ LL-95, 2026-12-15: sheets and states the first round left out ═══
+   Übung hinzufügen, Neue Übung, Neuer Tag, Tag nachtragen, the question for an
+   exercise that lies in several days, the locked day and the training that is
+   added afterwards. They use the parts that exist. New are only these few
+   rules. */
+/* Picker: the list keeps its height, so the sheet does not jump while the
+   search filters it. A tap on a row adds at once, so there is no main action. */
+.pick-list { height: 300px; overflow-y: auto; margin: 4px calc(-1 * var(--pad)) -8px; padding: 0 var(--pad); }
+.pick-empty { padding: 26px 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
+/* Three answers are a column: the main one filled, the other glass, leaving as a word. */
+.sheet-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.sheet-stack .btn-s { height: 54px; }
+.sheet-stack .btn-t { align-self: center; margin-bottom: -10px; }
+/* The day of a paused training: its content is locked until the training is
+   over (as in the app). The header stays live, the day can still be moved (LL-20). */
+.pday.locked .pday-b { opacity: .55; pointer-events: none; }
+.addrow[hidden] { display: none; }
+/* Nachtragen: no pause, so no rail. The right edge equals the left (as in the app). */
+#s-workout.backlog .rail, #s-workout.backlog .sl-p { display: none; }
+#s-workout.backlog .slabels { padding-right: 6px; }
+#s-workout.backlog .set { padding-right: 6px; }
+#s-workout.backlog .round { margin-right: 4px; }
+#s-workout.backlog .round .set { padding-right: 2px; }
+
 /* A question appears only where something is lost. Everything else works at
    once and can be taken back (toast with "Rückgängig"). Two equally heavy
    buttons, the red lies on the word only. "Training beenden?" stays a
@@ -1061,7 +1085,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
           <div class="sel-hint">Übungen für das Superset auswählen</div>
           <div class="pex solo" data-name="Schulterdrücken" data-sets="3" data-reps="8-10" data-rest="120"></div>
           <div class="pex solo" data-name="Seitheben" data-sets="4" data-reps="12-15" data-rest="90"></div>
-          <div class="pex solo" data-name="Face Pull" data-sets="3" data-reps="15-20" data-rest="60"></div>
+          <div class="pex solo" data-name="Face Pull" data-sets="3" data-reps="15-20" data-rest="60" data-shared="2"></div>
           <div class="ss-box" data-sets="3" data-rest="60">
             <div class="ss-box-h"></div>
             <div class="pex" data-name="Standing Curl" data-sets="3" data-reps="10-12" data-rest="60"></div>
@@ -1069,7 +1093,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
           </div>
           <div class="pex solo" data-name="Reverse Fly" data-sets="3" data-reps="12-15" data-rest="60"></div>
           <div class="pday-foot">
-            <button class="r add" onclick="toast('Öffnet den Übungs-Picker')"><span class="slot"><i data-i="plus"></i></span><span class="r-n">Übung</span></button>
+            <button class="r add" onclick="openPicker()"><span class="slot"><i data-i="plus"></i></span><span class="r-n">Übung</span></button>
             <div class="sel-actions">
               <button class="btn-t" onclick="exitSelect()">Abbrechen</button>
               <button class="btn-p" id="ss-create" onclick="tryCreate()" disabled>Superset erstellen</button>
@@ -1084,7 +1108,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
       <div class="card pday" style="--tint:var(--d-5)"><i class="dr"></i><div class="pday-h"><div><div class="pday-n">Rumpf</div><div class="pday-m">3 Übungen · 9 Sets</div></div><span class="ibtn"><i data-i="down"></i></span></div></div>
       </div>
       <!-- At seven days this row is gone (LL-20: at most seven days per plan) -->
-      <button class="addrow" onclick="toast('Legt einen neuen Tag an')"><span class="slot"><i data-i="plus"></i></span>Tag</button>
+      <button class="addrow" id="add-day" onclick="openDayNew()"><span class="slot"><i data-i="plus"></i></span>Tag</button>
     </div>
     <div class="fade"></div>
   </section>
@@ -1255,7 +1279,10 @@ function toast(msg, undo) {
 const sheetOv = $('sheet-ov');
 const sheet = $('sheet');
 const openSheet = () => sheetOv.classList.add('on');
-const closeSheet = () => sheetOv.classList.remove('on');
+const closeSheet = () => { if (sheet.contains(document.activeElement)) document.activeElement.blur(); sheetOv.classList.remove('on'); };
+// Focus a field once the sheet has moved in. Without preventScroll the browser
+// scrolls the phone frame to a field of a sheet that is still or again outside.
+const focusSoon = el => setTimeout(() => { if (sheetOv.classList.contains('on') && sheet.contains(el)) el.focus({ preventScroll: true }); }, 350);
 // A sheet that belongs to one day is the card of that day: it carries the
 // rail, and its main action takes the day colour. Without a day it is neutral.
 function setSheet(html, day) {
@@ -1357,7 +1384,7 @@ function renderHome() {
   const done = trainedToday();
   $('strip').innerHTML = CAL.slice(-7).map((c, i) => {
     const k = i === 6 && done ? 'S' : c.k;
-    const cell = !k ? `<button class="cell e" onclick="toast('Öffnet Nachtragen')" aria-label="Nachtragen">${I.plus}</button>`
+    const cell = !k ? `<button class="cell e" onclick="openBacklog(${c.t})" aria-label="Nachtragen">${I.plus}</button>`
       : k === 'r' ? '<i class="cell rest"></i>'
       : k === 'x' ? '<i class="cell other"></i>'
       : `<button class="cell" style="--c:${PLAN_DAYS[k].c}"${i === 6 && done ? '' : ` onclick="openSess('${k}', ${c.t}, false)"`} aria-label="${esc(PLAN_DAYS[k].n)}"></button>`;
@@ -1429,6 +1456,7 @@ function clockSecs() { return clock.base + (clock.since ? Math.floor((Date.now()
 function fmtClock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 // The time stands once while paused: in the mini bar
 function paintClock() {
+  if (backlog) return;   // Nachtragen has no clock
   $('wo-clock').textContent = fmtClock(clockSecs());
   $('mini-s').textContent = 'Pausiert bei ' + fmtClock(clockSecs()) + ' min';
 }
@@ -1437,6 +1465,16 @@ function openWorkout() {
   wsheet.style.transform = '';
   wsheet.classList.add('open');
   phone.classList.remove('has-min');
+  // Nachtragen: no running clock and no pause. The date stands in the header
+  // (as in the app), so it is clear which day the entries go to.
+  wsheet.classList.toggle('backlog', !!backlog);
+  if (backlog) {
+    clearInterval(clock.iv);
+    stopRest();
+    $('wo-clock').textContent = fmtD(backlog);
+    $('mini-s').textContent = 'Nachtrag für ' + fmtLong(backlog);
+    return;
+  }
   clock.since = Date.now();
   clearInterval(clock.iv);
   clock.iv = setInterval(paintClock, 500);
@@ -1466,6 +1504,7 @@ function minimize() {
   wsheet.style.transform = '';
   wsheet.classList.remove('open', 'dragging');
   phone.classList.add('has-min');
+  lockDay(true);
   setHome('paused');
   mark('screen', document.querySelector('.dev button'));   // Vorschau-Umschalter zurück auf Start
 }
@@ -1475,10 +1514,48 @@ function endSession() {
   clearInterval(clock.iv);
   clock.base = CLOCK_START; clock.since = null;
   sessionStarted = false;
+  backlog = null;
   wsheet.style.transform = '';
-  wsheet.classList.remove('open', 'dragging');
+  wsheet.classList.remove('open', 'dragging', 'backlog');
   phone.classList.remove('has-min');
+  lockDay(false);
   mark('screen', document.querySelector('.dev button'));
+}
+
+/* ═══ Tag nachtragen (LL-95, 2026-12-15) ═══
+   Opened by an empty cell of the week strip. Two steps as in the app: first
+   training or "Aktive Erholung", then which training. No day is chosen yet,
+   so the sheet has no rail and its main action is neutral. In the second step
+   every row carries the rail of its day: the same sign as on "Tage". */
+let backlog = null;   // date of the training that is being added afterwards, else null
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function openBacklog(t) {
+  setSheet(`<div class="sheet-t">Tag nachtragen</div>
+    <div class="sheet-s">${cap(fmtLong(t))}</div>
+    <div class="sheet-btns"><button class="btn-t" id="bl-rest">Aktive Erholung</button><button class="btn-p" id="bl-go">Training nachtragen</button></div>`);
+  $('bl-rest').onclick = () => {
+    CAL.find(c => c.t === t).k = 'r';
+    closeSheet(); renderHome();
+    toast('Aktive Erholung nachgetragen');
+  };
+  $('bl-go').onclick = () => openBacklogPick(t);
+  openSheet();
+}
+function openBacklogPick(t) {
+  setSheet(`${navTitle('Welches Training?')}
+    <div class="sheet-s">${cap(fmtLong(t))}</div>
+    <div class="rows tap">${Object.entries(PLAN_DAYS).map(([k, d]) =>
+      `<div class="r" data-k="${k}"><i class="dr" style="--c:${d.c}"></i><div class="r-n">${esc(d.n)}</div></div>`).join('')}</div>`);
+  sheet.onclick = e => {
+    if (e.target.closest('#pl-back')) return openBacklog(t);
+    const row = e.target.closest('.r[data-k]');
+    if (!row) return;
+    if (row.dataset.k !== 'S') return toast('Demo: nur für Schulter & Arme ist ein Training hinterlegt');
+    closeSheet();
+    backlog = t;
+    startWorkout();
+  };
+  openSheet();
 }
 
 // Leaving without saving loses the entries, so this asks.
@@ -1506,12 +1583,17 @@ function finishWorkout() {
   const sets = [...document.querySelectorAll('#wo-body .set.done')];
   const num = el => parseFloat(el.textContent.replace(',', '.'));
   const vol = sets.reduce((a, s) => { const v = s.querySelectorAll('.step-v'); return a + num(v[0]) * num(v[1]); }, 0);
-  $('done-date').textContent = fmtLong(TODAY);
+  // A training added afterwards has no duration (the app stores 0), so the
+  // figure is left out instead of showing "0 min". It counts for its own day,
+  // so Start stays as it was.
+  const late = backlog;
+  $('done-date').textContent = fmtLong(late || TODAY);
   $('done-card').innerHTML = '<i class="dr"></i>' +
-    figs([[sets.length, '', 'Sets'], [Math.round(clockSecs() / 60), 'min', 'Dauer'], [fmtN(Math.round(vol)), 'kg', 'Volumen']]) +
+    figs([[sets.length, '', 'Sets'], ...(late ? [] : [[Math.round(clockSecs() / 60), 'min', 'Dauer']]), [fmtN(Math.round(vol)), 'kg', 'Volumen']]) +
     (WO_PRS.length ? `<div class="rows">${WO_PRS.map(p => `<div class="r"><div class="r-n">${p.n}<small>Neues Max. Gewicht</small></div><div class="r-v">${p.kg}<i class="unit">kg</i></div></div>`).join('')}</div>` : '');
   endSession();
-  setHome('done');
+  if (late) { const c = CAL.find(x => x.t === late); if (c) c.k = 'S'; }
+  setHome(late ? 'idle' : 'done');
   navStack.length = 0;
   show('s-done', false);
   setTab('home');
@@ -1639,9 +1721,12 @@ function paintDayMeta() {
   const solos = [...dayBody.querySelectorAll('.pex.solo')], boxes = [...dayBody.querySelectorAll('.ss-box')];
   const n = solos.length + boxes.reduce((a, b) => a + b.querySelectorAll('.pex').length, 0);
   const sets = solos.reduce((a, r) => a + +r.dataset.sets, 0) + boxes.reduce((a, b) => a + b.dataset.sets * b.querySelectorAll('.pex').length, 0);
-  $('pday-m').textContent = `${n} Übungen · ${sets} Sets`;
-  $('plan-sub').textContent = `· ${TARGET} Tage · ${OTHER_DAYS_EX + n} Übungen`;
+  // The day of a paused training says so instead of its numbers (text of the app)
+  $('pday-m').textContent = pday.classList.contains('locked')
+    ? 'Im laufenden Training, danach wieder bearbeitbar' : `${n} Übungen · ${sets} Sets`;
+  $('plan-sub').textContent = `· ${$('pday-list').querySelectorAll('.pday').length} Tage · ${OTHER_DAYS_EX + n} Übungen`;
 }
+function lockDay(on) { pday.classList.toggle('locked', on); paintDayMeta(); }
 dayBody.querySelectorAll('.pex').forEach(renderRow);
 dayBody.querySelectorAll('.ss-box').forEach(b => { b.querySelector('.ss-box-h').innerHTML = boxHead(); renderBoxMeta(b); });
 paintDayMeta();
@@ -1699,12 +1784,17 @@ function pick(row, on) {
 }
 
 // ── Übung bearbeiten: opened by a tap on the row ──
+const exFld = (id, label, val, unit, mode, ph) => `<div class="fld"><label class="eb" for="${id}">${label}</label>` +
+  (unit ? `<div class="inp-u"><input class="inp" id="${id}" value="${esc(val)}" inputmode="${mode}"${ph ? ` placeholder="${ph}"` : ''} autocomplete="off"><i class="unit">${unit}</i></div>`
+        : `<input class="inp" id="${id}" value="${esc(val)}"${mode ? ` inputmode="${mode}"` : ''}${ph ? ` placeholder="${ph}"` : ''} autocomplete="off">`) + '</div>';
 function openExEdit(row) {
   const d = row.dataset, inSS = !row.classList.contains('solo');
-  const fld = (id, label, val, unit, mode) => `<div class="fld"><label class="eb" for="${id}">${label}</label>` +
-    (unit ? `<div class="inp-u"><input class="inp" id="${id}" value="${esc(val)}" inputmode="${mode}" autocomplete="off"><i class="unit">${unit}</i></div>`
-          : `<input class="inp" id="${id}" value="${esc(val)}"${mode ? ` inputmode="${mode}"` : ''} autocomplete="off">`) + '</div>';
+  const fld = exFld;
+  // An exercise that lies in several days says so here, where it matters: at
+  // the moment of editing. The app marks it in the row with an arrow in the
+  // accent colour. That mark is gone with the accent.
   setSheet(`<div class="sheet-t">Übung bearbeiten</div>
+    ${d.shared ? `<div class="sheet-s">Liegt in ${d.shared} Tagen.</div>` : ''}
     ${fld('xe-name', 'Name', d.name)}
     <div class="frow">${inSS ? '' : fld('xe-sets', 'Sets', d.sets, '', 'numeric')}${fld('xe-reps', 'Ziel Wdh', d.reps)}</div>
     <div class="frow">${fld('xe-step', 'Gewicht-Schritt', d.step || '2,5', 'kg', 'decimal')}${inSS ? '' : fld('xe-rest', 'Pause', d.rest, 's', 'numeric')}</div>
@@ -1714,14 +1804,137 @@ function openExEdit(row) {
   $('xe-ok').onclick = () => {
     const name = $('xe-name').value.trim();
     if (!name) return;
-    d.name = name; d.reps = $('xe-reps').value.trim() || d.reps; d.step = $('xe-step').value.trim();
-    if (!inSS) { d.sets = Math.max(1, parseInt($('xe-sets').value) || +d.sets); d.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
-    renderRow(row);
-    paintDayMeta();
-    closeSheet();
-    toast('Gespeichert');
+    const next = { name, reps: $('xe-reps').value.trim() || d.reps, step: $('xe-step').value.trim() };
+    if (!inSS) { next.sets = Math.max(1, parseInt($('xe-sets').value) || +d.sets); next.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
+    const apply = msg => { Object.assign(d, next); renderRow(row); paintDayMeta(); closeSheet(); toast(msg); };
+    // A new name alone is the same exercise and never asks (rule of the app).
+    // Other values of a shared exercise ask for whom they count.
+    const changed = ['reps', 'step', 'sets', 'rest'].some(k => k in next && String(next[k]) !== String(d[k] ?? (k === 'step' ? '2,5' : '')));
+    if (d.shared && changed) return askFork(row, apply);
+    apply('Gespeichert');
   };
   openSheet();
+}
+
+// ── In mehreren Tagen oder Plänen: for whom does the change count? ──
+// Nothing is lost here, so this is a sheet with a choice, not the question
+// dialog. Three answers as in the app, in the order of their weight.
+function askFork(row, apply) {
+  setSheet(`<div class="sheet-t">In mehreren Tagen oder Plänen</div>
+    <div class="sheet-s">Diese Übung liegt in ${row.dataset.shared} Tagen. Soll die Änderung für alle gelten oder nur hier eine eigene Übung werden?</div>
+    <div class="sheet-stack">
+      <button class="btn-p" id="fk-all">Für alle ändern</button>
+      <button class="btn-s" id="fk-here">Nur hier (neue Übung)</button>
+      <button class="btn-t" id="fk-no">Abbrechen</button>
+    </div>`, PDAY_C);
+  $('fk-all').onclick = () => apply('In allen Tagen aktualisiert');
+  $('fk-here').onclick = () => { delete row.dataset.shared; apply('Als eigene Übung angelegt'); };
+  $('fk-no').onclick = closeSheet;
+  openSheet();
+}
+
+// ── Übung hinzufügen: the picker ──
+// Exercises are modules. Picking one puts the same exercise with its history
+// into this day, so the list comes first and a tap on a row adds at once.
+// There is no main action. "Neue Übung" is a row with plus and word, like
+// every add in the app; it stays on top also when the search finds nothing.
+// box: the superset in edit. Then the title carries the way back.
+const CATALOG = [
+  { n: 'Arnold Press', sets: 3, reps: '8-10', rest: 120 },
+  { n: 'Cable Row', sets: 3, reps: '15-20', rest: 90 },
+  { n: 'Dips', sets: 3, reps: '8-10', rest: 120, d: 'Pause 120 s' },
+  { n: 'Dips', sets: 3, reps: '8-10', rest: 60, d: 'Pause 60 s' },
+  { n: 'Hammer Curl', sets: 3, reps: '10-12', rest: 60 },
+  { n: 'Klimmzüge', sets: 3, reps: '8-10', rest: 120 },
+  { n: 'Overhead Triceps Extension am Kabelzug', sets: 3, reps: '12-15', rest: 60 },
+  { n: 'Shrugs', sets: 4, reps: '12-15', rest: 60 },
+  { n: 'Upright Row', sets: 3, reps: '12-15', rest: 60 },
+  { n: 'Superset: Dips + Hammer Curl', ss: true, m: '3 Sets · 60 s' },
+];
+function addRow(c, box) {
+  const r = document.createElement('div');
+  r.className = 'pex' + (box ? '' : ' solo');
+  Object.assign(r.dataset, { name: c.n, sets: c.sets, reps: c.reps, rest: c.rest });
+  box ? box.append(r) : dayBody.querySelector('.pday-foot').before(r);
+  renderRow(r);
+  paintDayMeta();
+}
+function openPicker(box) {
+  const inDay = new Set([...dayBody.querySelectorAll('.pex')].map(r => r.dataset.name));
+  const items = CATALOG.filter(c => !inDay.has(c.n) && !(box && c.ss));
+  setSheet(`${box ? navTitle('Übung hinzufügen') : '<div class="sheet-t">Übung hinzufügen</div>'}
+    <input class="inp" id="pk-q" placeholder="Übung suchen" autocomplete="off" aria-label="Übung suchen">
+    <div class="pick-list" id="pk-list"></div>`, PDAY_C);
+  const paint = q => {
+    const hit = items.map((c, i) => [c, i]).filter(([c]) => c.n.toLowerCase().includes(q));
+    $('pk-list').innerHTML = `<div class="rows tap">
+      <button class="r add" id="pk-new"><span class="slot">${I.plus}</span><span class="r-n">Neue Übung</span></button>
+      ${hit.map(([c, i]) => `<div class="r" data-i="${i}"><div class="r-n">${esc(c.n)}${c.d ? `<small>${c.d}</small>` : ''}</div><span class="r-m">${c.m || `${c.sets}×${c.reps}`}</span></div>`).join('')}
+    </div>${hit.length ? '' : `<div class="pick-empty">${items.length ? `Kein Treffer für „${esc(q)}".` : 'Keine weiteren Übungen vorhanden.'}</div>`}`;
+  };
+  $('pk-q').oninput = e => paint(e.target.value.trim().toLowerCase());
+  sheet.onclick = e => {
+    if (e.target.closest('#pl-back')) return openEdit(box);
+    if (e.target.closest('#pk-new')) return openExNew(box);
+    const row = e.target.closest('.r[data-i]');
+    if (!row) return;
+    const c = items[+row.dataset.i];
+    if (c.ss) { closeSheet(); return toast('Demo: ein Superset kommt als Block dazu'); }
+    addRow(c, box);
+    if (box) return openEdit(box);
+    closeSheet();
+    toast('Übung hinzugefügt');
+  };
+  paint('');
+  openSheet();
+}
+
+// ── Neue Übung: the same fields as "Übung bearbeiten", empty ──
+// The way back leads to the list. Saving waits for a name.
+function openExNew(box) {
+  setSheet(`${navTitle('Neue Übung')}
+    ${exFld('xn-name', 'Name', '', '', '', 'z.B. Incline DB Press')}
+    <div class="frow">${box ? '' : exFld('xn-sets', 'Sets', '', '', 'numeric', '4')}${exFld('xn-reps', 'Ziel Wdh', '', '', '', '10-12')}</div>
+    <div class="frow">${exFld('xn-step', 'Gewicht-Schritt', '', 'kg', 'decimal', '2,5')}${box ? '' : exFld('xn-rest', 'Pause', '', 's', 'numeric', '90')}</div>
+    <div class="sheet-btns"><button class="btn-p" id="xn-ok" disabled>Speichern</button></div>`, PDAY_C);
+  const name = $('xn-name'), ok = $('xn-ok');
+  name.oninput = () => { ok.disabled = !name.value.trim(); };
+  sheet.onclick = e => {
+    if (e.target.closest('#pl-back')) return openPicker(box);
+    if (!e.target.closest('#xn-ok') || ok.disabled) return;
+    const v = id => $(id) ? $(id).value.trim() : '';
+    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 4, reps: v('xn-reps') || '10-12', rest: parseInt(v('xn-rest')) || 90 }, box);
+    if (box) return openEdit(box);
+    closeSheet();
+    toast('Übung angelegt');
+  };
+  openSheet();
+  focusSoon(name);
+}
+
+// ── Neuer Tag ──
+// The day does not exist yet, so it has no colour: the sheet carries no rail
+// and its main action is neutral. The colour comes with the day, a free one
+// of the pool. At seven days the row "Tag" is gone (LL-20).
+function openDayNew() {
+  setSheet(`<div class="sheet-t">Neuer Tag</div>
+    <div class="fld"><label class="eb" for="dn-name">Name des Tages</label><input class="inp" id="dn-name" placeholder="z.B. Brust &amp; Bizeps" autocomplete="off"></div>
+    <div class="sheet-btns"><button class="btn-p" id="dn-ok" disabled>Hinzufügen</button></div>`);
+  const name = $('dn-name'), ok = $('dn-ok');
+  name.oninput = () => { ok.disabled = !name.value.trim(); };
+  ok.onclick = () => {
+    const list = $('pday-list');
+    const used = [...list.querySelectorAll('.pday')].map(c => c.style.getPropertyValue('--tint'));
+    const free = [1, 2, 3, 4, 5, 6, 7].map(i => `var(--d-${i})`).find(c => !used.includes(c));
+    list.insertAdjacentHTML('beforeend', `<div class="card pday" style="--tint:${free}"><i class="dr"></i><div class="pday-h"><div>` +
+      `<div class="pday-n">${esc(name.value.trim())}</div><div class="pday-m">Noch keine Übungen</div></div><span class="ibtn">${I.down}</span></div></div>`);
+    $('add-day').hidden = list.querySelectorAll('.pday').length >= 7;
+    paintDayMeta();
+    closeSheet();
+    toast('Tag hinzugefügt');
+  };
+  openSheet();
+  focusSoon(name);
 }
 
 // Removing works at once and offers "Rückgängig" (product owner 2026-12-13, as
@@ -1922,7 +2135,7 @@ function openEdit(box) {
     <div class="sheet-s">Reihenfolge änderst du direkt im Plan per Ziehen.</div>
     <div class="rows">${rows.map((r, i) =>
       `<div class="r" data-i="${i}"><div class="r-n">${esc(r.dataset.name)}</div><button class="ibtn sm-x"></button></div>`).join('')}
-      <button class="r add" onclick="toast('Öffnet den Übungs-Picker')"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button></div>
+      <button class="r add" id="ed-add"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button></div>
     <div class="frow">
       <div class="fld"><span class="eb">Sets</span>${step('ed-sets', 'sets', 1)}</div>
       <div class="fld"><span class="eb">Pause</span>${step('ed-rest', 'rest', 15)}</div>
@@ -1943,6 +2156,9 @@ function openEdit(box) {
     });
   };
   sheet.onclick = e => {
+    // Demo: an exercise picked here joins the superset at once. In the app it
+    // joins the edit and is saved with "Speichern".
+    if (e.target.closest('#ed-add')) return openPicker(box);
     const d = e.target.closest('[data-d]');
     if (d) { const [k, v] = d.dataset.d.split(':'); st[k] = Math.max(k === 'sets' ? 1 : 0, st[k] + +v); paint(); }
     const x = e.target.closest('.sm-x');
@@ -2050,7 +2266,7 @@ function openPlanNew() {
     }
   };
   openSheet();
-  setTimeout(() => name.focus(), 350);
+  focusSoon(name);
 }
 
 // Erstellen aktiviert nicht automatisch (Leo): Am Ende wird gefragt.

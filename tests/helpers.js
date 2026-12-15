@@ -298,6 +298,146 @@ function planRow(page, name) {
   return sheet(page).locator('.r:not(.add)').filter({ has: page.locator('.r-n', { hasText: new RegExp(`^${name}(Aktiv|\\d)`) }) });
 }
 
+/**
+ * Opens a day in the Plan tab, so that its exercises show.
+ * @param {import('@playwright/test').Page} page @param {string} name
+ */
+async function openDay(page, name) {
+  await dayCard(page, name).locator('.pday-n').tap();
+  await expect(dayCard(page, name).locator('.pday-b')).toBeVisible();
+}
+
+/**
+ * Seeds the database, opens the Plan tab and opens one day.
+ * @param {import('@playwright/test').Page} page @param {object} db @param {string} [day]
+ */
+async function openPlanDay(page, db, day = 'A') {
+  await openPlanWith(page, db);
+  await openDay(page, day);
+}
+
+/** The rows of the exercises of a day, single ones and those in a superset. @param {import('@playwright/test').Page} page @param {string} day */
+function exRows(page, day) {
+  return dayCard(page, day).locator('.pex');
+}
+
+/** The row of one exercise in a day. @param {import('@playwright/test').Page} page @param {string} day @param {string} name */
+function exRow(page, day, name) {
+  return exRows(page, day).filter({ has: page.locator('.pex-n', { hasText: new RegExp(`^${name}$`) }) });
+}
+
+/** The exercises of a day as the user reads them, "name value". @param {import('@playwright/test').Page} page @param {string} day */
+async function exList(page, day) {
+  const out = [];
+  for (const row of await exRows(page, day).all()) out.push(`${await row.locator('.pex-n').innerText()} ${await row.locator('.pex-m').innerText()}`);
+  return out;
+}
+
+/** The names of the exercises of a day, in order. @param {import('@playwright/test').Page} page @param {string} day */
+function exNames(page, day) {
+  return exRows(page, day).locator('.pex-n').allTextContents();
+}
+
+/**
+ * Taps the row of an exercise, which opens "Übung bearbeiten".
+ * @param {import('@playwright/test').Page} page @param {string} day @param {string} name
+ */
+async function editExercise(page, day, name) {
+  await exRow(page, day, name).locator('.pex-n').tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Übung bearbeiten');
+}
+
+/**
+ * Taps the row "Übung" of a day, which opens "Übung hinzufügen".
+ * @param {import('@playwright/test').Page} page @param {string} day
+ */
+async function openAddExercise(page, day) {
+  await dayCard(page, day).locator('.pday-foot .add').tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Übung hinzufügen');
+}
+
+/** The rows of the list "Übung hinzufügen", as texts. @param {import('@playwright/test').Page} page */
+function pickRows(page) {
+  return sheet(page).locator('.pick-list .r');
+}
+
+/**
+ * Opens "Neue Übung" from the list "Übung hinzufügen".
+ * @param {import('@playwright/test').Page} page
+ */
+async function openNewExercise(page) {
+  await pickRows(page).first().tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Neue Übung');
+}
+
+/** A field of the open sheet by its label, e.g. "Name", "Sets", "Pause". @param {import('@playwright/test').Page} page @param {string} label */
+function field(page, label) {
+  return sheet(page).getByLabel(label, { exact: true });
+}
+
+/** The two fields of "Ziel Wdh". @param {import('@playwright/test').Page} page */
+function repsFields(page) {
+  return [sheet(page).getByLabel('Ziel Wdh von'), sheet(page).getByLabel('Ziel Wdh bis')];
+}
+
+/** An action of the open sheet by its word. @param {import('@playwright/test').Page} page @param {string} word */
+function action(page, word) {
+  return sheet(page).getByText(word, { exact: true });
+}
+
+/** Closes the open sheet by a tap beside it. @param {import('@playwright/test').Page} page */
+async function closeSheet(page) {
+  await page.locator('.sheet-ov.on').tap({ position: { x: 20, y: 20 } });
+  await expect(sheet(page)).toHaveCount(0);
+}
+
+/**
+ * Presses and holds the grip of an exercise until the app starts to pick
+ * exercises for a superset.
+ * @param {import('@playwright/test').Page} page @param {string} day @param {string} name
+ */
+async function holdGrip(page, day, name) {
+  const box = await exRow(page, day, name).locator('.handle').boundingBox();
+  if (!box) throw new Error(`exercise ${name} has no grip`);
+  const f = await finger(page);
+  await f.down(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(dayCard(page, day).locator('.pday-b.selecting')).toHaveCount(1);
+  await f.up();
+}
+
+/**
+ * The bracket that joins a row of the Plan tab to its superset: where the
+ * thin line at the left of the block starts and ends, or null when the row
+ * stands alone. Two rows with the same result are joined by one bracket.
+ * @param {import('@playwright/test').Locator} row
+ */
+function bracketOf(row) {
+  return row.evaluate(node => {
+    for (let el = node; el && !el.classList.contains('pday-b'); el = el.parentElement) {
+      const cs = getComputedStyle(el, '::before');
+      if (cs.content !== 'none' && parseFloat(cs.width) > 0 && parseFloat(cs.width) <= 3 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        const box = el.getBoundingClientRect();
+        return { top: Math.round(box.top + parseFloat(cs.top)), bottom: Math.round(box.bottom - parseFloat(cs.bottom)) };
+      }
+    }
+    return null;
+  });
+}
+
+/** The block of a superset in a day of the Plan tab. @param {import('@playwright/test').Page} page @param {string} day */
+function supersetBlock(page, day) {
+  return dayCard(page, day).locator('.ss-box');
+}
+
+/**
+ * Opens "Superset bearbeiten" through the first line of the block.
+ * @param {import('@playwright/test').Page} page @param {string} day
+ */
+async function editSuperset(page, day) {
+  await supersetBlock(page, day).locator('.ss-box-h .eb').tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Superset bearbeiten');
+}
+
 /** The set rows of the open training that count as logged. @param {import('@playwright/test').Page} page */
 function loggedSets(page) {
   return training(page).locator('.set.done');
@@ -568,4 +708,6 @@ module.exports = {
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
   resumeTraining, question, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
   addDay, editDay, deleteDay, openPlanList, planRow,
+  openDay, openPlanDay, exRows, exRow, exList, exNames, editExercise, openAddExercise, pickRows, openNewExercise,
+  field, repsFields, action, closeSheet, holdGrip, supersetBlock, editSuperset, bracketOf,
   makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

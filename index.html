@@ -207,7 +207,7 @@
 
   /* Alle Zahlenblöcke laufen tabellarisch — Ziffern springen beim Tippen
      oder Hochzählen nicht mehr in der Breite. */
-  .num-input, .stat-card-num, .pr-val, .card-vol, #workout-timer, .history-set-pill, .plan-ex-meta {
+  .stat-card-num, .pr-val, .card-vol, #workout-timer, .history-set-pill {
     font-variant-numeric: tabular-nums;
   }
 
@@ -330,32 +330,7 @@
      Reihenfolge. Die freien 22px wandern in die Stepper, damit Werte wie
      „52,5" mehr Platz neben den Knöpfen haben. */
 
-  /* NUMBER INPUT WIDGET */
-  .num-widget {
-    display: flex; align-items: center;
-    background: var(--surface2); border-radius: var(--radius-sm);
-    border: 1px solid var(--border); overflow: hidden;
-  }
-  .num-widget.reps-widget { flex: 0 0 122px; }   /* 1 + 44 + 32 + 44 + 1 */
-  .num-widget.weight-widget { flex: 1; min-width: 0; }
-  .num-btn {
-    width: 38px; height: 48px; border: none; background: transparent;
-    color: var(--text-dim); font-size: 22px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; transition: color 0.1s, background 0.1s;
-    font-weight: 300;
-  }
-  .num-btn:active { background: var(--border); color: var(--accent); }
-  .num-input {
-    flex: 1; min-width: 0; text-align: center;
-    background: transparent; border: none; outline: none;
-    color: var(--text); font-size: 19px; font-weight: 700;
-    font-family: inherit; padding: 0; height: 48px;
-    letter-spacing: var(--tr-title);
-    -moz-appearance: textfield;
-  }
-  .num-input::-webkit-outer-spin-button,
-  .num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  /* NUMBER INPUT WIDGET */   /* 1 + 44 + 32 + 44 + 1 */
 
   /* CHECK BUTTON */
   .set-check {
@@ -391,54 +366,7 @@
   /* PLAN EDITOR */
   /* Farbakzent links wie in der Übersicht — derselbe Tag sieht überall gleich aus. */
 
-  .plan-exercise-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  .plan-exercise-row:last-child { border-bottom: none; }
-  .drag-handle {
-    width: 22px; display: flex; align-items: center; justify-content: center;
-    color: #3a3a3a; font-size: 17px; cursor: grab; flex-shrink: 0;
-    letter-spacing: -2px;
-    /* Nur der Griff blockiert die Touch-Geste — der Rest der Zeile scrollt. */
-    touch-action: none;
-  }
-  .drag-ph {
-    height: 44px; border-radius: var(--radius-sm);
-    background: var(--accent-dim); border: 1px dashed var(--accent);
-    margin: 2px 0;
-  }
-  .plan-exercise-row.dragging {
-    opacity: 0.4;
-  }
-  .plan-ex-name {
-    flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 500;
-    line-height: var(--lh-snug);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .plan-ex-meta { font-size: var(--fs-xs); color: var(--text-muted); flex-shrink: 0; }
-  .plan-ex-delete {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-    background: rgba(255,68,68,0.1); border: none; color: var(--red);
-    font-size: var(--fs-sm); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .plan-ex-edit {
-    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-    background: var(--surface2); border: none; color: var(--text-muted);
-    font-size: var(--fs-xs); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
 
-  .add-exercise-btn {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; margin-top: 10px; height: 40px; border-radius: var(--radius-sm);
-    cursor: pointer; color: var(--text-dim);
-    background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.14);
-    font-size: var(--fs-sm); font-weight: 600; font-family: inherit;
-    letter-spacing: var(--tr-base); transition: background 0.15s, color 0.15s;
-  }
-  .add-exercise-btn:active { background: rgba(255,255,255,0.07); color: var(--text); }
 
   /* ERWEITERT — eingeklappter Bereich für Backup & Plan-Reset */
 
@@ -590,52 +518,10 @@
   /* SUPERSET IM PLAN: Kasten um die Übungen. Tap auf die Kopfzeile =
      bearbeiten. Eigener Griff für den Block, Griffe innen nur für die
      Reihenfolge im Superset. */
-  .plan-ss-box {
-    margin: 8px 0; padding: 0 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid rgba(200,241,53,0.30);
-    background: linear-gradient(158deg, rgba(200,241,53,0.09), rgba(200,241,53,0.02));
-    transition: opacity 0.2s;
-  }
-  .plan-ss-head {
-    display: flex; align-items: center; gap: 8px; padding: 7px 0;
-    cursor: pointer; border-bottom: 1px solid rgba(200,241,53,0.14);
-  }
-  .plan-ss-meta { flex: 1; min-width: 0; white-space: nowrap; font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
-  .plan-ss-edit { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); flex-shrink: 0; }
-  .plan-ss-box .plan-exercise-row:last-child { border-bottom: none; }
 
   /* Long-Press-Rückmeldung: die Zeile füllt sich, solange der Finger hält */
-  .plan-exercise-row { transition: background 0.45s linear; }
-  .plan-exercise-row.holding { background: rgba(200,241,53,0.12); }
-  .plan-exercise-row.holding .drag-handle { color: var(--accent); }
-  .drag-handle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
   /* Auswahlmodus: Haken statt Griff, Supersets nicht wählbar */
-  .plan-sel {
-    display: none; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%;
-    align-items: center; justify-content: center;
-    border: 1.5px solid rgba(255,255,255,0.28);
-    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
-  }
-  .plan-sel svg { width: 13px; height: 13px; fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-  .plan-exercise-row.picked .plan-sel {
-    border-color: transparent;
-    background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
-    box-shadow: 0 3px 12px -3px var(--accent-glow);
-  }
-  .plan-exercise-row.picked .plan-sel svg { opacity: 1; }
-  .plan-sel.pop { animation: chk-pop 0.34s var(--ease); }
-  .pday-b.selecting .plan-exercise-row[data-solo] { cursor: pointer; }
-  .pday-b.selecting .plan-exercise-row[data-solo] .drag-handle { display: none; }
-  .pday-b.selecting .plan-exercise-row[data-solo] .plan-sel { display: flex; }
-  .pday-b.selecting .plan-ex-edit,
-  .pday-b.selecting .plan-ex-delete { visibility: hidden; }
-  .pday-b.selecting .plan-ss-box { opacity: 0.35; pointer-events: none; }
-  .plan-sel-hint { font-size: var(--fs-xs); font-weight: 600; color: var(--accent); padding: 8px 0 4px; }
-  .plan-sel-actions { display: flex; gap: 10px; margin-top: 10px; }
-  .plan-sel-actions .btn-secondary { flex: 1; }
-  .plan-sel-actions .btn-primary { flex: 1.5; height: 48px; }
   .btn-primary:disabled {
     cursor: default; color: var(--text-muted);
     background: var(--surface2); box-shadow: inset 0 0 0 1px var(--border-soft);
@@ -643,36 +529,7 @@
   .btn-primary:disabled:active { transform: none; }
 
   /* SHEET-AUSWAHL (Superset erstellen) */
-  .ss-sheet-label {
-    font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label);
-    text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;
-  }
-  .ss-sheet-hint { font-size: var(--fs-sm); color: var(--text-muted); }
-  .ss-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 9px 0 20px; }
-  .ss-chip {
-    cursor: pointer; font: inherit; text-align: left;
-    padding: 9px 15px; border-radius: 16px;
-    background: var(--surface2); border: 1px solid var(--border-soft);
-    color: var(--text-dim); font-size: var(--fs-sm); font-weight: 600;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
-  }
-  .ss-chip b { color: var(--text); font-weight: 800; font-size: var(--fs-base); }
-  .ss-chip span { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); margin-top: 1px; }
-  .ss-chip.on { border-color: rgba(200,241,53,0.55); background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.06)); color: var(--accent); }
-  .ss-chip.on b { color: var(--accent); }
-  .ss-edit-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 0; border-bottom: 1px solid var(--border-soft);
-    font-size: var(--fs-base); font-weight: 500;
-  }
-  .ss-edit-row.gone span { color: var(--text-muted); text-decoration: line-through; }
-  .ss-edit-steps { display: flex; gap: 12px; margin: 16px 0 18px; }
-  .ss-edit-steps > div { flex: 1; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .plan-sel.pop { animation: none; }
-    .plan-exercise-row { transition: none; }
-  }
 
   /* FINISH SCREEN */
 
@@ -827,23 +684,10 @@
      beim Redesign mitgenommen. Wo die sichtbare Größe nicht wachsen soll,
      wächst nur die unsichtbare Fläche darüber. */
   .btn-icon { width: 44px; height: 44px; }
-  .add-exercise-btn { height: 44px; }
-  .plan-ex-delete, .plan-ex-edit { position: relative; }
-  .plan-ex-delete::after, .plan-ex-edit::after { content: ""; position: absolute; inset: -8px; }
 
   /* ─── STEPPER ─────────────────────────────────────────────────────────
      Trefferfläche über die sichtbare Größe hinaus: Der Knopf bleibt optisch
      schmal, ist aber voll antippbar. */
-  .num-widget {
-    background: var(--surface2);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
-  }
-  .num-btn { position: relative; color: var(--text-muted); }
-  .num-btn::after { content: ""; position: absolute; inset: 0 -5px; }
-  .num-btn:active { background: rgba(200,241,53,0.09); color: var(--accent); }
-  .num-input { font-weight: var(--w-title); }
 
   /* Stepper im Training (Leo 2026-12-05, LL-80, Maße aus Runde 3 in
      docs/pause-a-proportionen.html). Fläche nach Häufigkeit und
@@ -877,7 +721,6 @@
      gedimmten Placeholder, Gewicht ohne Vorwert zeigt "–". Kein Lime in den
      Zeilen, Lime trägt nur die Schiene. Rand bleibt
      1px, damit die Zeile beim ersten Wert nicht springt. */
-  .num-input::placeholder { color: var(--text); opacity: 0.3; font-weight: 500; }
 
   /* ─── WOCHENSTREIFEN ──────────────────────────────────────────────────
      Kein farbiger Schlagschatten — der hat die Tagesfarbe in den
@@ -991,8 +834,6 @@
      sich nur der aktive. Ein neuer Plan wird nicht automatisch aktiv, am
      Ende der Erstellung wird gefragt (Leo).
      ══════════════════════════════════════════════════════════════════════ */
-  .ico-edit { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .plan-ex-edit .ico-edit { width: 14px; height: 14px; }
 
   /* ══════════════════════════════════════════════════════════════════════
      RUNDE 2026-11-20: Home ohne Kopf, Konsistenz-Header, Tag-Detail, Statistik
@@ -1803,6 +1644,68 @@
        lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
     .pday.landed { animation-timing-function: steps(1, end); }
   }
+  /* ─── Plan: the rows of a day ───
+     A plan row. Tapping it opens "Übung bearbeiten" (product owner 2026-12-13);
+     pencil and cross per row are gone, the name has the whole line. */
+  .pex {
+    position: relative; display: flex; align-items: center; gap: 10px;
+    padding: var(--row-y) 0; border-bottom: 1px solid var(--hair); cursor: pointer;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  /* Long-Press-Rückmeldung: die Zeile füllt sich während der 450 ms */
+  .pex::after { content: ""; position: absolute; inset: 0 -10px; border-radius: 10px; background: var(--on-bg); opacity: 0; transition: opacity .45s linear; pointer-events: none; }
+  .pex.holding::after { opacity: 1; }
+  .pex.holding .handle { color: var(--text); }
+  .pex.dragging { opacity: .4; }
+  .pex.dragging::after { display: none; }
+  .handle { position: relative; width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; color: var(--mark); cursor: grab; touch-action: none; transition: color .2s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .handle::after { content: ""; position: absolute; inset: -10px -8px; }
+  .pex-n { flex: 1; min-width: 0; font-size: var(--fs-base); font-weight: var(--w-row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pex-m { font-size: var(--fs-sm); color: var(--text-muted); flex-shrink: 0; }
+  /* The place a dragged row will take: a neutral gap. Dashed stays with "not
+     logged" and, during the gesture only, with the gap of a dragged day. */
+  .drag-ph { height: 44px; margin: 2px -10px; border-radius: 10px; background: var(--on-bg); }
+
+  /* Superset im Plan: a bracket around its rows, like in every other list.
+     The first line is the block: its grip moves the whole block, tapping it
+     opens "Superset bearbeiten". Griffe innen nur für die Reihenfolge darin. */
+  .ss-box { position: relative; padding-left: 13px; transition: opacity .2s; }
+  .ss-box::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 15px; width: 2px; border-radius: 1px; background: var(--mark); }
+  .ss-box-h { display: flex; align-items: center; gap: 10px; padding: var(--row-y) 0; border-bottom: 1px solid var(--hair); cursor: pointer; }
+  .ss-box-h .eb { flex: 1; }
+  .ss-meta { white-space: nowrap; font-size: var(--fs-sm); color: var(--text-muted); }
+  .ss-box-h > .ico { width: 14px; height: 14px; color: var(--text-muted); }
+
+  /* Auswahlmodus: Kreis statt Griff, Supersets sind nicht wählbar.
+     The picked state is "active": light, not coloured. */
+  .sel {
+    display: none; place-items: center; flex-shrink: 0;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--mark); color: var(--text);
+    transition: background .2s, border-color .2s;
+  }
+  .sel .ico { width: 13px; height: 13px; opacity: 0; }
+  .pex.picked .sel { border-color: var(--on-bd); background: var(--on-bg); }
+  .pex.picked .sel .ico { opacity: 1; }
+  .sel.pop { animation: chk-pop .34s var(--ease); }
+  .selecting .pex.solo .handle { display: none; }
+  .selecting .pex.solo .sel { display: grid; }
+  .selecting .ss-box { opacity: .35; pointer-events: none; }
+  .sel-hint { font-size: var(--fs-sm); color: var(--text-dim); font-weight: var(--w-ui); padding: 12px 0 2px; }
+  .pday-foot .add { border-bottom: 0; }
+  .sel-actions { display: flex; align-items: center; gap: 6px; padding: 12px 0 14px; }
+  .sel-actions .btn-t { margin-left: -14px; }
+  .sel-actions .btn-p { flex: 1; height: 48px; font-size: var(--fs-base); }
+
+  /* The stepper of a sheet (sets and pause of a superset): the value is text. */
+  .sheet .step { margin-bottom: 13px; }
+  .sheet .step button { width: 44px; }
+  span.step-v { display: grid; place-items: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sel.pop { animation: none; }
+    .pex::after { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -1973,113 +1876,76 @@
 </nav>
 
 <!-- MODALS -->
-<div class="modal-overlay" id="modal-exercise" onclick="closeModalIfBg(event, 'modal-exercise')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="modal-ex-title">Übung hinzufügen</div>
-    <div class="form-field">
-      <label class="form-label">Name</label>
-      <input class="form-input" id="ex-name-input" placeholder="z.B. Incline DB Press" type="text">
-    </div>
-    <div class="form-row">
-      <div class="form-field">
-        <label class="form-label">Sets</label>
-        <input class="form-input" id="ex-sets-input" placeholder="4" type="number" inputmode="numeric" onfocus="setTimeout(() => this.select(), 0)">
-      </div>
-      <div class="form-field">
-        <label class="form-label">Ziel Reps</label>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input class="form-input" id="ex-reps-input" placeholder="10" type="number" inputmode="numeric" min="1" aria-label="Ziel Reps von" onfocus="setTimeout(() => this.select(), 0)">
-          <span style="color:var(--text-muted)">–</span>
-          <input class="form-input" id="ex-reps-max-input" placeholder="12" type="number" inputmode="numeric" min="1" aria-label="Ziel Reps bis (optional)" onfocus="setTimeout(() => this.select(), 0)">
-        </div>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-field">
-        <label class="form-label">Gewicht-Schritt (kg)</label>
-        <input class="form-input" id="ex-step-input" placeholder="2.5" type="number" inputmode="decimal" step="0.25" onfocus="setTimeout(() => this.select(), 0)">
-      </div>
-      <div class="form-field">
-        <label class="form-label">Pause (Sek.)</label>
-        <input class="form-input" id="ex-rest-input" placeholder="90" type="number" inputmode="numeric" step="5" onfocus="setTimeout(() => this.select(), 0)">
-      </div>
-    </div>
-    <div style="display:flex;gap:10px;margin-top:8px">
-      <button class="btn-secondary" style="flex:1" onclick="exModalBack()">← Zurück</button>
-      <button class="btn-primary" style="flex:2" onclick="saveExerciseModal()">Speichern</button>
-    </div>
+<!-- Übung bearbeiten / Neue Übung. Inhalt kommt aus renderExSheet(). -->
+<div class="sheet-ov" id="modal-exercise" onclick="closeModalIfBg(event, 'modal-exercise')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div id="ex-sheet-body"></div>
   </div>
 </div>
 
-<!-- Picker: bestehendes Modul in den Tag hängen, oder neue Übung anlegen -->
-<div class="modal-overlay" id="modal-pick-exercise" onclick="closeModalIfBg(event, 'modal-pick-exercise')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Übung hinzufügen</div>
-    <button class="btn-primary" style="width:100%;margin-bottom:12px" onclick="showCreateExerciseModal()">＋ Neue Übung erstellen</button>
-    <input class="form-input" id="pick-ex-search" type="text" placeholder="Übung suchen…" oninput="renderPickList(this.value)" style="margin-bottom:8px">
-    <div id="pick-ex-list" style="height:50vh;overflow-y:auto"></div>
-    <button class="btn-secondary" style="width:100%;margin-top:12px" onclick="pickerBack()">← Zurück</button>
+<!-- Picker: bestehendes Modul in den Tag hängen, oder neue Übung anlegen.
+     A tap on a row adds at once, so the sheet has no main action. -->
+<div class="sheet-ov" id="modal-pick-exercise" onclick="closeModalIfBg(event, 'modal-pick-exercise')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div id="pick-ex-title"></div>
+    <input class="inp" id="pick-ex-search" type="text" placeholder="Übung suchen" aria-label="Übung suchen" autocomplete="off" oninput="renderPickList(this.value)">
+    <div class="pick-list" id="pick-ex-list"></div>
   </div>
 </div>
 
-<!-- Fork: geteiltes Modul editiert, für alle Tage oder nur hier? -->
-<div class="modal-overlay" id="modal-fork" onclick="closeModalIfBg(event, 'modal-fork')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">In mehreren Tagen oder Plänen</div>
-    <div id="fork-text" style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:16px;line-height:var(--lh-snug)"></div>
-    <button class="btn-primary" style="width:100%;margin-bottom:8px" onclick="forkApplyAll()">Für alle ändern</button>
-    <button class="btn-secondary" style="width:100%;margin-bottom:8px" id="fork-here-btn" onclick="forkOnlyHere()">Nur hier (neue Übung)</button>
-    <button class="btn-secondary" style="width:100%" onclick="closeModal('modal-fork')">Abbrechen</button>
+<!-- Fork: geteiltes Modul editiert, für alle Tage oder nur hier? Nothing is
+     lost here, so this is a sheet with a choice and not the question. Three
+     answers in the order of their weight. -->
+<div class="sheet-ov" id="modal-fork" onclick="closeModalIfBg(event, 'modal-fork')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div class="sheet-t">In mehreren Tagen oder Plänen</div>
+    <div class="sheet-s" id="fork-text"></div>
+    <div class="sheet-stack">
+      <button class="btn-p" onclick="forkApplyAll()">Für alle ändern</button>
+      <button class="btn-s" id="fork-here-btn" onclick="forkOnlyHere()">Nur hier (neue Übung)</button>
+      <button class="btn-t" onclick="closeModal('modal-fork')">Abbrechen</button>
+    </div>
   </div>
 </div>
 
 <!-- Superset erstellen: weichen Sets oder Pause der Übungen ab, wird beides
-     hier gebündelt gewählt. Inhalt kommt aus openSSCreateModal(). -->
-<div class="modal-overlay" id="modal-ss-create" onclick="closeModalIfBg(event, 'modal-ss-create')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" style="margin-bottom:2px">Superset erstellen</div>
-    <div id="ss-create-names" style="font-size:var(--fs-sm);color:var(--text-dim);margin-bottom:18px"></div>
+     hier gebündelt gewählt. Inhalt kommt aus tryCreateSuperset(). -->
+<div class="sheet-ov" id="modal-ss-create" onclick="closeModalIfBg(event, 'modal-ss-create')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div class="sheet-t">Superset erstellen</div>
+    <div class="sheet-s" id="ss-create-names"></div>
     <div id="ss-create-body"></div>
-    <div style="display:flex;gap:10px;margin-top:6px">
-      <button class="btn-secondary" style="flex:1" onclick="closeModal('modal-ss-create')">Zurück</button>
-      <button class="btn-primary" style="flex:1.5" id="ss-create-ok" onclick="confirmSSCreate()" disabled>Erstellen</button>
+    <div class="sheet-btns">
+      <button class="btn-t" onclick="closeModal('modal-ss-create')">Zurück</button>
+      <button class="btn-p" id="ss-create-ok" onclick="confirmSSCreate()" disabled>Erstellen</button>
     </div>
   </div>
 </div>
 
-<!-- Superset bearbeiten: Übungen entfernen/hinzufügen, Sets, Pause, Auflösen -->
-<div class="modal-overlay" id="modal-ss-edit" onclick="closeModalIfBg(event, 'modal-ss-edit')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" style="margin-bottom:2px">Superset bearbeiten</div>
-    <div style="font-size:var(--fs-sm);color:var(--text-dim);margin-bottom:12px">Reihenfolge änderst du direkt im Kasten per Ziehen.</div>
-    <div id="ss-edit-list"></div>
-    <button class="add-exercise-btn" onclick="openSSAddPicker()">＋ Übung hinzufügen</button>
-    <div class="ss-edit-steps">
-      <div>
-        <div class="ss-sheet-label">Sets</div>
-        <div class="num-widget">
-          <button class="num-btn" onclick="adjustSSEdit('sets',-1)">−</button>
-          <div class="num-input" id="ss-edit-sets" style="display:flex;align-items:center;justify-content:center"></div>
-          <button class="num-btn" onclick="adjustSSEdit('sets',1)">+</button>
-        </div>
+<!-- Superset bearbeiten: Übungen entfernen/hinzufügen, Sets, Pause, Auflösen.
+     Dissolving loses nothing (the exercises come back as single ones), so it
+     is neither red nor asked. -->
+<div class="sheet-ov" id="modal-ss-edit" onclick="closeModalIfBg(event, 'modal-ss-edit')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div class="sheet-t">Superset bearbeiten</div>
+    <div class="sheet-s">Reihenfolge änderst du direkt im Plan per Ziehen.</div>
+    <div class="rows" id="ss-edit-list"></div>
+    <div class="frow">
+      <div class="fld"><span class="eb">Sets</span>
+        <div class="step"><button onclick="adjustSSEdit('sets',-1)" aria-label="weniger Sets"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="step-v" id="ss-edit-sets"></span><button onclick="adjustSSEdit('sets',1)" aria-label="mehr Sets"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div>
-      <div>
-        <div class="ss-sheet-label">Pause</div>
-        <div class="num-widget">
-          <button class="num-btn" onclick="adjustSSEdit('restSeconds',-15)">−</button>
-          <div class="num-input" id="ss-edit-rest" style="display:flex;align-items:center;justify-content:center"></div>
-          <button class="num-btn" onclick="adjustSSEdit('restSeconds',15)">+</button>
-        </div>
+      <div class="fld"><span class="eb">Pause</span>
+        <div class="step"><button onclick="adjustSSEdit('restSeconds',-15)" aria-label="weniger Pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="step-v" id="ss-edit-rest"></span><button onclick="adjustSSEdit('restSeconds',15)" aria-label="mehr Pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
       </div>
     </div>
-    <div style="display:flex;gap:10px">
-      <button class="btn-secondary" style="flex:1;color:var(--red)" onclick="dissolveSSFromEdit()">Auflösen</button>
-      <button class="btn-primary" style="flex:1.5" onclick="saveSSEdit()">Speichern</button>
+    <div class="sheet-btns">
+      <button class="btn-t" onclick="dissolveSSFromEdit()">Auflösen</button>
+      <button class="btn-p" onclick="saveSSEdit()">Speichern</button>
     </div>
   </div>
 </div>
@@ -2337,9 +2203,10 @@ function daysUsingEx(id) {
 }
 
 // "3 Tagen" oder "3 Tagen in 2 Plänen", für die Fork-Frage
-function usageLabel(id) {
-  const days = daysUsingEx(id).length;
-  const plans = livePlans().filter(p => p.days.some(d => (d.exercises || []).includes(id))).length;
+function usageLabel(id, deep) {
+  const has = d => (d.exercises || []).some(x => x === id || (deep && ((getSS(x) || {}).members || []).includes(id)));
+  const days = livePlans().flatMap(p => p.days.filter(has)).length;
+  const plans = livePlans().filter(p => p.days.some(has)).length;
   return plans > 1 ? `${days} Tagen in ${plans} Plänen` : `${days} Tagen`;
 }
 
@@ -2350,7 +2217,7 @@ function usageLabel(id) {
 // Geforkt wird nur, wenn sich Sets/Reps/Step/Rest tatsächlich ändern.
 function exTrainingParamsDiffer(a, b) {
   return String(a.sets) !== String(b.sets) ||
-         a.targetReps !== b.targetReps || a.weightStep !== b.weightStep ||
+         a.targetReps !== b.targetReps || (a.weightStep || 2.5) !== (b.weightStep || 2.5) ||
          (a.restSeconds || 90) !== (b.restSeconds || 90);
 }
 
@@ -2406,7 +2273,7 @@ function histExName(ex) { return ex.ss ? ex.name + ' · Superset' : ex.name; }
 const EX_DIFF_PARAMS = [
   { key: 'setsReps', val: e => `${e.sets}×${e.targetReps}` },
   { key: 'step',     val: e => `Schritt ${String(e.weightStep != null ? e.weightStep : 2.5).replace('.', ',')} kg` },
-  { key: 'rest',     val: e => `${e.restSeconds || 90} s Pause` }
+  { key: 'rest',     val: e => `Pause ${e.restSeconds || 90} s` }
 ];
 
 // Tage (aller Pläne), in denen ein Modul steckt, direkt oder in einem Superset
@@ -2450,7 +2317,6 @@ function statDiffLabels(entries) {
   }));
 }
 
-const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 // Bearbeiten-Icon: Linien-Stift im Stil der Tab-Bar-Icons statt ✏️. Das
 // Emoji brachte eine fremde Farbigkeit in die sonst einfarbige Oberfläche.
 // One icon set for the whole app (LL-95): 24 px grid, stroke 2, round caps.
@@ -2467,8 +2333,8 @@ const I = {
   timer: ico('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5"/>'),
   x:     ico('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
   grip:  ico('<path d="M5 9.5h14M5 14.5h14"/>'),
+  undo:  ico('<path d="M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4"/>'),
 };
-const EDIT_SVG = '<svg class="ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 
 // ─── ROUTING ──────────────────────────────────────────────────────────────────
 
@@ -3733,6 +3599,12 @@ function onSSMemberHandle(e, dayId, idx, k) {
     null);
 }
 
+// Where the card of a day starts on the screen, inside its border.
+function dragOrigin(card) {
+  const r = card.getBoundingClientRect();
+  return { x: r.left + card.clientLeft, y: r.top + card.clientTop };
+}
+
 function beginDrag(row, startY, rowAttr, fromIdx, dayId, apply) {
   const rect = row.getBoundingClientRect();
   const ph = document.createElement('div');
@@ -3740,11 +3612,16 @@ function beginDrag(row, startY, rowAttr, fromIdx, dayId, apply) {
   ph.style.height = rect.height + 'px';
   row.parentNode.insertBefore(ph, row);
 
+  // The card of the day is glass (backdrop-filter), so a fixed row inside it
+  // is placed from the card and not from the screen. The lifted row is placed
+  // from the card on purpose, and it stays inside it.
+  const card = row.closest('.pday');
+  const o = dragOrigin(card);
   row.classList.add('dragging');
-  row.style.cssText = `position:fixed;left:${rect.left}px;width:${rect.width}px;top:${rect.top}px;z-index:999;margin:0;background:var(--surface2);border-radius:var(--radius-sm);box-shadow:0 8px 24px rgba(0,0,0,0.5);` +
-    (row.classList.contains('plan-exercise-row') ? 'padding:8px;' : '');
+  row.style.cssText = `position:fixed;left:${rect.left - o.x}px;width:${rect.width}px;top:${rect.top - o.y}px;z-index:999;margin:0;background:var(--surface2);border-radius:var(--radius-sm);box-shadow:0 8px 24px rgba(0,0,0,0.5);` +
+    (row.classList.contains('pex') ? 'padding:11px 8px;border-bottom:0;' : '');
 
-  drag = { row, ph, rowAttr, fromIdx, dayId, apply, container: ph.parentNode, offsetY: startY - rect.top };
+  drag = { row, ph, card, rowAttr, fromIdx, dayId, apply, container: ph.parentNode, offsetY: startY - rect.top };
 
   document.addEventListener('touchmove', onExDragMove, { passive: false });
   document.addEventListener('touchend', onExDragEnd);
@@ -3755,7 +3632,7 @@ function onExDragMove(e) {
   if (!drag) return;
   e.preventDefault();
   const touch = e.touches[0];
-  drag.row.style.top = (touch.clientY - drag.offsetY) + 'px';
+  drag.row.style.top = (touch.clientY - drag.offsetY - dragOrigin(drag.card).y) + 'px';
 
   drag.row.style.display = 'none';
   const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
@@ -3989,7 +3866,7 @@ function togglePlanPick(dayId, idx) {
 }
 
 function popPlanSel(dayId, idx) {
-  const s = document.querySelector(`#pex-${dayId}-${idx} .plan-sel`);
+  const s = document.querySelector(`#pex-${dayId}-${idx} .sel`);
   if (!s) return;
   s.classList.remove('pop');
   void s.offsetWidth;
@@ -4033,19 +3910,20 @@ function tryCreateSuperset() {
   // Unter jedem Wert steht, von welcher Übung er kommt.
   const chips = (key, opts, valueOf, fmt) => opts.map(v => {
     const from = members.filter(id => valueOf(id) === v).map(id => hydrateEx(id).name).join(', ');
-    return `<button class="ss-chip" data-k="${key}" data-v="${v}" onclick="pickSSChip(this)">${fmt(v)}<span>${from}</span></button>`;
+    return `<button class="chip two" data-k="${key}" data-v="${v}" onclick="pickSSChip(this)"><b>${fmt(v)}</b><span>${escHTML(from)}</span></button>`;
   }).join('');
 
   document.getElementById('ss-create-names').textContent = members.map(id => hydrateEx(id).name).join(' + ');
   document.getElementById('ss-create-body').innerHTML =
     (setsOpts.length > 1 ? `
-      <div class="ss-sheet-label">Sets</div>
-      <div class="ss-sheet-hint">Im Superset haben alle Übungen gleich viele Sets.</div>
-      <div class="ss-chips">${chips('sets', setsOpts, exSetsOf, v => `<b>${v}</b> Sets`)}</div>` : '') +
+      <div class="fld"><span class="eb">Sets</span>
+        <div class="sheet-hint">Im Superset haben alle Übungen gleich viele Sets.</div>
+        <div class="chips">${chips('sets', setsOpts, exSetsOf, v => `${v} Sets`)}</div></div>` : '') +
     (restOpts.length > 1 ? `
-      <div class="ss-sheet-label">Pause nach jeder Runde</div>
-      <div class="ss-sheet-hint">Innerhalb einer Runde gibt es keine Pause.</div>
-      <div class="ss-chips">${chips('restSeconds', restOpts, exRestOf, v => `<b>${v}</b> s`)}</div>` : '');
+      <div class="fld"><span class="eb">Pause nach jeder Runde</span>
+        <div class="sheet-hint">Innerhalb einer Runde gibt es keine Pause.</div>
+        <div class="chips">${chips('restSeconds', restOpts, exRestOf, v => `${v} s`)}</div></div>` : '');
+  setSheetDay('modal-ss-create', day.id);
   document.getElementById('ss-create-ok').disabled = true;
   openModal('modal-ss-create');
 }
@@ -4053,7 +3931,7 @@ function tryCreateSuperset() {
 function pickSSChip(btn) {
   if (!ssCreate) return;
   const key = btn.dataset.k;
-  document.querySelectorAll(`#ss-create-body .ss-chip[data-k="${key}"]`)
+  document.querySelectorAll(`#ss-create-body .chip[data-k="${key}"]`)
     .forEach(c => c.classList.toggle('on', c === btn));
   ssCreate[key] = +btn.dataset.v;
   document.getElementById('ss-create-ok').disabled = ssCreate.sets === null || ssCreate.restSeconds === null;
@@ -4104,18 +3982,19 @@ function openSSEdit(dayId, idx) {
   if (lockedByActiveSession(sid)) return;
   ssEdit = { dayId, idx, sid, members: [...ss.members], gone: new Set(), sets: +ss.sets, restSeconds: +ss.restSeconds };
   renderSSEdit();
+  setSheetDay('modal-ss-edit', dayId);
   openModal('modal-ss-edit');
 }
 
 function renderSSEdit() {
+  // An exercise is added through the last row of the list, like every add.
   document.getElementById('ss-edit-list').innerHTML = ssEdit.members.map(id => {
     const gone = ssEdit.gone.has(id);
     return `
-      <div class="ss-edit-row${gone ? ' gone' : ''}">
-        <span>${hydrateEx(id).name}</span>
-        <button class="plan-ex-delete" onclick="toggleSSEditMember('${id}')">${gone ? '↺' : '✕'}</button>
+      <div class="r${gone ? ' gone' : ''}"><div class="r-n">${escHTML(hydrateEx(id).name)}</div>
+        <button class="ibtn" onclick="toggleSSEditMember('${id}')" aria-label="${gone ? 'Wieder aufnehmen' : 'Aus dem Superset nehmen'}">${gone ? I.undo : I.x}</button>
       </div>`;
-  }).join('');
+  }).join('') + `<button class="r add" onclick="openSSAddPicker()"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button>`;
   document.getElementById('ss-edit-sets').textContent = ssEdit.sets;
   document.getElementById('ss-edit-rest').textContent = ssEdit.restSeconds + ' s';
 }
@@ -4192,6 +4071,7 @@ function saveSSEdit() {
     document.getElementById('fork-text').textContent =
       `Dieses Superset liegt in ${usageLabel(sid)}. Soll die Änderung für alle gelten oder nur hier ein eigenes Superset werden?`;
     document.getElementById('fork-here-btn').textContent = 'Nur hier (neues Superset)';
+    setSheetDay('modal-fork', dayId);
     openModal('modal-fork');
     return;
   }
@@ -4219,11 +4099,24 @@ function openSSAddPicker() {
 }
 
 function backToSSEdit() {
+  closeModal('modal-pick-exercise');
   renderSSEdit();
   openModal('modal-ss-edit');
 }
 
+// A tap on a row of the plan. While a superset is being put together it picks
+// the exercise, otherwise it opens "Übung bearbeiten". The grip moves, it does
+// not open. k: the place inside a superset, for a row in a bracket.
+function onPlanRowTap(e, dayId, idx, k) {
+  if (e.target.closest('.handle')) return;
+  if (planSel) { if (k === undefined) togglePlanPick(dayId, idx); return; }
+  showEditExerciseModal(dayId, idx, k);
+}
+
 function renderPlan(expandDayId) {
+  // The way back of a removed exercise holds a copy of the plan as it was.
+  // Once the plan is drawn again for any other reason, that copy is stale.
+  if (planUndoToast) hideToast();
   // A render replaces the day cards, so a hold or drag still in progress ends
   // here. Otherwise its touchend would never arrive and the state would stick.
   cancelDayPend();
@@ -4252,27 +4145,32 @@ function renderPlan(expandDayId) {
   const daysHTML = days.map((day) => {
     const locked = day.id === lockedDayId;
     const selecting = !!planSel && planSel.dayId === day.id;
+    // LL-95: a row is the grip and the name. Pencil and cross per row are gone
+    // (product owner 2026-12-13): a tap on the row opens "Übung bearbeiten",
+    // and "Entfernen" sits there. The list is calmer and the name has the
+    // line. A superset is a bracket around its rows. Its first line is the
+    // block: the grip moves the whole block, a tap opens "Superset
+    // bearbeiten". Griffe innen nur für die Reihenfolge darin.
+    // An exercise that lies in several days carries no mark in its row any
+    // more (the arrow in the accent colour went with the accent). Its sheet
+    // says so, at the moment of editing (product owner 2026-12-15 on the
+    // dropped mark: "ist nicht wichtig").
     const exHTML = (day.exercises || []).map((id, ei) => {
-      const shared = daysUsingEx(id).length > 1;
-      const sharedMark = shared ? ' <span title="in mehreren Tagen" style="color:var(--accent);font-size:var(--fs-xs)">↔</span>' : '';
       const ss = getSS(id);
       if (ss) {
         const membersHTML = ss.members.map((mid, k) => {
           const m = hydrateEx(mid);
           return `
-          <div class="plan-exercise-row" id="pss-${day.id}-${ei}-${k}" data-ss-row>
-            <div class="drag-handle" ontouchstart="onSSMemberHandle(event,'${day.id}',${ei},${k})">⠿</div>
-            <div class="plan-ex-name">${m.name}</div>
-            <div class="plan-ex-meta">${m.targetReps} reps</div>
+          <div class="pex" id="pss-${day.id}-${ei}-${k}" data-ss-row onclick="onPlanRowTap(event,'${day.id}',${ei},${k})">
+            <span class="handle" ontouchstart="onSSMemberHandle(event,'${day.id}',${ei},${k})">${I.grip}</span>
+            <span class="pex-n">${escHTML(m.name)}</span><span class="pex-m">${escHTML(m.targetReps)} Wdh</span>
           </div>`;
         }).join('');
         return `
-      <div class="plan-ss-box" id="pex-${day.id}-${ei}" data-ex-row>
-        <div class="plan-ss-head" onclick="openSSEdit('${day.id}', ${ei})">
-          <div class="drag-handle" ontouchstart="onDayItemHandle(event,'${day.id}',${ei})">⠿</div>
-          <span class="ss-tag">Superset</span>${sharedMark}
-          <span class="plan-ss-meta">${ss.sets} Sets · ${ss.restSeconds} s</span>
-          <span class="plan-ss-edit">Bearbeiten ›</span>
+      <div class="ss-box" id="pex-${day.id}-${ei}" data-ex-row>
+        <div class="ss-box-h" onclick="openSSEdit('${day.id}', ${ei})">
+          <span class="handle" ontouchstart="onDayItemHandle(event,'${day.id}',${ei})">${I.grip}</span>
+          <span class="eb">Superset</span><span class="ss-meta">${ss.sets} Sets · ${ss.restSeconds} s</span>${I.right}
         </div>
         ${membersHTML}
       </div>`;
@@ -4280,13 +4178,10 @@ function renderPlan(expandDayId) {
       const ex = hydrateEx(id);
       const picked = selecting && planSel.picked.has(id);
       return `
-      <div class="plan-exercise-row${picked ? ' picked' : ''}" id="pex-${day.id}-${ei}" data-ex-row data-solo onclick="togglePlanPick('${day.id}', ${ei})">
-        <div class="drag-handle" ontouchstart="onDayItemHandle(event,'${day.id}',${ei})">⠿</div>
-        <div class="plan-sel">${CHECK_SVG}</div>
-        <div class="plan-ex-name">${ex.name}${sharedMark}</div>
-        <div class="plan-ex-meta">${ex.sets}×${ex.targetReps}</div>
-        <button class="plan-ex-edit" onclick="event.stopPropagation();showEditExerciseModal('${day.id}', ${ei})" aria-label="Übung bearbeiten">${EDIT_SVG}</button>
-        <button class="plan-ex-delete" onclick="event.stopPropagation();deleteExercise('${day.id}', ${ei})">✕</button>
+      <div class="pex solo${picked ? ' picked' : ''}" id="pex-${day.id}-${ei}" data-ex-row data-solo onclick="onPlanRowTap(event,'${day.id}',${ei})">
+        <span class="handle" ontouchstart="onDayItemHandle(event,'${day.id}',${ei})">${I.grip}</span>
+        <span class="sel">${I.check}</span>
+        <span class="pex-n">${escHTML(ex.name)}</span><span class="pex-m">${ex.sets}×${escHTML(ex.targetReps)}</span>
       </div>
     `;
     }).join('');
@@ -4299,13 +4194,13 @@ function renderPlan(expandDayId) {
         ? `${flat.length} Übungen · ${sets} Sets`
         : 'Noch keine Übungen';
 
-    // Im Auswahlmodus ersetzt "Superset erstellen" den Hinzufügen-Knopf.
+    // Im Auswahlmodus ersetzt "Superset erstellen" die Zeile zum Hinzufügen.
     const footHTML = selecting ? `
-          <div class="plan-sel-actions">
-            <button class="btn-secondary" onclick="exitPlanSelect()">Abbrechen</button>
-            <button class="btn-primary" id="ss-create-btn" onclick="tryCreateSuperset()"${planSel.picked.size < 2 ? ' disabled' : ''}>Superset erstellen</button>
+          <div class="sel-actions">
+            <button class="btn-t" onclick="exitPlanSelect()">Abbrechen</button>
+            <button class="btn-p" id="ss-create-btn" onclick="tryCreateSuperset()"${planSel.picked.size < 2 ? ' disabled' : ''}>Superset erstellen</button>
           </div>`
-      : `<button class="add-exercise-btn" onclick="showAddExerciseModal('${day.id}')">＋ Übung hinzufügen</button>`;
+      : `<button class="r add" onclick="showAddExerciseModal('${day.id}')"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button>`;
 
     // LL-95: the card of a day carries the rail of that day. The header
     // offers the pencil and the arrow, and no control to delete: deleting sits
@@ -4319,9 +4214,9 @@ function renderPlan(expandDayId) {
           <span class="ibtn arrow">${I.down}</span>
         </div>
         <div class="pday-b${selecting ? ' selecting' : ''}" id="pd-${day.id}">
-          ${selecting ? '<div class="plan-sel-hint">Übungen für das Superset auswählen</div>' : ''}
+          ${selecting ? '<div class="sel-hint">Übungen für das Superset auswählen</div>' : ''}
           ${exHTML}
-          ${footHTML}
+          <div class="pday-foot">${footHTML}</div>
         </div>
       </div>
     `;
@@ -4402,33 +4297,34 @@ function showAddExerciseModal(dayId) {
   openPicker();
 }
 
+// Exercises are modules. Picking one puts the same exercise with its history
+// into this day, so the list comes first and a tap on a row adds at once.
+// "Neue Übung" is a row with plus and word, like every add in the app. It
+// stays on top also when the search finds nothing. Opened from "Superset
+// bearbeiten" the title carries the way back.
 function openPicker() {
-  const search = document.getElementById('pick-ex-search');
-  search.value = '';
-  search.hidden = pickCandidates.length === 0;   // ohne Module keine leere Suchleiste
+  const forSS = pickTarget === 'ss' && ssEdit;
+  document.getElementById('pick-ex-title').innerHTML = forSS
+    ? `<div class="sheet-t nav"><button class="ibtn" onclick="backToSSEdit()" aria-label="Zurück">${I.back}</button>Übung hinzufügen</div>`
+    : '<div class="sheet-t">Übung hinzufügen</div>';
+  document.getElementById('pick-ex-search').value = '';
   renderPickList('');
+  setSheetDay('modal-pick-exercise', editingExercise.dayId);
   openModal('modal-pick-exercise');
 }
 
 // Liste der wiederverwendbaren Module, live gefiltert nach dem Suchbegriff
-// (Namens-Substring, case-insensitive).
+// (Namens-Substring, case-insensitive). The list keeps its height, so the
+// sheet does not jump while the search filters it.
 function renderPickList(query) {
-  const q = (query || '').trim().toLowerCase();
+  const shown = (query || '').trim();
+  const q = shown.toLowerCase();
   const rows = pickCandidates.filter(ex => ex.name.toLowerCase().includes(q));
-
-  let html;
-  if (!pickCandidates.length) {
-    html = `<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:var(--fs-sm)">Keine weiteren Module vorhanden.</div>`;
-  } else if (!rows.length) {
-    html = `<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:var(--fs-sm)">Kein Treffer für „${q}".</div>`;
-  } else {
-    html = rows.map(ex => `
-      <div onclick="addExistingExercise('${ex.id}')" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--border);cursor:pointer">
-        <div style="min-width:0"><div style="font-weight:600">${ex.name}</div>${ex.diff ? `<div style="font-size:var(--fs-xs);color:var(--text-dim);margin-top:2px">${ex.diff}</div>` : ''}</div>
-        <div style="font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap">${ex.meta}</div>
-      </div>`).join('');
-  }
-  document.getElementById('pick-ex-list').innerHTML = html;
+  const empty = rows.length ? '' : `<div class="pick-empty">${pickCandidates.length ? `Kein Treffer für „${escHTML(shown)}".` : 'Keine weiteren Übungen vorhanden.'}</div>`;
+  document.getElementById('pick-ex-list').innerHTML = `<div class="rows tap">
+      <button class="r add" onclick="showCreateExerciseModal()"><span class="slot">${I.plus}</span><span class="r-n">Neue Übung</span></button>
+      ${rows.map(ex => `<div class="r" onclick="addExistingExercise('${ex.id}')"><div class="r-n">${escHTML(ex.name)}${ex.diff ? `<small>${escHTML(ex.diff)}</small>` : ''}</div><span class="r-m">${escHTML(ex.meta)}</span></div>`).join('')}
+    </div>${empty}`;
 }
 
 // Bestehendes Modul in den Tag hängen (Fall b: geteilte Übung, geteilte History).
@@ -4439,7 +4335,6 @@ function addExistingExercise(id) {
     if (!ssEdit || !getExDef(id)) return;
     if (!ssEdit.members.includes(id)) ssEdit.members.push(id);
     ssEdit.gone.delete(id);
-    closeModal('modal-pick-exercise');
     backToSSEdit();
     return;
   }
@@ -4453,33 +4348,93 @@ function addExistingExercise(id) {
   showToast(getSS(id) ? 'Superset hinzugefügt' : 'Übung hinzugefügt');
 }
 
-// "← Zurück" im Picker: im Superset-Modus zurück ins Bearbeiten-Sheet.
-function pickerBack() {
-  closeModal('modal-pick-exercise');
-  if (pickTarget === 'ss' && ssEdit) backToSSEdit();
-}
-
-// "← Zurück" im Übungs-Formular: beim Erstellen zurück zum Picker, beim
-// Bearbeiten einfach schließen.
+// The way back in the title of "Neue Übung" leads to the list it came from.
 function exModalBack() {
   closeModal('modal-exercise');
-  if (editingExercise.exIdx === null && editingExercise.dayId) {
-    if (pickTarget === 'ss' && ssEdit) openSSAddPicker();
-    else showAddExerciseModal(editingExercise.dayId);
-  }
+  if (pickTarget === 'ss' && ssEdit) openSSAddPicker();
+  else showAddExerciseModal(editingExercise.dayId);
+}
+
+// ─── ÜBUNGS-BLATT ─────────────────────────────────────────────────────────────
+// One sheet for "Neue Übung" and "Übung bearbeiten", with one check for both.
+
+const exField = (id, label, val, unit, mode, ph) => {
+  const input = `<input class="inp" id="${id}" type="text" value="${escHTML(val == null ? '' : val)}"${mode ? ` inputmode="${mode}"` : ''}${ph ? ` placeholder="${ph}"` : ''} autocomplete="off" oninput="exFieldInput(this)"${mode ? ' onfocus="setTimeout(() => this.select(), 0)"' : ''}>`;
+  return `<div class="fld"><label class="eb" for="${id}">${label}</label>${unit ? `<div class="inp-u">${input}<i class="unit">${unit}</i></div>` : input}</div>`;
+};
+// Target reps are two number fields, "von" and an optional "bis" (product
+// owner 2026-12-15: "nur zahlen sind als eingabe erlaubt und korrekt bis muss
+// größer sein als von"). Stored as before: "8-10" or "10".
+const exRepsField = (val, ph) => {
+  // Alter Freitext passt in kein Zahlenfeld und startet leer, von ist Pflicht.
+  const m = String(val == null ? '' : val).match(/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/) || [];
+  const [pa, pb] = ph ? ph.split('-') : ['', ''];
+  const inp = (id, v, h, l) => `<input class="inp" id="${id}" type="text" value="${v || ''}" inputmode="numeric"${h ? ` placeholder="${h}"` : ''} aria-label="${l}" autocomplete="off" oninput="exFieldInput(this)" onfocus="setTimeout(() => this.select(), 0)">`;
+  return `<div class="fld"><label class="eb" for="ex-reps-input">Ziel Wdh</label><div class="inp-2">` +
+    inp('ex-reps-input', m[1], pa, 'Ziel Wdh von') + '<span>bis</span>' + inp('ex-reps-max-input', m[2], pb, 'Ziel Wdh bis') + '</div></div>';
+};
+const fmtStep = v => v == null || v === '' ? '' : String(v).replace('.', ',');
+
+// ex: the values to show, null for a new exercise. inSS: the exercise lies in
+// a superset, sets and pause belong to the superset and are not asked here.
+function renderExSheet(ex, inSS, sharedIn) {
+  const isNew = !ex;
+  const v = ex || {};
+  const title = isNew
+    ? `<div class="sheet-t nav"><button class="ibtn" onclick="exModalBack()" aria-label="Zurück">${I.back}</button>Neue Übung</div>`
+    : '<div class="sheet-t">Übung bearbeiten</div>';
+  document.getElementById('ex-sheet-body').innerHTML = `${title}
+    ${sharedIn ? `<div class="sheet-s">Liegt in ${sharedIn}.</div>` : ''}
+    ${exField('ex-name-input', 'Name', v.name, '', '', isNew ? 'z.B. Incline DB Press' : '')}
+    <div class="frow">${inSS ? '' : exField('ex-sets-input', 'Sets', v.sets, '', 'numeric', isNew ? '4' : '')}${exRepsField(v.targetReps, isNew ? '10-12' : '')}</div>
+    <div class="sheet-note" id="ex-reps-hint" hidden>Wdh bis muss größer sein als von.</div>
+    <div class="frow">${exField('ex-step-input', 'Gewicht-Schritt', isNew ? '' : fmtStep(v.weightStep || 2.5), 'kg', 'decimal', isNew ? '2,5' : '')}${inSS ? '' : exField('ex-rest-input', 'Pause', isNew ? '' : (v.restSeconds || 90), 's', 'numeric', isNew ? '90' : '')}</div>
+    ${inSS ? '<div class="sheet-note">Sets und Pause gelten für das ganze Superset.</div>' : ''}
+    <div class="sheet-btns">
+      ${isNew ? '' : '<button class="btn-t alert" onclick="removeExercise()">Entfernen</button>'}
+      <button class="btn-p" id="ex-save-btn" onclick="saveExerciseModal()">Speichern</button>
+    </div>`;
+  checkExSheet();
+  setSheetDay('modal-exercise', editingExercise.dayId);
+  openModal('modal-exercise');
+}
+
+// Number fields take digits only. A field of type number accepts "e", "-" and
+// "." in some browsers. The step also takes a comma or a point.
+function exFieldInput(el) {
+  if (el.id === 'ex-step-input') el.value = el.value.replace(/[^\d.,]/g, '');
+  else if (el.id !== 'ex-name-input') el.value = el.value.replace(/\D/g, '');
+  checkExSheet();
+}
+
+function readExSheet() {
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
+  return {
+    name: val('ex-name-input'), sets: val('ex-sets-input'),   // sets and rest are null inside a superset
+    repsMin: parseInt(val('ex-reps-input')), repsMax: parseInt(val('ex-reps-max-input')),
+    step: parseFloat((val('ex-step-input') || '').replace(',', '.')), rest: val('ex-rest-input'),
+  };
+}
+
+// The one place that decides whether "Speichern" is available. Name, sets and
+// the lower target reps are required (product owner 2026-12-15: "die drei
+// bleiben pflichtfelder"), and the app fills none of them on its own. Where an
+// upper value is given, it has to be greater than the lower.
+function checkExSheet() {
+  const f = readExSheet();
+  const bad = f.repsMax >= 0 && f.repsMax <= f.repsMin;
+  document.getElementById('ex-reps-hint').hidden = !bad;
+  document.getElementById('ex-save-btn').disabled =
+    bad || !f.name || !(f.repsMin > 0) || (f.sets !== null && !(parseInt(f.sets) > 0));
+  return !document.getElementById('ex-save-btn').disabled;
 }
 
 // Formular für eine komplett neue Übung (neues Modul).
 function showCreateExerciseModal() {
   closeModal('modal-pick-exercise');
-  document.getElementById('modal-ex-title').textContent = 'Neue Übung';
-  document.getElementById('ex-name-input').value = '';
-  document.getElementById('ex-sets-input').value = '';
-  document.getElementById('ex-reps-input').value = '';
-  document.getElementById('ex-reps-max-input').value = '';
-  document.getElementById('ex-step-input').value = '';
-  document.getElementById('ex-rest-input').value = '';
-  openModal('modal-exercise');
+  editingExercise = { dayId: editingExercise.dayId, exIdx: null };
+  renderExSheet(null, pickTarget === 'ss' && !!ssEdit);
+  focusSoon('ex-name-input');
 }
 
 // Ein Modul ist überall dasselbe. Steckt es im pausierten Training, ist es
@@ -4490,81 +4445,86 @@ function lockedByActiveSession(id) {
   return true;
 }
 
-function showEditExerciseModal(dayId, exIdx) {
+// The exercise a row of the plan stands for. k: its place inside a superset.
+function planRowExId(day, exIdx, k) {
+  const id = day && day.exercises[exIdx];
+  return k == null ? id : ((getSS(id) || {}).members || [])[k];
+}
+// The days an exercise lies in. For a row inside a superset the days that
+// hold it in a superset count too: a change there reaches them as well.
+const exDaysOf = (id, inSS) => (inSS ? daysWithModule(id) : daysUsingEx(id)).length;
+
+function showEditExerciseModal(dayId, exIdx, k) {
   const day = db.plan.days.find(d => d.id === dayId);
-  if (lockedByActiveSession(day.exercises[exIdx])) return;
-  editingExercise = { dayId, exIdx };
-  const ex = getExDef(day.exercises[exIdx]);
-  if (!ex) return;
-  document.getElementById('modal-ex-title').textContent = 'Übung bearbeiten';
-  document.getElementById('ex-name-input').value = ex.name;
-  document.getElementById('ex-sets-input').value = ex.sets;
-  // targetReps bleibt ein String ("10-12", "10"), im Formular nur Zahlen (von/bis).
-  // Alter Freitext passt in kein Zahlenfeld und startet leer, von ist Pflicht.
-  const m = String(ex.targetReps).match(/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/);
-  document.getElementById('ex-reps-input').value = m ? m[1] : '';
-  document.getElementById('ex-reps-max-input').value = m && m[2] ? m[2] : '';
-  document.getElementById('ex-step-input').value = ex.weightStep;
-  document.getElementById('ex-rest-input').value = ex.restSeconds || '';
-  openModal('modal-exercise');
+  const inSS = k != null;
+  const id = planRowExId(day, exIdx, k);
+  const ex = getExDef(id);
+  if (!ex || lockedByActiveSession(id)) return;
+  editingExercise = { dayId, exIdx, k: inSS ? k : null };
+  // An exercise that lies in several days says so here, where it matters: at
+  // the moment of editing.
+  renderExSheet(ex, inSS, exDaysOf(id, inSS) > 1 ? usageLabel(id, inSS) : '');
 }
 
 function saveExerciseModal() {
-  const name = document.getElementById('ex-name-input').value.trim();
-  const setsRaw = document.getElementById('ex-sets-input').value.trim();
-  const repsMin = parseInt(document.getElementById('ex-reps-input').value);
-  const repsMax = parseInt(document.getElementById('ex-reps-max-input').value);
-  const weightStep = parseFloat(document.getElementById('ex-step-input').value) || 2.5;
-  const restSeconds = parseInt(document.getElementById('ex-rest-input').value) || 90;
-
-  if (!name) { showToast('Name ist Pflichtfeld'); return; }
-  if (!setsRaw) { showToast('Sets ist Pflichtfeld'); return; }
-  if (!repsMin) { showToast('Ziel Reps ist Pflichtfeld'); return; }
-  if (repsMax && repsMax <= repsMin) { showToast('Reps bis muss größer sein als von'); return; }
-  const targetReps = repsMax ? `${repsMin}-${repsMax}` : String(repsMin);
-  const sets = parseInt(setsRaw);
+  if (!checkExSheet()) return;
+  const f = readExSheet();
+  const name = f.name;
+  const targetReps = f.repsMax ? `${f.repsMin}-${f.repsMax}` : String(f.repsMin);
+  // An empty step counts as 2,5 kg and an empty pause as 90 s.
+  const weightStep = f.step || 2.5;
+  const forSS = pickTarget === 'ss' && ssEdit;
 
   const day = db.plan.days.find(d => d.id === editingExercise.dayId);
   if (!day) return;
 
-  const params = { name, sets, targetReps, weightStep, restSeconds };
-
   if (editingExercise.exIdx !== null) {
-    const id = day.exercises[editingExercise.exIdx];
+    const { dayId, exIdx, k } = editingExercise;
+    const inSS = k != null;
+    const id = planRowExId(day, exIdx, k);
     const current = getExDef(id) || {};
-    const users = daysUsingEx(id);
+    // Inside a superset the exercise keeps its own sets and pause untouched.
+    const params = inSS
+      ? { ...current, name, targetReps, weightStep }
+      : { name, sets: parseInt(f.sets), targetReps, weightStep, restSeconds: parseInt(f.rest) || 90 };
     // Liegt das Modul in mehreren Tagen und ändern sich Trainingsparameter, ist
     // die Frage aus Leos Regel: derselbe Bewegungs-Eintrag für alle (Fall b) oder
     // hier eine eigene Übung (Fall c)? Ein reiner Rename fällt hier bewusst nicht
     // rein (Name ist ausgenommen) und wird immer in place für alle Tage übernommen.
-    if (users.length > 1 && exTrainingParamsDiffer(current, params)) {
-      pendingExEdit = { dayId: editingExercise.dayId, exIdx: editingExercise.exIdx, id, params, dayCount: users.length };
+    if (exDaysOf(id, inSS) > 1 && exTrainingParamsDiffer(current, params)) {
+      pendingExEdit = { dayId, exIdx, k, id, params };
       closeModal('modal-exercise');
-      openForkModal(id);
+      openForkModal(id, inSS);
       return;
     }
     db.exercises[id] = params;
-  } else if (pickTarget === 'ss' && ssEdit) {
+    saveDB();
+    closeModal('modal-exercise');
+    renderPlan(dayId);
+    showToast('Gespeichert');
+    return;
+  }
+
+  const id = 'e' + Date.now();
+  // Inside a superset sets and pause come from the superset. The exercise
+  // gets the usual values of its own for the day it stands alone.
+  db.exercises[id] = forSS
+    ? { name, sets: ssEdit.sets, targetReps, weightStep, restSeconds: 90 }
+    : { name, sets: parseInt(f.sets), targetReps, weightStep, restSeconds: parseInt(f.rest) || 90 };
+  if (forSS) {
     // Neue Übung direkt fürs Superset in Bearbeitung: Modul anlegen, ins
     // Bearbeiten-Sheet zurück. In den Tag kommt sie über "Speichern".
-    const id = 'e' + Date.now();
-    db.exercises[id] = params;
     ssEdit.members.push(id);
     saveDB();
     closeModal('modal-exercise');
     backToSSEdit();
-    showToast('Übung angelegt');
-    return;
   } else {
-    const id = 'e' + Date.now();
-    db.exercises[id] = params;
     day.exercises.push(id);
+    saveDB();
+    closeModal('modal-exercise');
+    renderPlan(editingExercise.dayId);
   }
-
-  saveDB();
-  closeModal('modal-exercise');
-  renderPlan(editingExercise.dayId);
-  showToast(editingExercise.exIdx !== null ? 'Übung aktualisiert' : 'Übung hinzugefügt');
+  showToast('Übung angelegt');
 }
 
 // ─── FORK BEIM EDITIEREN GETEILTER MODULE ───────────────────────────────────────
@@ -4574,11 +4534,12 @@ function saveExerciseModal() {
 let pendingExEdit = null;
 let pendingSSEdit = null;   // gleiche Frage für Supersets, siehe saveSSEdit()
 
-function openForkModal(id) {
+function openForkModal(id, deep) {
   pendingSSEdit = null;
   document.getElementById('fork-text').textContent =
-    `Diese Übung liegt in ${usageLabel(id)}. Soll die Änderung für alle gelten oder nur hier eine eigene Übung werden?`;
+    `Diese Übung liegt in ${usageLabel(id, deep)}. Soll die Änderung für alle gelten oder nur hier eine eigene Übung werden?`;
   document.getElementById('fork-here-btn').textContent = 'Nur hier (neue Übung)';
+  setSheetDay('modal-fork', pendingExEdit.dayId);
   openModal('modal-fork');
 }
 
@@ -4628,7 +4589,19 @@ function forkOnlyHere() {
   if (!day) { pendingExEdit = null; closeModal('modal-fork'); return; }
   const newId = 'e' + Date.now();
   db.exercises[newId] = pendingExEdit.params;   // neues Modul, eigene History ab jetzt
-  day.exercises[pendingExEdit.exIdx] = newId;   // nur dieser Tag zeigt drauf
+  if (pendingExEdit.k != null) {
+    // A row inside a superset: only this day gets the exercise of its own.
+    // Where the superset lies in other days too, this day gets a superset of
+    // its own, so the other days keep theirs as it is.
+    const sid = day.exercises[pendingExEdit.exIdx];
+    const ss = getSS(sid);
+    const members = ss.members.map((m, i) => i === pendingExEdit.k ? newId : m);
+    if (daysUsingEx(sid).length > 1) {
+      const own = 's' + Date.now();
+      db.supersets[own] = { members, sets: ss.sets, restSeconds: ss.restSeconds };
+      day.exercises[pendingExEdit.exIdx] = own;
+    } else ss.members = members;
+  } else day.exercises[pendingExEdit.exIdx] = newId;   // nur dieser Tag zeigt drauf
   finishFork();
   showToast('Als eigene Übung angelegt');
 }
@@ -4641,22 +4614,51 @@ function finishFork() {
   renderPlan(dayId);
 }
 
-function deleteExercise(dayId, exIdx) {
+// "Entfernen" in the sheet "Übung bearbeiten". It works at once and offers
+// "Rückgängig" (product owner 2026-12-13, as proposed). The app asked "Übung
+// entfernen?" although nothing is lost: es wird nur die Referenz aus diesem
+// Tag entfernt, das Modul und seine komplette History bleiben erhalten
+// (wiederverwendbar über "Übung hinzufügen").
+// The way back keeps a copy in memory only: the list of the day and, for a
+// row inside a superset, the entry of that superset. The stored shape stays.
+function removeExercise() {
+  const { dayId, exIdx, k } = editingExercise;
   const day = db.plan.days.find(d => d.id === dayId);
-  const id = day.exercises[exIdx];
-  const ex = getExDef(id) || { name: '?' };
-  const elsewhere = daysUsingEx(id).length - 1;   // andere Tage, die dasselbe Modul nutzen
-  // Es wird nur die Referenz aus diesem Tag entfernt. Das Modul und seine
-  // komplette History bleiben erhalten (wiederverwendbar über "Übung hinzufügen").
-  const msg = elsewhere > 0
-    ? `"${ex.name}" wird aus diesem Tag entfernt (bleibt in ${elsewhere} ${elsewhere === 1 ? 'anderen Tag' : 'anderen Tagen'}).`
-    : `"${ex.name}" wird aus diesem Tag entfernt. Die History bleibt erhalten und die Übung ist über "Übung hinzufügen" wieder einsetzbar.`;
-  showConfirm('Übung entfernen?', msg, () => {
-    day.exercises.splice(exIdx, 1);
+  closeModal('modal-exercise');
+  if (!day || exIdx === null || !day.exercises[exIdx]) return;
+  const sid = k != null ? day.exercises[exIdx] : null;
+  const ss = sid && getSS(sid);
+  const snap = { list: [...day.exercises], sid, ss: ss ? { ...ss, members: [...ss.members] } : null, made: null };
+  if (ss) {
+    const left = ss.members.filter((_, i) => i !== k);
+    if (left.length < 2) {
+      // One exercise is no superset: it stands alone at the place of the block.
+      day.exercises.splice(exIdx, 1);
+      insertSoloAt(day, exIdx, left);
+    } else if (daysUsingEx(sid).length > 1) {
+      // The superset lies in other days too. They keep it, this day gets one
+      // of its own without the exercise.
+      let own = findSS(left, ss.sets, ss.restSeconds);
+      if (!own || day.exercises.includes(own)) {
+        own = 's' + Date.now();
+        db.supersets[own] = { members: left, sets: ss.sets, restSeconds: ss.restSeconds };
+        snap.made = own;
+      }
+      day.exercises[exIdx] = own;
+    } else ss.members = left;
+  } else day.exercises.splice(exIdx, 1);
+  saveDB();
+  renderPlan(dayId);
+  showToast('Übung entfernt', () => {
+    const d = db.plan.days.find(x => x.id === dayId);
+    if (!d) return;
+    d.exercises = snap.list;
+    if (snap.sid) db.supersets[snap.sid] = snap.ss;
+    if (snap.made) delete db.supersets[snap.made];
     saveDB();
-    closeModal('modal-confirm');
     renderPlan(dayId);
-  }, { yes: 'Entfernen', alert: true });
+  });
+  planUndoToast = true;
 }
 
 // "Tag löschen" sits in the sheet "Tag bearbeiten", not in the header of the
@@ -4971,14 +4973,22 @@ function importData(input) {
 // 5 seconds are enough ("ja das passt mit den 5 sek"). A new message replaces
 // the one that shows, and with it the way back of the old one is gone.
 let toastTimer;
+let planUndoToast = false;   // the message shows the way back of a removed exercise
+function hideToast() {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  el.classList.remove('on');
+  el.onclick = null;
+  planUndoToast = false;
+}
 function showToast(msg, undo) {
   const el = document.getElementById('toast');
+  planUndoToast = false;
   el.innerHTML = escHTML(msg) + (undo ? '<button class="btn-t">Rückgängig</button>' : '');
-  const hide = () => { el.classList.remove('on'); el.onclick = null; };
-  el.onclick = undo ? e => { if (e.target.closest('button')) { clearTimeout(toastTimer); hide(); undo(); } } : null;
+  el.onclick = undo ? e => { if (e.target.closest('button')) { hideToast(); undo(); } } : null;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hide, undo ? 5000 : 2200);
+  toastTimer = setTimeout(hideToast, undo ? 5000 : 2200);
 }
 
 // ─── PR SYSTEM ────────────────────────────────────────────────────────────────

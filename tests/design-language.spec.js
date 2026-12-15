@@ -37,6 +37,21 @@ test.describe('A rail marks what belongs to a training day', () => {
     await expect(h.sheet(page)).toContainText('Neuer Tag');
     expect(await h.railColour(h.sheet(page))).toBeNull();
   });
+
+  test('Open day carries one rail, its exercises none', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: ['Q', { name: 'A', exercises: ['X', 'Y'] }] }));
+    const card = h.dayCard(page, 'A');
+    expect(await h.railColour(card)).toBe(await h.poolColour(page, 2));
+    await expect(card.locator('.dr:visible')).toHaveCount(1);
+    await expect(h.exRows(page, 'A')).toHaveCount(2);
+    for (const name of ['X', 'Y']) expect(await h.railColour(h.exRow(page, 'A', name))).toBeNull();
+  });
+
+  test('Sheet of a day carries the rail of that day', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: ['Q', { name: 'A', exercises: ['X'] }] }));
+    await h.editExercise(page, 'A', 'X');
+    expect(await h.railColour(h.sheet(page))).toBe(await h.poolColour(page, 2));
+  });
 });
 
 test.describe('One filled main action per screen', () => {
@@ -58,6 +73,14 @@ test.describe('One filled main action per screen', () => {
     expect(h.isNeutral(colour)).toBe(true);
     expect(await h.dayColours(page)).not.toContain(colour);
   });
+
+  test('Main action of a sheet takes the colour of its day', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: ['Q', { name: 'A', exercises: ['X'] }] }));
+    await h.editExercise(page, 'A', 'X');
+    expect(await h.fillColour(h.action(page, 'Speichern'))).toBe(await h.poolColour(page, 2));
+    // it is the one filled action of the sheet
+    expect(await Promise.all((await h.filledActions(h.sheet(page))).map(el => el.innerText()))).toEqual(['Speichern']);
+  });
 });
 
 test.describe('A superset is a bracket', () => {
@@ -71,6 +94,18 @@ test.describe('A superset is a bracket', () => {
     // joined: the bracket of Y reaches the one of Z
     const y = await row('Y').boundingBox(), z = await row('Z').boundingBox();
     expect(Math.abs(y.y + y.height - z.y)).toBeLessThanOrEqual(1);
+  });
+
+  test('Superset is bracketed in the Plan tab', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: [{ name: 'A', exercises: ['X', { ss: ['Y', 'Z'] }] }] }));
+    const [x, y, z] = await Promise.all(['X', 'Y', 'Z'].map(name => h.bracketOf(h.exRow(page, 'A', name))));
+    expect(x).toBeNull();
+    expect(y).not.toBeNull();
+    // joined: one line runs past both rows
+    expect(z).toEqual(y);
+    const [yBox, zBox] = [await h.exRow(page, 'A', 'Y').boundingBox(), await h.exRow(page, 'A', 'Z').boundingBox()];
+    expect(y.top).toBeLessThan(yBox.y + yBox.height / 2);
+    expect(y.bottom).toBeGreaterThan(zBox.y + zBox.height / 2);
   });
 });
 
@@ -122,6 +157,16 @@ test.describe('Red means attention', () => {
     expect(h.isRed(await h.textColour(word))).toBe(true);
     expect(await h.isFilled(word)).toBe(false);
   });
+
+  test('Dissolving a superset is not red', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: [{ name: 'A', exercises: [{ ss: ['X', 'Y'] }] }] }));
+    await h.editSuperset(page, 'A');
+    const dissolve = h.action(page, 'Auflösen');
+    await expect(dissolve).toBeVisible();
+    expect(h.isRed(await h.textColour(dissolve))).toBe(false);
+    expect(h.isNeutral(await h.textColour(dissolve))).toBe(true);
+    expect(await h.isFilled(dissolve)).toBe(false);
+  });
 });
 
 test.describe('Dashed means not logged', () => {
@@ -132,6 +177,18 @@ test.describe('Dashed means not logged', () => {
     await expect(sets).toHaveCount(3);
     for (const [i, dashed] of [false, false, true].entries()) {
       for (const field of await sets.nth(i).locator('.step').all()) expect(await h.isDashed(field)).toBe(dashed);
+    }
+  });
+
+  test('Controls for adding are not dashed', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: ['A', 'B'] }));
+    const addExercise = h.dayCard(page, 'A').locator('.pday-foot').getByText('Übung', { exact: true });
+    const addDay = page.locator('#screen-plan').getByText('Tag', { exact: true });
+    for (const word of [addExercise, addDay]) {
+      await expect(word).toBeVisible();
+      // the word, and the row around it
+      expect(await h.isDashed(word)).toBe(false);
+      expect(await h.isDashed(word.locator('xpath=..'))).toBe(false);
     }
   });
 });
@@ -149,6 +206,28 @@ test.describe('Adding is a row with a plus and a word', () => {
     expect(await h.isFilled(last)).toBe(false);
     // it is a row of the list: as wide as the rows of the plans
     expect((await last.boundingBox()).width).toBe((await h.planRow(page, 'P').boundingBox()).width);
+  });
+
+  test('Plan tab adds exercises and days through rows', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    const addExercise = h.dayCard(page, 'A').locator('.pday-b button');
+    await expect(addExercise).toHaveCount(1);
+    await expect(addExercise).toHaveText('Übung');
+    await expect(addExercise.locator('svg')).toBeVisible();
+    expect(await h.isFilled(addExercise)).toBe(false);
+    // it ends the exercises: below the last one, as wide as a row
+    const lastEx = await h.exRows(page, 'A').last().boundingBox();
+    const exBox = await addExercise.boundingBox();
+    expect(exBox.y).toBeGreaterThanOrEqual(lastEx.y + lastEx.height - 1);
+    expect(exBox.width).toBe(lastEx.width);
+
+    const addDay = page.locator('#plan-body > button');
+    await expect(addDay).toHaveCount(1);
+    await expect(addDay).toHaveText('Tag');
+    await expect(addDay.locator('svg')).toBeVisible();
+    expect(await h.isFilled(addDay)).toBe(false);
+    const lastDay = await h.dayCard(page, 'C').boundingBox();
+    expect((await addDay.boundingBox()).y).toBeGreaterThanOrEqual(lastDay.y + lastDay.height - 1);
   });
 });
 
@@ -171,6 +250,15 @@ test.describe('The app asks only where something is lost', () => {
     expect(h.isRed(await h.textColour(del))).toBe(true);
     expect(h.isRed(await h.textColour(keep))).toBe(false);
   });
+
+  test('Removing an exercise does not ask', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: [{ name: 'A', exercises: ['X', 'Y'] }] }));
+    await h.editExercise(page, 'A', 'X');
+    await h.action(page, 'Entfernen').tap();
+    await expect(h.question(page)).toHaveCount(0);
+    expect(await h.exNames(page, 'A')).toEqual(['Y']);
+    await expect(h.message(page).getByText('Rückgängig', { exact: true })).toBeVisible();
+  });
 });
 
 test.describe('A sheet opened from a sheet leads back', () => {
@@ -183,6 +271,15 @@ test.describe('A sheet opened from a sheet leads back', () => {
     await expect(h.sheet(page).locator('.sheet-t')).toHaveText('Pläne');
     await expect(h.planRow(page, 'P')).toBeVisible();
     await expect(h.planRow(page, 'Q')).toBeVisible();
+  });
+
+  test('Neue Übung leads back to the list of exercises', async ({ page }) => {
+    await h.openPlanDay(page, h.makeDb({ days: [{ name: 'A', exercises: ['X'] }], exercises: { Y: {} } }));
+    await h.openAddExercise(page, 'A');
+    await h.openNewExercise(page);
+    await h.sheet(page).locator('.sheet-t').getByLabel('Zurück').tap();
+    await expect(h.sheet(page).locator('.sheet-t')).toHaveText('Übung hinzufügen');
+    await expect(h.pickRows(page).filter({ hasText: 'Y' })).toBeVisible();
   });
 });
 

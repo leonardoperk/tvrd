@@ -36,8 +36,8 @@ test.describe('Reorder training days in the Plan tab', () => {
   test('Short tap opens a day', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
     await dayCard(page, 'B').locator('.pday-n').tap();
-    await expect(dayCard(page, 'B').locator('.plan-ex-name')).toHaveText('Übung B');
-    await expect(dayCard(page, 'B').locator('.plan-ex-name')).toBeVisible();
+    await expect(dayCard(page, 'B').locator('.pex-n')).toHaveText('Übung B');
+    await expect(dayCard(page, 'B').locator('.pex-n')).toBeVisible();
     expect(await dayNames(page)).toEqual(['A', 'B', 'C']);
   });
 
@@ -57,7 +57,7 @@ test.describe('Reorder training days in the Plan tab', () => {
   test('Press and hold inside an open day does not lift the day', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
     await dayCard(page, 'A').locator('.pday-n').tap();
-    const row = await dayCard(page, 'A').locator('.plan-ex-name').boundingBox();
+    const row = await dayCard(page, 'A').locator('.pex-n').boundingBox();
     const f = await finger(page);
     await f.down(row.x + row.width / 2, row.y + row.height / 2);
     await page.waitForTimeout(600);
@@ -114,8 +114,8 @@ test.describe('Feedback while a day is being moved', () => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
     await dayCard(page, 'A').locator('.pday-n').tap();
     await moveDay(page, 'C', 'above', 'B');
-    await expect(dayCard(page, 'A').locator('.plan-ex-name')).toBeVisible();
-    await expect(dayCard(page, 'A').locator('.plan-ex-name')).toHaveText('Übung A');
+    await expect(dayCard(page, 'A').locator('.pex-n')).toBeVisible();
+    await expect(dayCard(page, 'A').locator('.pex-n')).toHaveText('Übung A');
   });
 
   test('No mark when nothing moved', async ({ page }) => {

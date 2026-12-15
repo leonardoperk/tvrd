@@ -1523,31 +1523,27 @@ function endSession() {
 }
 
 /* ═══ Tag nachtragen (LL-95, 2026-12-15) ═══
-   Opened by an empty cell of the week strip. Two steps as in the app: first
-   training or "Aktive Erholung", then which training. No day is chosen yet,
-   so the sheet has no rail and its main action is neutral. In the second step
-   every row carries the rail of its day: the same sign as on "Tage". */
+   Opened by an empty cell of the week strip. One step (Leo 2026-12-15: "spare
+   mir gerne den einen tap"): the app asks first "Training nachtragen" or
+   "Aktive Erholung" and then which training. Here the days stand at once, a
+   tap on one opens its training for that date. "Aktive Erholung" is the quiet
+   line under them, as on Start under the main action. No day is chosen yet, so
+   the sheet has no rail. Every row carries the rail of its day: the same sign
+   as on "Tage". */
 let backlog = null;   // date of the training that is being added afterwards, else null
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function openBacklog(t) {
   setSheet(`<div class="sheet-t">Tag nachtragen</div>
     <div class="sheet-s">${cap(fmtLong(t))}</div>
-    <div class="sheet-btns"><button class="btn-t" id="bl-rest">Aktive Erholung</button><button class="btn-p" id="bl-go">Training nachtragen</button></div>`);
-  $('bl-rest').onclick = () => {
-    CAL.find(c => c.t === t).k = 'r';
-    closeSheet(); renderHome();
-    toast('Aktive Erholung nachgetragen');
-  };
-  $('bl-go').onclick = () => openBacklogPick(t);
-  openSheet();
-}
-function openBacklogPick(t) {
-  setSheet(`${navTitle('Welches Training?')}
-    <div class="sheet-s">${cap(fmtLong(t))}</div>
     <div class="rows tap">${Object.entries(PLAN_DAYS).map(([k, d]) =>
-      `<div class="r" data-k="${k}"><i class="dr" style="--c:${d.c}"></i><div class="r-n">${esc(d.n)}</div></div>`).join('')}</div>`);
+      `<div class="r" data-k="${k}"><i class="dr" style="--c:${d.c}"></i><div class="r-n">${esc(d.n)}</div></div>`).join('')}</div>
+    <div class="sheet-stack"><button class="btn-t" id="bl-rest">Aktive Erholung</button></div>`);
   sheet.onclick = e => {
-    if (e.target.closest('#pl-back')) return openBacklog(t);
+    if (e.target.closest('#bl-rest')) {
+      CAL.find(c => c.t === t).k = 'r';
+      closeSheet(); renderHome();
+      return toast('Aktive Erholung nachgetragen');
+    }
     const row = e.target.closest('.r[data-k]');
     if (!row) return;
     if (row.dataset.k !== 'S') return toast('Demo: nur für Schulter & Arme ist ein Training hinterlegt');

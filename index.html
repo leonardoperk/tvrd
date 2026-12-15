@@ -52,7 +52,6 @@
     --accent: #c8f135;
     --accent-hi: #e2ff5c;                /* Verlauf hell */
     --accent-lo: #9ec91a;                /* Verlauf dunkel */
-    --accent-dim: rgba(200,241,53,0.12);
     --accent-glow: rgba(200,241,53,0.34);
 
     /* Auf Lime-Flächen steht schwarzer Text — 10:1 selbst am dunklen
@@ -67,7 +66,6 @@
     --text-muted: #8b948a;
 
     --red: #ff5c5c;
-    --green: #6ee787;
 
     /* ─── TIEFE ────────────────────────────────────────────────────────
        Zweistufig: eine harte Nahkante, ein weiter weicher Abfall. */
@@ -207,15 +205,8 @@
 
   /* Alle Zahlenblöcke laufen tabellarisch — Ziffern springen beim Tippen
      oder Hochzählen nicht mehr in der Breite. */
-  .stat-card-num, .pr-val, .card-vol, #workout-timer, .history-set-pill {
+  #workout-timer, .history-set-pill {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Versal-Mikrolabels: eine Regel statt sieben Wiederholungen */
-  .u-label {
-    font-size: var(--fs-micro); font-weight: 700;
-    letter-spacing: var(--tr-label); text-transform: uppercase;
-    color: var(--text-muted); line-height: var(--lh-snug);
   }
 
   /* SCREENS */
@@ -233,10 +224,6 @@
   .header-title {
     font-size: var(--fs-md); font-weight: 700; flex: 1;
     letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .header-sub {
-    font-size: var(--fs-xs); color: var(--text-muted);
-    line-height: var(--lh-snug); margin-top: 1px;
   }
   .btn-icon {
     width: 40px; height: 40px; border-radius: 50%;
@@ -260,77 +247,6 @@
     display: flex; flex-direction: column;
   }
 
-  /* FOCUS VIEW */
-
-  /* FOCUS VIEW — READY STATE */
-  /* Sanfter Nudge, keine Warnung. Sitzt ohne eigenen Kasten direkt auf dem
-     Hintergrund-Verlauf, statt als dunkle Pille darüber zu liegen. Ein kleiner
-     Lime-Punkt trägt den Status, ohne Emoji. */
-
-  /* Ausklappbare Restliste */
-
-  /* Sekundäre Aktionen — echte Buttons, bewusst grau statt Akzentfarbe */
-  .btn-ghost {
-    flex: 1; height: 44px; border-radius: var(--radius);
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text-dim);
-    font-size: var(--fs-sm); font-weight: 600; font-family: inherit;
-    letter-spacing: var(--tr-base); cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-  }
-  .btn-ghost:active {
-    background: var(--border); color: var(--text); border-color: #3a3a3a;
-  }
-
-  /* WOCHENSTREIFEN — sitzt jetzt direkt unter dem Hero und füllt das
-     obere Drittel, statt ganz unten zu hängen. */
-  /* Leere Zelle im 7-Tage-Fenster: antippbar, um Training oder Erholung
-     nachzutragen. Ein blasses Plus signalisiert, dass hier etwas reingeht. */
-  /* Ghost-Buttons im Nachtrag-Modal stehen in einer Spalte. Ohne das erbt der
-     Button das flex:1 der Reihen-Variante, flex-basis:0 überschreibt in der
-     vertikalen Achse die height und der Button kollabiert auf Zeilenhöhe. */
-  /* Kurzer Ring, wenn eine Session per Streifen-Klick geöffnet wird. */
-  .history-session.session-flash { animation: sessionFlash 1.5s ease; }
-  @keyframes sessionFlash {
-    0%, 100% { box-shadow: 0 0 0 0 transparent; }
-    12%      { box-shadow: 0 0 0 2px var(--accent); }
-  }
-
-  /* TAGESSTATUS (statt still verschwindendem Link) */
-
-  /* DAY LIST (ÜBERSICHT) */
-
-  /* flex-wrap: der Badge sitzt IM Textfluss und kann den Namen nie überlappen —
-     bei langen Namen bricht er einfach in die nächste Zeile. */
-
-
-
-  /* PREVIEW SCREEN */
-  .preview-hero {
-    padding: 28px 20px 22px;
-    border-bottom: 1px solid var(--border);
-  }
-  .preview-hero-name {
-    font-size: var(--fs-xl); font-weight: 800;
-    letter-spacing: var(--tr-display); line-height: var(--lh-tight);
-    margin-bottom: 6px;
-  }
-  .preview-hero-sub { font-size: var(--fs-sm); color: var(--text-muted); }
-
-  /* EXERCISE LIST IN WORKOUT */
-
-  /* SET COLUMN HEADERS */
-  /* 58 = Schiene 66 minus die 8 px Lücke, die im Kopf schon als gap davor
-     steht. So sitzen KG und REPS mittig über ihren Feldern. */
-
-  /* SET ROWS: rechts kein Rand, den hält die Schiene (siehe PAUSE-SCHIENE) */
-  /* .set-label (S1/S2/S3) entfernt: welche Zeile welcher Satz ist, sagt die
-     Reihenfolge. Die freien 22px wandern in die Stepper, damit Werte wie
-     „52,5" mehr Platz neben den Knöpfen haben. */
-
-  /* NUMBER INPUT WIDGET */   /* 1 + 44 + 32 + 44 + 1 */
-
   /* CHECK BUTTON */
   .set-check {
     width: 44px; height: 44px; border-radius: 50%;
@@ -344,187 +260,8 @@
   }
   .set-check:active { transform: scale(0.9); }
 
-  /* BOTTOM BAR */
-  .btn-primary {
-    flex: 1; height: 50px; border-radius: var(--radius);
-    background: var(--accent); border: none; color: #000;
-    font-size: var(--fs-md); font-weight: 700; cursor: pointer;
-    font-family: inherit; letter-spacing: var(--tr-title);
-    transition: opacity 0.15s, transform 0.1s;
-  }
-  .btn-primary:active { opacity: 0.85; transform: scale(0.98); }
-  .btn-secondary {
-    height: 48px; padding: 0 16px; border-radius: var(--radius);
-    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
-    font-size: var(--fs-base); font-weight: 600; cursor: pointer;
-    font-family: inherit; letter-spacing: var(--tr-base);
-    transition: background 0.15s;
-  }
-  .btn-secondary:active { background: var(--border); }
-
-  /* PLAN EDITOR */
-  /* Farbakzent links wie in der Übersicht — derselbe Tag sieht überall gleich aus. */
-
-
-
-  /* ERWEITERT — eingeklappter Bereich für Backup & Plan-Reset */
-
-  /* MODAL */
-  .modal-overlay {
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
-    display: none; align-items: flex-end; justify-content: center;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal {
-    background: var(--surface);
-    border-radius: 20px 20px 0 0;
-    border-top: 1px solid var(--border);
-    width: 100%; max-width: 480px;
-    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
-    animation: slideUp 0.25s ease;
-  }
-  @keyframes slideUp { from { transform: translateY(100%); } }
-  .modal-handle {
-    width: 36px; height: 4px; background: var(--border);
-    border-radius: 2px; margin: 0 auto 16px;
-  }
-  .modal-title {
-    font-size: var(--fs-lg); font-weight: 700; margin-bottom: 16px;
-    letter-spacing: var(--tr-title); line-height: 1.4;
-    /* etwas Luft, damit Archivo-Unterlaengen (g/ü) nicht an der Kante clippen */
-    padding-bottom: 2px;
-  }
-  .form-field { margin-bottom: 14px; }
-  .form-label {
-    font-size: var(--fs-micro); color: var(--text-muted); margin-bottom: 6px;
-    display: block; font-weight: 700; text-transform: uppercase;
-    letter-spacing: var(--tr-label);
-  }
-  .form-input {
-    width: 100%; height: 48px; border-radius: var(--radius-sm);
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-size: 16px; padding: 0 14px;
-    font-family: inherit; outline: none; letter-spacing: var(--tr-base);
-    transition: border-color 0.15s;
-  }
-  .form-input:focus { border-color: var(--accent); }
-  .form-row { display: flex; gap: 10px; }
-  .form-row .form-field { flex: 1; }
-
-  /* ANALYTICS SCREEN */
-  .analytics-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
-  .analytics-tab {
-    flex-shrink: 0; height: 42px; padding: 0 16px;
-    display: flex; align-items: center; font-size: var(--fs-sm); font-weight: 600;
-    color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer;
-    white-space: nowrap; transition: all 0.15s; letter-spacing: var(--tr-base);
-  }
-  .analytics-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .analytics-panel { display: none; }
-  .analytics-panel.active { display: block; }
-
-  .pr-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-  .pr-table th {
-    text-align: left; color: var(--text-muted); font-size: var(--fs-micro);
-    font-weight: 700; padding: 6px 0 8px; text-transform: uppercase;
-    letter-spacing: var(--tr-label);
-  }
-  .pr-table td { padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
-  .pr-ex-name-cell { font-weight: 600; padding-right: 8px; }
-  .pr-val { font-weight: 700; color: var(--text); }
-  .pr-date { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; }
-
-  .stat-row { display: flex; gap: 8px; margin-bottom: 18px; }
-  .stat-card {
-    flex: 1; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px 8px; text-align: center;
-  }
-  .stat-card-num {
-    font-size: var(--fs-xl); font-weight: 800; color: var(--accent);
-    letter-spacing: var(--tr-display); line-height: var(--lh-tight);
-  }
-  .stat-card-label {
-    font-size: var(--fs-micro); color: var(--text-muted); margin-top: 5px;
-    text-transform: uppercase; letter-spacing: var(--tr-label); font-weight: 600;
-    line-height: var(--lh-snug);
-  }
-
-  .heatmap { display: flex; gap: 3px; flex-wrap: wrap; }
-  .heatmap-week { display: flex; flex-direction: column; gap: 3px; }
-  .heatmap-day { width: 14px; height: 14px; border-radius: 3px; background: var(--surface2); }
-  .heatmap-day.active { background: var(--accent); }
-  .heatmap-day.dim { background: rgba(200,241,53,0.35); }
-
-  .prog-select {
-    width: 100%; height: 44px; background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-size: var(--fs-base); border-radius: var(--radius-sm);
-    padding: 0 12px; font-family: inherit; margin-bottom: 16px; outline: none;
-  }
-  .chart-label {
-    font-size: var(--fs-micro); color: var(--text-muted); margin-bottom: 8px;
-    font-weight: 700; text-transform: uppercase; letter-spacing: var(--tr-label);
-  }
-  .chart-wrap { margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 12px 4px; }
-  .chart-empty { text-align: center; color: var(--text-muted); font-size: var(--fs-sm); padding: 20px 0; }
-  .section-title {
-    font-size: var(--fs-md); font-weight: 700; margin-bottom: 12px;
-    letter-spacing: var(--tr-title);
-  }
-
-  /* PAUSE-SCHIENE (ersetzt den Haken, Leo 2026-12-05, LL-80)
-     Der Haken pro Satz (12.10.) war ein bewusstes Experiment: Die Pause war als
-     Reward verpackt, in der Hoffnung, dass Pause drücken selbst zum Reward wird.
-     Dafür haben wir zu einem gewissen Grad eine Inkonsistenz zu Minimal Input in
-     Kauf genommen. Ergebnis: bestätigt, aber nur, solange jede Pause angeklickt
-     wird. Fällt eine aus, fühlt sich die Übung unvollständig an und die ganze
-     Logik fällt zusammen. Darum ist die Inkonsistenz wieder raus: Die Pause ist
-     nur noch Pause, die Reward-Logik ist weg. Ein Knopf pro Übung (Superset:
-     pro Block), der nur die Pause startet und nichts hinterlässt. Gewicht hat
-     das, weil tvrd in erster Linie ein UX-Projekt ist und das hier die
-     wichtigste Interaktion der App.
-     Position: rechts über alle Sätze, leert sich als Sanduhr von oben (Leo:
-     "der Sanduhreffekt der Schiene ist genial"). bereit → läuft (Tippen
-     stoppt) → abgelaufen (kurz rot) → bereit. Der Knopf ist 66 px breit
-     (8 Lücke + 52 sichtbar + 6 Rand): Ein Fehltipp auf die Schiene startet
-     sichtbar eine Pause, ein Tipp stoppt sie; ein Fehltipp auf Wdh + änderte
-     still den Log. Darum gehört ihr die Lücke zu Wdh. */
-  /* Countdown in Sekunden, weil Leo Pausen in Sekunden denkt (05.12.).
-     Höchstens drei Ziffern = 41 px in 52 px Schiene. */
-  /* Sanduhr: der abgelaufene Teil wird von oben dunkler */
-  /* Minimiert = pausiert: Zahl steht, Schiene grau statt Lime */
-
-  /* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
-     wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
-     Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
-     endet mit "…" statt umzubrechen, der Chip rückt 4 px an die Uhr. */
-  /* Genutzt vom Auswahl-Haken im Plan (.plan-sel.pop) */
+  /* Genutzt vom Auswahl-Haken im Plan (.sel.pop) */
   @keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(0.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
-
-  /* SUPERSET IM TRAINING: ein Block, die Übungen abwechselnd, eine Schiene
-     für den ganzen Block. Innerhalb der Runde keine Pause. Wdh und Schiene
-     sitzen auf demselben Pixel wie bei der Einzelübung, die Einrückung der
-     Runden fängt nur das Gewichtsfeld ab. */
-  /* Spaltenköpfe auf die eingerückten Runden ausrichten */
-  /* Nachtragen: keine Pause, also keine Schiene. Rechts derselbe Rand wie links. */
-
-  /* SUPERSET IM PLAN: Kasten um die Übungen. Tap auf die Kopfzeile =
-     bearbeiten. Eigener Griff für den Block, Griffe innen nur für die
-     Reihenfolge im Superset. */
-
-  /* Long-Press-Rückmeldung: die Zeile füllt sich, solange der Finger hält */
-
-  /* Auswahlmodus: Haken statt Griff, Supersets nicht wählbar */
-  .btn-primary:disabled {
-    cursor: default; color: var(--text-muted);
-    background: var(--surface2); box-shadow: inset 0 0 0 1px var(--border-soft);
-  }
-  .btn-primary:disabled:active { transform: none; }
-
-  /* SHEET-AUSWAHL (Superset erstellen) */
-
-
-  /* FINISH SCREEN */
 
   /* HISTORY VIEW */
   .history-session {
@@ -556,8 +293,6 @@
   .empty-state-icon { font-size: 40px; margin-bottom: 12px; line-height: 1; }
   .empty-state-text { font-size: var(--fs-base); line-height: var(--lh-body); }
 
-  /* PREVIEW SCREEN */
-
   /* NAV TABS */
   .nav-tabs {
     display: flex; background: var(--surface); border-bottom: 1px solid var(--border);
@@ -587,25 +322,20 @@
   /* ─── GLAS ────────────────────────────────────────────────────────────
      Die Lichtkante oben (::before) ist das, was Glas von „dunkles Rechteck"
      unterscheidet — sie simuliert eine Kante, die Licht fängt. */
-  .stat-card, .chart-wrap, .history-session, .modal {
+  .history-session {
     position: relative;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: var(--lift-1);
   }
-  .stat-card::before, .chart-wrap::before, .history-session::before, .modal::before {
+  .history-session::before {
     content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
     background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
     pointer-events: none; z-index: 1;
   }
 
   /* Karten, die vorher Volltonfarbe hatten, auf Glas ziehen */
-  /* Der Farbstreifen links wird zur getönten Fläche: die Tagesfarbe
-     durchzieht die ganze Karte und leuchtet aus der Oberkante. */
-  /* Im Planeditor identifiziert die Farbe den Tag — sie wandert vom
-     Streifen links auf dieselbe Oberkante wie in der Übersicht, damit ein
-     Tag in beiden Ansichten gleich aussieht. */
 
-  .history-session, .chart-wrap, .stat-card { border-radius: var(--radius); }
+  .history-session { border-radius: var(--radius); }
 
   /* ─── HEADER ──────────────────────────────────────────────────────────
      Nicht mehr undurchsichtig, sondern Glas — der Verlauf läuft darunter
@@ -616,53 +346,7 @@
     border-bottom: 1px solid var(--border-soft);
   }
   .header-title { font-weight: var(--w-title); letter-spacing: var(--tr-title); }
-  .header-sub { color: var(--text-dim); }
 
-  /* ─── DISPLAY ─────────────────────────────────────────────────────────
-     Kein Farbverlauf im Text — der macht die wichtigste Zeile weich. */
-  .preview-hero-name { font-weight: var(--w-display); font-stretch: 108%; letter-spacing: var(--tr-display); }
-  .u-label {
-    font-weight: var(--w-label); letter-spacing: var(--tr-label);
-  }
-  /* Text direkt auf der Verlaufsfläche ist eine Stufe heller als Text auf
-     Glas — die Fläche ist heller als eine Karte. */
-
-  /* ─── BUTTONS ─────────────────────────────────────────────────────────
-     Pillen statt Rechtecke. Primär mit Verlauf, farbigem Schein darunter
-     und innerer Lichtkante oben. */
-  .btn-primary {
-    border-radius: var(--radius-pill);
-    /* Weiterer Hell-Dunkel-Bogen als vorher: die drei Lime-Töne lagen zu nah
-       beieinander, auf dem Handy war vom Verlauf fast nichts zu sehen. */
-    background: linear-gradient(165deg, #ecff7d 0%, var(--accent) 44%, #82ad12 100%);
-    color: var(--on-accent);
-    font-weight: var(--w-title);
-    box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(0,0,0,0.14);
-    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
-  }
-  .btn-primary:active {
-    opacity: 1; transform: scale(0.965);
-    box-shadow: 0 3px 14px -4px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.4);
-  }
-  /* Archivo enthält weder ▶ noch ✓. Als Zeichen kämen die aus einer
-     Ersatzschrift und sähen im Button fremd aus — deshalb als SVG. */
-  .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-
-  /* .btn-primary hat `flex: 1`. In der unteren Leiste (Zeile) ist das
-     gewollt — zwei Buttons teilen sich die Breite. Im Start-Screen ist der
-     Container aber eine SPALTE, dort wächst der Button in die Höhe und
-     wurde mit dem Pillenradius zur bildschirmfüllenden Blase.
-     Also: standardmäßig feste Höhe, Wachstum nur in der Leiste. */
-  .btn-primary { flex: 0 0 auto; height: 54px; }
-  .btn-secondary, .btn-ghost {
-    border-radius: var(--radius-pill);
-    background: var(--surface2);
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-    border: 1px solid var(--border-soft);
-    box-shadow: var(--lift-1), inset 0 1px 0 rgba(255,255,255,0.06);
-    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
-  }
-  .btn-secondary:active, .btn-ghost:active { transform: scale(0.965); box-shadow: none; }
   .btn-icon {
     background: var(--surface2);
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
@@ -678,23 +362,6 @@
      wächst nur die unsichtbare Fläche darüber. */
   .btn-icon { width: 44px; height: 44px; }
 
-  /* ─── STEPPER ─────────────────────────────────────────────────────────
-     Trefferfläche über die sichtbare Größe hinaus: Der Knopf bleibt optisch
-     schmal, ist aber voll antippbar. */
-
-  /* Stepper im Training (Leo 2026-12-05, LL-80, Maße aus Runde 3 in
-     docs/pause-a-proportionen.html). Fläche nach Häufigkeit und
-     Fehlerkosten: Gewicht links, Wdh rechts, weil Leo Wdh öfter ändert, also
-     näher am Daumen. Wdh bekommt die breiten Knöpfe (44), Gewicht die breite
-     Zahl, die wird zum Auflegen gelesen. Bei 375 px: Gewichtszahl 65, Wdh-Zahl
-     32, Schiene 52 sichtbar.
-     Kein overflow: hidden am Stepper, sonst schneidet er die Trefferfläche
-     nach außen ab (vorher 43 statt 48 px hoch). Die Lücke Gewicht ↔ Wdh
-     teilen sich die Nachbarn, die Lücke Wdh ↔ Schiene gehört der Schiene. */
-  /* min-width: 0, weil ohne overflow: hidden sonst die Eigenbreite des
-     Inputs greift und das Wdh-Feld über seine 122 px hinaus wächst */
-  /* Runde ist 4 px eingerückt: Gewicht − reicht bis an den Kartenrand */   /* ab 6 Zeichen, z. B. 101.25 */
-
   .set-check {
     border: 1px solid var(--border);
     background: var(--surface2);
@@ -705,38 +372,9 @@
     border-color: transparent; color: var(--on-accent);
     box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255,255,255,0.45);
   }
-  /* ─── UNGELOGGT = die Ausnahme wird markiert, nicht die Regel (2026-10-13)
-     Bei commit-per-default ist fast jeder Set geloggt. Eine Tönung für
-     "geloggt" saß darum auf fast allem und trug kein Signal: die alte
-     5-%-Lime-Fläche hat Leo im Training nicht gesehen. Dazu sah der
-     Placeholder ("10", "0") wie ein eingetragener Wert aus. Jetzt bleibt
-     geloggt neutral, ungeloggt bekommt ein gestricheltes Feld und einen stark
-     gedimmten Placeholder, Gewicht ohne Vorwert zeigt "–". Kein Lime in den
-     Zeilen, Lime trägt nur die Schiene. Rand bleibt
-     1px, damit die Zeile beim ersten Wert nicht springt. */
-
-  /* ─── WOCHENSTREIFEN ──────────────────────────────────────────────────
-     Kein farbiger Schlagschatten — der hat die Tagesfarbe in den
-     Hintergrund ausbluten lassen. Die Farbe bleibt jetzt in der Zelle. */
-
-  /* ─── BADGES ──────────────────────────────────────────────────────────
-     Getönt statt vollflächig gefüllt. Ein gefülltes Lime-Schild wirkt neben
-     getönten Karten wie ein Fremdkörper. */
-
-  /* ─── UNTERE LEISTE ───────────────────────────────────────────────────
-     Läuft nach oben aus statt an einer harten Kante zu enden. */
-
 
   /* ─── MODALS, EINGABEN, TOASTS ────────────────────────────────────────*/
-  .modal { border-radius: 28px 28px 0 0; box-shadow: var(--lift-2); }
-  .modal-overlay { background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .form-input, .prog-select {
-    background: var(--surface2);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
-  }
-  .analytics-tabs, .nav-tabs {
+  .nav-tabs {
     background: transparent;
     border-bottom: 1px solid var(--border-soft);
   }
@@ -807,15 +445,11 @@
   }
   .btn-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* Mini-Leiste: das minimierte Training, über der Tab-Bar. Tap öffnet das
-     Sheet und setzt die Session fort. */
-  @keyframes mini-in { from { transform: translateY(14px); opacity: 0; } }
-  /* Toast über die Leiste heben, sonst liegt er darauf */
   /* Platz für die Leiste, damit sie nichts verdeckt */
   body.has-min .screen:not(#screen-day-preview):not(#screen-finish) .scroll-area {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
-  /* Im Plan gesperrt, solange er im pausierten Training steckt */
+
   @media (prefers-reduced-motion: reduce) {
     #screen-workout { transition: none; animation: none; }
   }
@@ -835,25 +469,6 @@
      Karten (Progression, PRs, Konsistenz), alles Weitere in Unterseiten.
      ══════════════════════════════════════════════════════════════════════ */
   #screen-home .scroll-area { padding-top: calc(env(safe-area-inset-top) + 8px); }
-
-  /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
-
-  /* Glaskarte für die neuen Screens, gleiche Machart wie .day-row */
-
-  /* ── Tag-Detail: pro Übung das schwerste Gewicht groß, darunter eine Zeile
-     mit den Wdh. Keine Set-Kästchen (Leo: füllt nur auf). ── */
-
-  /* ── Statistik: drei Karten, jede mit einer Zahl, einer Grafik und dem
-     Einstieg in die Details. ── */
-
-
-
-
-  /* Progression-Liste */
-
-  /* Übungs-Detail */
-
-  /* Konsistenz: rollierende 7-Tage-Wochen wie der Streifen auf Start, gestapelt */
 
   /* ══════════════════════════════════════════════════════════════════════
      BUGFIXES 2026-12-05 (Leo, iPhone)
@@ -1141,7 +756,6 @@
   .fld { margin-bottom: 13px; flex: 1; min-width: 0; }
   .fld > .eb { display: block; margin-bottom: 6px; color: var(--text-muted); }
   .frow { display: flex; gap: 10px; }
-  .frow.tight { gap: 6px; }
   .inp {
     display: block; width: 100%; height: 48px; padding: 0 14px; outline: none;
     border-radius: var(--radius-sm); border: 1px solid var(--border);

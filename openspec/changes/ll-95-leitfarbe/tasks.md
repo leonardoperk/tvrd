@@ -25,11 +25,11 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 4. Training and finish
 
-- [ ] 4.1 Port the training to the shared parts: header with rail, exercise cards, set rows, the pause control as the one area in the day colour while it runs and red when it is over, "Training beenden" unfilled. The fields and taps for logging stay as they are. Verify with the tests "Running pause carries the day colour", "Training without a running pause has no filled area", "Pause that is over turns red" and "Only sets that are not logged are dashed".
-- [ ] 4.2 Rename the action to "Verwerfen" and change the question to "Training verwerfen?" with "Weitermachen" and "Verwerfen". Record the product owner's decision of 2026-12-13 as a code comment. Verify with the 4 tests of "Discarding a training asks first".
-- [ ] 4.3 Port the finish screen: "Training beendet", day, date, the figures "Sets", "Dauer", "Volumen", one action "Zurück zum Start", no emoji. Verify with the 2 tests of "The finish screen sums up the training" and the test "Finish screen shows no emoji".
-- [ ] 4.4 List the new maximum weights of the training on the finish screen, computed with the rule of the screen "PRs" (design.md, decision 6). Verify with the 3 tests of "The finish screen lists new maximum weights".
-- [ ] 4.5 Port the bar of a paused training above the tabs and the sheet "Training beenden?" to the shared parts. Verify by screenshot at 375 px next to the prototype: training with a running pause, pause over, the question "Training verwerfen?", the sheet "Training beenden?", the finish screen with and without new maximum weights.
+- [x] 4.1 Port the training to the shared parts: header with rail, exercise cards, set rows, the pause control as the one area in the day colour while it runs and red when it is over, "Training beenden" unfilled. The fields and taps for logging stay as they are. Verify with the tests "Running pause carries the day colour", "Training without a running pause has no filled area", "Pause that is over turns red" and "Only sets that are not logged are dashed".
+- [x] 4.2 Rename the action to "Verwerfen" and change the question to "Training verwerfen?" with "Weitermachen" and "Verwerfen". Record the product owner's decision of 2026-12-13 as a code comment. Verify with the 4 tests of "Discarding a training asks first".
+- [x] 4.3 Port the finish screen: "Training beendet", day, date, the figures "Sets", "Dauer", "Volumen", one action "Zurück zum Start", no emoji. Verify with the 2 tests of "The finish screen sums up the training" and the test "Finish screen shows no emoji".
+- [x] 4.4 List the new maximum weights of the training on the finish screen, computed with the rule of the screen "PRs" (design.md, decision 6). Verify with the 3 tests of "The finish screen lists new maximum weights".
+- [x] 4.5 Port the bar of a paused training above the tabs and the sheet "Training beenden?" to the shared parts. Verify by screenshot at 375 px next to the prototype: training with a running pause, pause over, the question "Training verwerfen?", the sheet "Training beenden?", the finish screen with and without new maximum weights.
 
 ## 5. Plan tab: days and plans
 

@@ -207,7 +207,7 @@
 
   /* Alle Zahlenblöcke laufen tabellarisch — Ziffern springen beim Tippen
      oder Hochzählen nicht mehr in der Breite. */
-  .num-input, .rail-t, .rail-dur, .rest-chip, .stat-card-num, .finish-stat-num, .pr-val, .card-vol, #workout-timer, .history-set-pill, .plan-ex-meta {
+  .num-input, .stat-card-num, .pr-val, .card-vol, #workout-timer, .history-set-pill, .plan-ex-meta {
     font-variant-numeric: tabular-nums;
   }
 
@@ -320,49 +320,12 @@
   .preview-hero-sub { font-size: var(--fs-sm); color: var(--text-muted); }
 
   /* EXERCISE LIST IN WORKOUT */
-  .exercise-block {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 8px;
-    overflow: hidden;
-  }
-  .exercise-header {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 10px;
-  }
-  .exercise-name {
-    font-size: var(--fs-base); font-weight: 700; flex: 1;
-    letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .exercise-target { font-size: var(--fs-xs); color: var(--accent); font-weight: 600; }
 
   /* SET COLUMN HEADERS */
-  .set-cols-header {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 0 5px 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-  }
-  .set-col-label {
-    font-size: var(--fs-micro); font-weight: 700; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: var(--tr-label); text-align: center;
-    line-height: 1;
-  }
-  .set-col-label.reps-col { flex: 0 0 122px; text-align: center; }
-  .set-col-label.weight-col { flex: 1; text-align: center; }
   /* 58 = Schiene 66 minus die 8 px Lücke, die im Kopf schon als gap davor
      steht. So sitzen KG und REPS mittig über ihren Feldern. */
-  .set-col-label.rest-col { flex: 0 0 58px; }
 
   /* SET ROWS: rechts kein Rand, den hält die Schiene (siehe PAUSE-SCHIENE) */
-  .set-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 6px 0 6px 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    transition: background 0.2s;
-  }
-  .set-row:last-child { border-bottom: none; }
   /* .set-label (S1/S2/S3) entfernt: welche Zeile welcher Satz ist, sagt die
      Reihenfolge. Die freien 22px wandern in die Stepper, damit Werte wie
      „52,5" mehr Platz neben den Knöpfen haben. */
@@ -408,12 +371,6 @@
   .set-check:active { transform: scale(0.9); }
 
   /* BOTTOM BAR */
-  .bottom-bar {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom));
-    background: var(--bg); border-top: 1px solid var(--border);
-    display: flex; gap: 8px;
-  }
   .btn-primary {
     flex: 1; height: 50px; border-radius: var(--radius);
     background: var(--accent); border: none; color: #000;
@@ -591,33 +548,6 @@
   .form-row { display: flex; gap: 10px; }
   .form-row .form-field { flex: 1; }
 
-  /* PR ANIMATIONS */
-  @keyframes prRowFlash {
-    0%   { background: transparent; }
-    25%  { background: rgba(200,241,53,0.2); }
-    100% { background: transparent; }
-  }
-  @keyframes prExGlow {
-    0%   { box-shadow: none; border-color: var(--border); }
-    30%  { box-shadow: 0 0 24px rgba(200,241,53,0.35); border-color: var(--accent); }
-    100% { box-shadow: none; border-color: var(--border); }
-  }
-  @keyframes prBadgeIn {
-    from { transform: scale(0) translateY(4px); opacity: 0; }
-    to   { transform: scale(1) translateY(0); opacity: 1; }
-  }
-  @keyframes prBadgeFade { to { opacity: 0; transform: translateY(-8px); } }
-  .pr-row-flash { animation: prRowFlash 0.8s ease; }
-  .pr-ex-glow   { animation: prExGlow 1s ease; }
-  .pr-badge {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    background: var(--accent); color: #000;
-    font-size: 10px; font-weight: 800; border-radius: 4px; padding: 2px 7px;
-    pointer-events: none; z-index: 10; white-space: nowrap;
-    animation: prBadgeIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275),
-               prBadgeFade 0.4s ease 2.2s forwards;
-  }
-
   /* ANALYTICS SCREEN */
   .analytics-tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
   .analytics-tab {
@@ -695,68 +625,15 @@
      (8 Lücke + 52 sichtbar + 6 Rand): Ein Fehltipp auf die Schiene startet
      sichtbar eine Pause, ein Tipp stoppt sie; ein Fehltipp auf Wdh + änderte
      still den Log. Darum gehört ihr die Lücke zu Wdh. */
-  .sets-a { display: flex; align-items: stretch; }
-  .set-rows { flex: 1; min-width: 0; }
-  .rail {
-    position: relative; flex: 0 0 66px;
-    appearance: none; -webkit-appearance: none; border: 0; background: transparent;
-    padding: 0; cursor: pointer; font: inherit; color: var(--accent);
-  }
-  .rail-v {
-    position: absolute; top: 6px; bottom: 6px; left: 8px; right: 6px;
-    overflow: hidden; border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: var(--surface2); border: 1px solid var(--border-soft);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
-    transition: transform 0.18s var(--ease);
-  }
-  .rail:active .rail-v { transform: scale(0.965); }
-  .rail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .rail-idle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .rail-dur { font-size: 12.5px; font-weight: 750; color: var(--text-dim); }
-  .rail-run { display: none; position: relative; z-index: 1; flex-direction: column; align-items: center; gap: 5px; }
   /* Countdown in Sekunden, weil Leo Pausen in Sekunden denkt (05.12.).
      Höchstens drei Ziffern = 41 px in 52 px Schiene. */
-  .rail-t { font-size: 22px; font-weight: 850; letter-spacing: -0.03em; line-height: 1; }
-  .rail-hint { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.72; }
   /* Sanduhr: der abgelaufene Teil wird von oben dunkler */
-  .rail-fill {
-    display: none; position: absolute; left: 0; right: 0; top: 0;
-    height: calc((1 - var(--p, 1)) * 100%);
-    background: rgba(0,0,0,0.30); pointer-events: none; transition: height 0.25s linear;
-  }
-  .rail.run .rail-v {
-    color: var(--on-accent); border-color: transparent;
-    background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
-    box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255,255,255,0.45);
-  }
-  .rail.run .rail-fill { display: block; }
-  .rail.run .rail-idle, .rail.end .rail-idle { display: none; }
-  .rail.run .rail-run, .rail.end .rail-run { display: flex; }
-  .rail.end .rail-v { color: var(--red); background: rgba(255,92,92,0.14); border-color: var(--red); box-shadow: none; }
   /* Minimiert = pausiert: Zahl steht, Schiene grau statt Lime */
-  .rail.paused .rail-v { color: var(--text-dim); background: var(--surface2); border-color: var(--border); box-shadow: none; }
-  .rail.paused .rail-fill { background: rgba(0,0,0,0.22); }
 
   /* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
      wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
      Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
      endet mit "…" statt umzubrechen, der Chip rückt 4 px an die Uhr. */
-  #screen-workout .header-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rest-chip {
-    position: relative; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
-    height: 30px; padding: 0 10px 0 8px; margin-right: -4px; border-radius: var(--radius-pill); cursor: pointer;
-    appearance: none; -webkit-appearance: none; font: inherit; color: var(--accent);
-    background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.07));
-    border: 1px solid rgba(200,241,53,0.34);
-    font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
-    animation: chip-in 0.25s var(--ease);
-  }
-  .rest-chip[hidden] { display: none; }
-  .rest-chip::after { content: ""; position: absolute; inset: -7px -4px; }
-  .rest-chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .rest-chip.end { color: var(--red); border-color: var(--red); background: rgba(255,92,92,0.14); }
-  @keyframes chip-in { from { opacity: 0; transform: scale(0.9); } }
   /* Genutzt vom Auswahl-Haken im Plan (.plan-sel.pop) */
   @keyframes chk-pop  { 0% { transform: scale(1); } 30% { transform: scale(0.84); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }
 
@@ -764,40 +641,14 @@
      für den ganzen Block. Innerhalb der Runde keine Pause. Wdh und Schiene
      sitzen auf demselben Pixel wie bei der Einzelübung, die Einrückung der
      Runden fängt nur das Gewichtsfeld ab. */
-  .exercise-block.ss-block {
-    border-color: rgba(200,241,53,0.26);
-    background: linear-gradient(158deg, rgba(200,241,53,0.08), transparent 60%), var(--surface);
-  }
   .ss-tag {
     font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
     padding: 4px 9px; border-radius: var(--radius-pill); color: var(--accent); flex-shrink: 0;
     background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.06));
     border: 1px solid rgba(200,241,53,0.28);
   }
-  .ss-block .exercise-header { justify-content: space-between; }
-  .ss-names {
-    padding: 10px 12px 2px; font-size: var(--fs-base); font-weight: var(--w-card);
-    letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .ss-round {
-    margin: 6px -4px 6px 4px; padding: 4px 0;
-    border-radius: var(--radius-sm);
-    /* Feine Kontur hält die Übungen einer Runde als Paar zusammen */
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
-  }
-  .ss-sub-label {
-    font-size: var(--fs-xs); font-weight: 700; color: var(--text-dim);
-    padding: 4px 8px 0;
-  }
-  .ss-sub-label span { color: var(--text-muted); font-weight: 500; }
-  .set-row.ss-sub { border-bottom: none; padding: 3px 4px 3px 5px; border-radius: var(--radius-sm); }
   /* Spaltenköpfe auf die eingerückten Runden ausrichten */
-  .ss-block .set-cols-header { padding-left: 9px; border-bottom: none; }
   /* Nachtragen: keine Pause, also keine Schiene. Rechts derselbe Rand wie links. */
-  .exercise-block.no-rest .set-cols-header,
-  .exercise-block.no-rest .set-row { padding-right: 6px; }
-  .exercise-block.no-rest .ss-round { margin-right: 4px; }
-  .exercise-block.no-rest .set-row.ss-sub { padding-right: 2px; }
 
   /* SUPERSET IM PLAN: Kasten um die Übungen. Tap auf die Kopfzeile =
      bearbeiten. Eigener Griff für den Block, Griffe innen nur für die
@@ -882,36 +733,11 @@
   .ss-edit-steps > div { flex: 1; }
 
   @media (prefers-reduced-motion: reduce) {
-    .plan-sel.pop, .rest-chip { animation: none; }
-    .rail-v, .rail-fill, .plan-exercise-row { transition: none; }
+    .plan-sel.pop { animation: none; }
+    .plan-exercise-row { transition: none; }
   }
 
   /* FINISH SCREEN */
-  .finish-summary {
-    text-align: center; padding: 40px 20px;
-  }
-  .finish-icon { font-size: 56px; margin-bottom: 16px; line-height: 1; }
-  .finish-title {
-    font-size: var(--fs-xl); font-weight: 800;
-    letter-spacing: var(--tr-display); line-height: var(--lh-tight);
-    margin-bottom: 8px;
-  }
-  .finish-sub { font-size: var(--fs-base); color: var(--text-muted); margin-bottom: 32px; }
-  .finish-stats {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 32px;
-  }
-  .finish-stat {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px;
-  }
-  .finish-stat-num {
-    font-size: var(--fs-xl); font-weight: 800; color: var(--accent);
-    letter-spacing: var(--tr-display); line-height: var(--lh-tight);
-  }
-  .finish-stat-label {
-    font-size: var(--fs-micro); color: var(--text-muted); margin-top: 5px;
-    text-transform: uppercase; letter-spacing: var(--tr-label); font-weight: 600;
-  }
 
   /* HISTORY VIEW */
   .history-session {
@@ -974,12 +800,12 @@
   /* ─── GLAS ────────────────────────────────────────────────────────────
      Die Lichtkante oben (::before) ist das, was Glas von „dunkles Rechteck"
      unterscheidet — sie simuliert eine Kante, die Licht fängt. */
-  .exercise-block, .plan-day-block, .stat-card, .chart-wrap, .finish-stat, .history-session, .modal {
+  .plan-day-block, .stat-card, .chart-wrap, .history-session, .modal {
     position: relative;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: var(--lift-1);
   }
-  .exercise-block::before, .plan-day-block::before, .stat-card::before, .chart-wrap::before, .finish-stat::before, .history-session::before, .modal::before {
+  .plan-day-block::before, .stat-card::before, .chart-wrap::before, .history-session::before, .modal::before {
     content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
     background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
     pointer-events: none; z-index: 1;
@@ -1051,7 +877,7 @@
     .plan-day-block.landed { animation-timing-function: steps(1, end); }
   }
 
-  .exercise-block, .history-session, .chart-wrap, .stat-card, .finish-stat { border-radius: var(--radius); }
+  .history-session, .chart-wrap, .stat-card { border-radius: var(--radius); }
 
   /* ─── HEADER ──────────────────────────────────────────────────────────
      Nicht mehr undurchsichtig, sondern Glas — der Verlauf läuft darunter
@@ -1067,8 +893,8 @@
   /* ─── DISPLAY ─────────────────────────────────────────────────────────
      Kein Farbverlauf im Text — der macht die wichtigste Zeile weich. */
   .preview-hero-name { font-weight: var(--w-display); font-stretch: 108%; letter-spacing: var(--tr-display); }
-  .exercise-name, .plan-day-name { font-weight: var(--w-card); }
-  .u-label, .set-col-label, .plan-section-title {
+  .plan-day-name { font-weight: var(--w-card); }
+  .u-label, .plan-section-title {
     font-weight: var(--w-label); letter-spacing: var(--tr-label);
   }
   /* Text direkt auf der Verlaufsfläche ist eine Stufe heller als Text auf
@@ -1101,10 +927,6 @@
      wurde mit dem Pillenradius zur bildschirmfüllenden Blase.
      Also: standardmäßig feste Höhe, Wachstum nur in der Leiste. */
   .btn-primary { flex: 0 0 auto; height: 54px; }
-  .bottom-bar .btn-primary { flex: 1; }
-  .btn-ico-in { width: 17px; height: 17px; flex-shrink: 0; }
-  .btn-ico-in.fill { fill: currentColor; stroke: none; }
-  .btn-ico-in.stroke { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .btn-secondary, .btn-ghost {
     border-radius: var(--radius-pill);
     background: var(--surface2);
@@ -1159,21 +981,7 @@
      teilen sich die Nachbarn, die Lücke Wdh ↔ Schiene gehört der Schiene. */
   /* min-width: 0, weil ohne overflow: hidden sonst die Eigenbreite des
      Inputs greift und das Wdh-Feld über seine 122 px hinaus wächst */
-  .set-row .num-widget { overflow: visible; min-width: 0; }
-  .set-row .num-btn:first-child { border-radius: 13px 0 0 13px; }
-  .set-row .num-btn:last-child { border-radius: 0 13px 13px 0; }
-  .set-row .weight-widget .num-btn { width: 36px; }
-  .set-row .reps-widget .num-btn { width: 44px; }
-  .set-row .num-btn::after { top: -6px; bottom: -7px; left: 0; right: 0; }
-  .set-row .weight-widget .num-btn:first-child::after { left: -7px; right: -4px; }
-  .set-row .weight-widget .num-btn:last-child::after { left: -4px; right: -5px; }
-  .set-row .reps-widget .num-btn:first-child::after { left: -5px; }
-  .set-row .reps-widget .num-btn:last-child::after { right: -1px; }
-  .set-row.ss-sub .num-btn::after { top: -3px; bottom: -3px; }
-  /* Runde ist 4 px eingerückt: Gewicht − reicht bis an den Kartenrand */
-  .set-row.ss-sub .weight-widget .num-btn:first-child::after { left: -9px; }
-  .set-row .num-input { font-size: 20px; }
-  .set-row .num-input.long { font-size: 17px; }   /* ab 6 Zeichen, z. B. 101.25 */
+  /* Runde ist 4 px eingerückt: Gewicht − reicht bis an den Kartenrand */   /* ab 6 Zeichen, z. B. 101.25 */
 
   .set-check {
     border: 1px solid var(--border);
@@ -1194,11 +1002,6 @@
      gedimmten Placeholder, Gewicht ohne Vorwert zeigt "–". Kein Lime in den
      Zeilen, Lime trägt nur die Schiene. Rand bleibt
      1px, damit die Zeile beim ersten Wert nicht springt. */
-  .set-row:not(.done) .num-widget {
-    background: transparent;
-    border: 1px dashed rgba(255,255,255,0.3);
-    box-shadow: none;
-  }
   .num-input::placeholder { color: var(--text); opacity: 0.3; font-weight: 500; }
 
   /* ─── WOCHENSTREIFEN ──────────────────────────────────────────────────
@@ -1208,19 +1011,9 @@
   /* ─── BADGES ──────────────────────────────────────────────────────────
      Getönt statt vollflächig gefüllt. Ein gefülltes Lime-Schild wirkt neben
      getönten Karten wie ein Fremdkörper. */
-  .pr-badge {
-    background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
-    color: var(--on-accent); box-shadow: var(--glow-accent);
-    border-radius: var(--radius-pill);
-  }
 
   /* ─── UNTERE LEISTE ───────────────────────────────────────────────────
      Läuft nach oben aus statt an einer harten Kante zu enden. */
-  .bottom-bar {
-    background: linear-gradient(180deg, transparent, rgba(4,6,5,0.9) 42%);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-top: none;
-  }
 
 
   /* ─── MODALS, EINGABEN, TOASTS ────────────────────────────────────────*/
@@ -1300,12 +1093,6 @@
       radial-gradient(620px 480px at 6% 20%,   rgba(170,186,196,.08), transparent 62%),
       radial-gradient(760px 600px at 18% 104%, rgba(160,160,186,.09), transparent 64%),
       linear-gradient(180deg, #121512 0%, #0a0c0a 46%, var(--bg-deep) 100%);
-  }
-  #screen-workout .header { position: relative; touch-action: none; cursor: grab; }
-  .wsheet-grab {
-    /* knapp über dem Kopfinhalt, also unter der Statusleiste / Dynamic Island */
-    position: absolute; top: calc(max(12px, env(safe-area-inset-top)) - 9px); left: 50%; transform: translateX(-50%);
-    width: 38px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.22);
   }
   .btn-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -1901,6 +1688,194 @@
   @keyframes mini-in { from { transform: translateY(14px); opacity: 0; } }
   /* Room for the bar, so that it covers nothing */
   body.has-min .body:not(.flow) { padding-bottom: calc(196px + var(--safe-b)); }
+  /* ─── TRAINING ───
+     Variante A „Schiene" (Leo 05.12.2026, LL-80), Maße aus Runde 3
+     (docs/pause-a-proportionen.html, von Leo freigegeben). Karte ohne
+     Innenabstand, Kopf mit Trennlinie, Zeilen mit 6 px Rand, 16 px Seitenrand
+     im Screen (375 px: Gewichtsfeld 65, Wdh-Zahl 32, Schiene 52 sichtbar).
+     LL-95 changes colour and type here, no measure. */
+  #screen-workout .hdr { touch-action: none; cursor: grab; z-index: 1; }
+  #screen-workout .body { position: relative; z-index: 1; padding: 12px 16px calc(116px + var(--safe-b)); }
+  #screen-workout .foot { bottom: calc(22px + var(--safe-b)); }
+  .grab { position: absolute; left: 50%; top: calc(var(--top) - 9px); width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--mark); }
+  .clock { font-size: var(--fs-sm); color: var(--text-muted); flex-shrink: 0; }
+  /* The finish question mirrors this bar: "Training beenden" wurde mehrfach
+     versehentlich getippt, a second tap at the same place must cancel, not
+     finish. So "Verwerfen" and "Beenden" have the same fixed width, and
+     "Weiter trainieren" lies exactly over "Training beenden". */
+  #screen-workout .foot .btn-t { flex: 0 0 105px; }
+  .sheet-btns.fin { margin: 8px -4px -6px; }
+  .sheet-btns.fin .btn-p { flex: 0 0 105px; }
+
+  .ex { padding: 0; margin-bottom: 10px; overflow: hidden; }
+  .ex-h { display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 11px 12px 10px; border-bottom: 1px solid var(--hair); }
+  .ex-n { flex: 1; min-width: 0; font-size: var(--fs-base); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex-r { font-size: var(--fs-sm); color: var(--text-dim); flex-shrink: 0; }
+
+  /* Spaltenköpfe: KG über Gewicht, Wdh über Wdh, leer über der Schiene */
+  .slabels { display: flex; gap: 8px; padding: 8px 0 5px 6px; }
+  .slabels div { font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--text-muted); text-align: center; line-height: 1; }
+  /* sl-p 58 = Schiene 66 minus die 8 px Lücke, die schon als gap davor steht */
+  .slabels .sl-k { flex: 1; } .slabels .sl-r { flex: 0 0 122px; } .slabels .sl-p { flex: 0 0 58px; }
+  .ex.ss .slabels { padding-left: 9px; }
+
+  /* Sätze links, Schiene rechts über alle Sätze */
+  .sets-a { display: flex; align-items: stretch; }
+  .sets-a .rows { flex: 1; min-width: 0; }
+  .set { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 6px; border-bottom: 1px solid var(--hair); }
+  .rows > .set:last-child { border-bottom: 0; }
+  /* Nachtragen: keine Pause, also keine Schiene. Die Zeilen reichen bis zum Rand. */
+  .ex.no-rest .slabels, .ex.no-rest .set { padding-right: 6px; }
+  .ex.no-rest .round { margin-right: 4px; }
+  .ex.no-rest .round .set { padding-right: 2px; }
+
+  /* ── Stepper: Gewicht links, Wdh rechts (Leo 05.12.: Wdh ändert er öfter,
+     also näher am Daumen). Fläche nach Häufigkeit verteilt: Wdh bekommt die
+     breiten Knöpfe (44), Gewicht die breite Zahl. ── */
+  .step {
+    position: relative;
+    display: flex; align-items: stretch;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
+  }
+  .step.kg { flex: 1; min-width: 0; }
+  .step.reps { flex: 0 0 122px; }                 /* 1 + 44 + 32 + 44 + 1 */
+  .step button {
+    position: relative; flex-shrink: 0; display: grid; place-items: center;
+    height: 48px; color: var(--text-dim); transition: color .15s, background .15s;
+  }
+  .step button .ico { width: 15px; height: 15px; }
+  .step.kg button { width: 36px; }
+  .step.reps button { width: 44px; }
+  .step button:first-child { border-radius: 13px 0 0 13px; }
+  .step button:last-child { border-radius: 0 13px 13px 0; }
+  .step button:active { color: var(--text); background: var(--on-bg); }
+  /* Trefferflächen ohne toten Pixel: Kein overflow: hidden am Stepper, sonst
+     schneidet er die Erweiterung nach außen ab. Die Lücke Gewicht ↔ Wdh
+     teilen sich die Nachbarn, die Lücke Wdh ↔ Schiene gehört ganz der Schiene. */
+  .step button::after { content: ""; position: absolute; top: -6px; bottom: -7px; left: 0; right: 0; }
+  .step.kg button:first-child::after { left: -7px; right: -4px; }
+  .step.kg button:last-child::after { left: -4px; right: -5px; }
+  .step.reps button:first-child::after { left: -5px; }
+  .step.reps button:last-child::after { right: -1px; }
+  /* The number is a real field: a tap opens the keyboard. */
+  .step-v {
+    flex: 1; min-width: 0; width: 100%; height: 48px; padding: 0; margin: 0;
+    text-align: center; background: transparent; border: 0; border-radius: 0; outline: none;
+    color: var(--text); font-family: inherit;
+    font-size: var(--fs-lg); font-weight: var(--w-title); letter-spacing: var(--tr-title);
+    appearance: textfield; -moz-appearance: textfield;
+  }
+  .step-v::-webkit-outer-spin-button, .step-v::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .step-v.long { font-size: var(--fs-md); }       /* ab 6 Zeichen, z. B. 101,25 */
+  /* ── Ungeloggt = die Ausnahme wird markiert, nicht die Regel (2026-10-13).
+     Bei commit-per-default ist fast jeder Set geloggt, eine Tönung für
+     "geloggt" sitzt also auf fast allem und trägt kein Signal. Dazu sah der
+     Placeholder ("10", "0") wie ein eingetragener Wert aus. Jetzt:
+     geloggt = neutral, ungeloggt = gestricheltes Feld, Placeholder stark
+     gedimmt, Gewicht ohne Vorwert als "–". Rand bleibt 1 px wie geloggt,
+     damit die Zeile beim ersten Wert nicht springt. ──
+     LL-95: dashed is the only dashed form of the app. The placeholder is at
+     0.5 instead of 0.3, so it stays readable (4.9:1 on the card). */
+  .step-v::placeholder { color: var(--text); opacity: .5; font-weight: var(--w-row); }
+  .set:not(.done) .step { background: transparent; border: 1px dashed var(--on-bd); box-shadow: none; }
+  /* New max weight: one word inside the field it concerns. No badge, no glow. */
+  .step.pr .step-v { transform: translateY(-6px); }
+  .step.pr::after { content: "PR"; position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label); color: var(--text-dim); line-height: 1; pointer-events: none; }
+
+  /* ── Pause-Schiene (ersetzt den Haken, Leo 05.12.2026) ──
+     Der Haken pro Satz (12.10.) war ein bewusstes Experiment: Die Pause war als
+     Reward verpackt, in der Hoffnung, dass Pause drücken selbst zum Reward wird.
+     Dafür haben wir zu einem gewissen Grad eine Inkonsistenz zu Minimal Input in
+     Kauf genommen. Ergebnis: bestätigt, aber nur, solange jede Pause angeklickt
+     wird. Fällt eine aus, fühlt sich die Übung unvollständig an und die ganze
+     Logik fällt zusammen. Darum ist die Inkonsistenz wieder raus: Die Pause ist
+     nur noch Pause, die Reward-Logik ist weg. Ein Knopf pro Übung (Superset:
+     pro Block), der nur die Pause startet und nichts hinterlässt. Gewicht hat
+     das, weil tvrd in erster Linie ein UX-Projekt ist und das hier die
+     wichtigste Interaktion der App. bereit → läuft (Tippen stoppt) → abgelaufen
+     (kurz rot) → bereit. Der Knopf ist 66 px breit (8 Lücke + 52 sichtbar +
+     6 Rand): Ein Fehltipp auf die Schiene startet sichtbar eine Pause, ein Tipp
+     stoppt sie; ein Fehltipp auf Wdh + änderte still den Log. ──
+     LL-95: it rests as glass, runs as the fill in the day colour and ends in
+     full red. While it runs it is the one fill of the screen, which is why
+     "Training beenden" is glass. */
+  .rail { position: relative; flex: 0 0 66px; color: var(--text-dim); }
+  .rail-v {
+    position: absolute; top: 6px; bottom: 6px; left: 8px; right: 6px;
+    overflow: hidden; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--surface2); border: 1px solid var(--border-soft);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+    transition: transform .18s var(--ease);
+  }
+  .rail:active .rail-v { transform: scale(.965); }
+  .rail .ico { width: 22px; height: 22px; }
+  .rail-idle { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .rail-dur { font-size: var(--fs-sm); font-weight: var(--w-card); }
+  .rail-run { display: none; position: relative; z-index: 1; flex-direction: column; align-items: center; gap: 5px; }
+  /* Countdown in Sekunden, weil Leo Pausen in Sekunden denkt (05.12.).
+     Höchstens drei Ziffern = 41 px in 52 px Schiene. */
+  .rail-t { font-size: 22px; font-weight: 850; letter-spacing: -.03em; line-height: 1; }
+  .rail-hint { font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label); text-transform: uppercase; margin-right: calc(-1 * var(--tr-label)); }
+  /* Sanduhr: der abgelaufene Teil wird von oben dunkler (Leo 05.12.: „genial").
+     0.20 is the limit up to which dark text stays above 4.5:1 on all seven
+     day colours (computed, worst value 4.6). */
+  .rail-fill { display: none; position: absolute; left: 0; right: 0; top: 0; height: calc((1 - var(--p, 1)) * 100%); background: rgba(0,0,0,.20); pointer-events: none; transition: height .25s linear; }
+  .rail.run .rail-v {
+    color: var(--on-color); border-color: transparent;
+    background: linear-gradient(168deg, color-mix(in srgb, var(--act) 78%, #fff), var(--act));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .rail.run .rail-fill { display: block; }
+  .rail.run .rail-idle, .rail.end .rail-idle { display: none; }
+  .rail.run .rail-run, .rail.end .rail-run { display: flex; }
+  .rail.end .rail-v { color: var(--on-color); background: var(--red); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  /* Minimiert = pausiert: Zahl steht, Schiene grau statt farbig */
+  .rail.paused .rail-v { color: var(--text-dim); background: var(--surface2); border-color: var(--border); box-shadow: none; }
+  .rail.paused .rail-fill { background: rgba(0,0,0,.22); }
+
+  /* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
+     wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
+     Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
+     endet mit „…" statt umzubrechen. It is the same pause once more, so it
+     looks like the rail: filled while running, red when over. */
+  .rest-chip {
+    position: relative; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+    height: 30px; padding: 0 11px 0 8px; border-radius: var(--radius-pill);
+    font-size: var(--fs-sm); font-weight: var(--w-title); color: var(--on-color);
+    background: linear-gradient(168deg, color-mix(in srgb, var(--act) 78%, #fff), var(--act));
+    animation: chip-in .25s var(--ease);
+  }
+  .rest-chip[hidden] { display: none; }
+  .rest-chip::after { content: ""; position: absolute; inset: -7px -4px; }
+  .rest-chip .ico { width: 15px; height: 15px; }
+  .rest-chip.end { background: var(--red); }
+  @keyframes chip-in { from { opacity: 0; transform: scale(.9); } }
+
+  /* ── Superset im Training: ein Block, Runden abwechselnd, eine Schiene für
+     den ganzen Block. Wdh und Schiene sitzen auf demselben Pixel wie bei der
+     Einzelübung, die Einrückung der Runden fängt nur das Gewichtsfeld ab.
+     LL-95: a round is held together by a bracket, not by a box. ── */
+  .round { position: relative; margin: 0 -4px 0 4px; padding: 4px 0 6px; border-top: 1px solid var(--hair); }
+  .rows > .round:first-child { border-top: 0; }
+  .round::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 9px; width: 2px; border-radius: 1px; background: var(--mark); }
+  .round .set { border-bottom: 0; padding: 3px 4px 3px 5px; }
+  .round .step button::after { top: -3px; bottom: -3px; }
+  .round .step.kg button:first-child::after { left: -9px; }   /* bis an den Kartenrand */
+  .ss-l { font-size: var(--fs-xs); font-weight: var(--w-ui); color: var(--text-dim); padding: 5px 8px 0; }
+  .ss-l span { color: var(--text-muted); font-weight: var(--w-body); }
+
+  /* ─── Finish screen: the layout of Start, one card ─── */
+  #screen-finish .home > .card { margin-top: 20px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  #screen-finish .home > .card::-webkit-scrollbar { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-v, .rail-fill { transition: none; }
+    .rest-chip, .mini { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -1933,33 +1908,40 @@
 </div>
 
 <!-- WORKOUT SCREEN -->
-<div id="screen-workout">
-  <div class="header" id="workout-header">
-    <span class="wsheet-grab"></span>
-    <button class="btn-icon" onclick="minimizeWorkout()" aria-label="Training minimieren"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <div style="flex:1;min-width:0">
-      <div class="header-title" id="workout-title"></div>
-    </div>
-    <button class="rest-chip" id="rest-chip" hidden onclick="stopRestTimer(); saveWorkoutDraft()" aria-label="Pause stoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg><span id="rest-chip-t"></span></button>
-    <div id="workout-timer" style="font-size:13px;color:var(--text-muted);font-variant-numeric:tabular-nums;">0:00</div>
+<div class="of-day" id="screen-workout">
+  <div class="hdr" id="workout-header">
+    <span class="grab"></span>
+    <button class="rbtn" onclick="minimizeWorkout()" aria-label="Training minimieren"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="workout-title"></div></div></div>
+    <button class="rest-chip" id="rest-chip" hidden onclick="stopRestTimer(); saveWorkoutDraft()" aria-label="Pause stoppen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5"/></svg><span id="rest-chip-t"></span></button>
+    <div class="clock" id="workout-timer">0:00</div>
   </div>
-  <div class="scroll-area" id="workout-body"></div>
-  <div class="bottom-bar">
-    <button class="btn-secondary" onclick="confirmExitWorkout()">Abbrechen</button>
-    <button class="btn-primary" onclick="confirmFinishWorkout()">Training beenden <svg class="btn-ico-in stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></button>
+  <div class="body flow" id="workout-body"></div>
+  <!-- "Verwerfen" instead of "Abbrechen" (product owner 2026-12-13, as
+       proposed): the word says what happens, the entries are gone.
+       "Training beenden" is glass: it is needed once per training, and the
+       running pause is the fill of this screen. -->
+  <div class="fade"></div>
+  <div class="foot">
+    <button class="btn-t" onclick="confirmExitWorkout()">Verwerfen</button>
+    <button class="btn-s tall" onclick="confirmFinishWorkout()">Training beenden</button>
   </div>
 </div>
 
-<!-- FINISH SCREEN -->
-<div class="screen" id="screen-finish">
-  <div class="scroll-area">
-    <div class="finish-summary">
-      <div class="finish-icon" id="finish-icon">🏋️</div>
-      <div class="finish-title">Training done.</div>
-      <div class="finish-sub" id="finish-sub"></div>
-      <div class="finish-stats" id="finish-stats"></div>
-      <button class="btn-primary" style="width:100%" onclick="showScreen('screen-home')">Zurück zum Start</button>
-    </div>
+<!-- FINISH SCREEN
+     Mirror of Start: the same layout, the same button at the same place.
+     New maximum weights of this training are listed below the figures
+     (product owner 2026-12-13, as proposed). No emoji, no "done." -->
+<div class="screen of-day" id="screen-finish">
+  <div class="home">
+    <div class="eb h-eb">Training beendet</div>
+    <div class="h-name" id="finish-name"></div>
+    <div class="h-meta" id="finish-date"></div>
+    <div class="card" id="finish-card"></div>
+  </div>
+  <div class="hfoot">
+    <button class="btn-p" onclick="showScreen('screen-home')">Zurück zum Start</button>
+    <div class="sub"></div>
   </div>
 </div>
 
@@ -2216,14 +2198,13 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-finish" onclick="closeModalIfBg(event, 'modal-finish')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">Training beenden?</div>
-    <div style="color:var(--text-muted);font-size:14px;margin-bottom:20px" id="finish-confirm-body"></div>
-    <div style="display:flex;gap:10px">
-      <button class="btn-primary" style="flex:0 0 105px" onclick="closeModal('modal-finish'); finishWorkout()">Beenden</button>
-      <button class="btn-secondary" style="flex:1;height:54px" onclick="closeModal('modal-finish')">Weiter trainieren</button>
+<div class="sheet-ov" id="modal-finish" onclick="closeModalIfBg(event, 'modal-finish')">
+  <div class="sheet"><i class="dr"></i><div class="sheet-grab"></div>
+    <div class="sheet-t">Training beenden?</div>
+    <div class="sheet-s" id="finish-confirm-body"></div>
+    <div class="sheet-btns fin">
+      <button class="btn-p" onclick="closeModal('modal-finish'); finishWorkout()">Beenden</button>
+      <button class="btn-s" onclick="closeModal('modal-finish')">Weiter trainieren</button>
     </div>
   </div>
 </div>
@@ -3118,7 +3099,10 @@ function isPaused() { return !!(db.draftWorkout && db.draftWorkout.paused); }
 function openWorkoutSheet() {
   const sheet = document.getElementById('screen-workout');
   sheet.style.transform = '';
-  sheet.querySelector('.scroll-area').scrollTop = 0;
+  sheet.querySelector('.body').scrollTop = 0;
+  // The training belongs to one day: rail in the header, and the running
+  // pause is the one area in that day's colour.
+  if (workoutState) sheet.style.setProperty('--day', getDayColor(workoutState.dayId));
   sheet.classList.add('open');
   updateMiniBar();
 }
@@ -3270,12 +3254,10 @@ function startTimer() {
 // ei ist die erste Übung des Blocks, die Schiene hat die id rail-<ei>.
 let restTimer = null;   // { ei, el, total, endsAt, iv }
 
-const REST_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5M12 2.5V6M18.3 6.7l1.6-1.6"/></svg>';
-
 function railHTML(ei, secs) {
   return `<button class="rail" id="rail-${ei}" onclick="tapRail(${ei})" aria-label="Pause starten (${secs} s)">` +
     `<span class="rail-v"><span class="rail-fill"></span>` +
-    `<span class="rail-idle">${REST_ICO}<span class="rail-dur">${secs} s</span></span>` +
+    `<span class="rail-idle">${I.timer}<span class="rail-dur">${secs} s</span></span>` +
     `<span class="rail-run"><span class="rail-t"></span><span class="rail-hint">Stopp</span></span></span></button>`;
 }
 
@@ -3364,12 +3346,8 @@ function renderWorkout() {
   // Gewicht links, Wdh rechts (Leo 05.12.: Wdh ändert er öfter, also näher
   // am Daumen), rechts daneben die Schiene. Nachtragen: keine Pause, also
   // auch keine Schiene.
-  const colsHeader = `
-        <div class="set-cols-header">
-          <div class="set-col-label weight-col">kg</div>
-          <div class="set-col-label reps-col">reps</div>
-          ${backlog ? '' : '<div class="set-col-label rest-col"></div>'}
-        </div>`;
+  const labels = `
+        <div class="slabels"><div class="sl-k">kg</div><div class="sl-r">Wdh</div>${backlog ? '' : '<div class="sl-p"></div>'}</div>`;
   const rail = ei => backlog ? '' : railHTML(ei, exs[ei].restSeconds || 90);
   const blockCls = backlog ? ' no-rest' : '';
 
@@ -3380,30 +3358,31 @@ function renderWorkout() {
       // Aufeinanderfolgende Übungen desselben Supersets = ein Block
       let end = ei;
       while (end + 1 < exs.length && exs[end + 1].ss === ex.ss) end++;
-      html += renderSupersetBlock(ei, end, colsHeader, rail, blockCls);
+      html += renderSupersetBlock(ei, end, labels, rail, blockCls);
       ei = end;
       continue;
     }
     const setsHTML = ex.sets.map((set, si) => `
-          <div class="set-row ${set.done ? 'done' : ''}" id="set-${ei}-${si}">${setWidgetsHTML(ex, ei, si)}</div>`).join('');
+          <div class="set${set.done ? ' done' : ''}" id="set-${ei}-${si}">${setWidgetsHTML(ex, ei, si)}</div>`).join('');
 
     html += `
-      <div class="exercise-block${blockCls}" id="ex-block-${ei}">
-        <div class="exercise-header">
-          <div class="exercise-name">${ex.name}</div>
-          <div class="exercise-target">${ex.targetReps} reps</div>
-        </div>
-        ${colsHeader}
-        <div class="sets-a"><div class="set-rows">${setsHTML}</div>${rail(ei)}</div>
+      <div class="card ex${blockCls}" id="ex-block-${ei}">
+        <div class="ex-h"><span class="ex-n">${escHTML(ex.name)}</span><span class="ex-r">${escHTML(ex.targetReps)} Wdh</span></div>
+        ${labels}
+        <div class="sets-a"><div class="rows">${setsHTML}</div>${rail(ei)}</div>
       </div>
     `;
   }
   document.getElementById('workout-body').innerHTML = html;
+  // a resumed training shows its marks again
+  exs.forEach((_, ei) => markExPR(ei));
 }
 
 // Superset im Training: Runden, in jeder Runde alle Übungen untereinander,
 // eine Schiene für den ganzen Block. Pause nur nach der Runde.
-function renderSupersetBlock(a, b, colsHeader, rail, blockCls) {
+// LL-95: a round is held together by a bracket, not by a box. The names stay
+// on every row: an entry at the wrong exercise costs more than the height.
+function renderSupersetBlock(a, b, labels, rail, blockCls) {
   const members = workoutState.exercises.slice(a, b + 1);
   const rounds = Math.max(...members.map(m => m.sets.length));
   let roundsHTML = '';
@@ -3412,49 +3391,46 @@ function renderSupersetBlock(a, b, colsHeader, rail, blockCls) {
       const ei = a + k;
       if (!m.sets[r]) return '';
       return `
-          <div class="ss-sub-label">${m.name} <span>· ${m.targetReps}</span></div>
-          <div class="set-row ss-sub ${m.sets[r].done ? 'done' : ''}" id="set-${ei}-${r}">${setWidgetsHTML(m, ei, r)}</div>`;
+          <div class="ss-l">${escHTML(m.name)} <span>· ${escHTML(m.targetReps)}</span></div>
+          <div class="set${m.sets[r].done ? ' done' : ''}" id="set-${ei}-${r}">${setWidgetsHTML(m, ei, r)}</div>`;
     }).join('');
     roundsHTML += `
-        <div class="ss-round" id="round-${a}-${r}">${subs}</div>`;
+        <div class="round" id="round-${a}-${r}">${subs}</div>`;
   }
   return `
-      <div class="exercise-block ss-block${blockCls}" id="ex-block-${a}">
-        <div class="exercise-header">
-          <span class="ss-tag">Superset</span>
-          <div class="exercise-target">${rounds} Sets · ${members[0].restSeconds} s Pause</div>
-        </div>
-        <div class="ss-names">${members.map(m => m.name).join(' + ')}</div>
-        ${colsHeader}
-        <div class="sets-a"><div class="set-rows">${roundsHTML}</div>${rail(a)}</div>
+      <div class="card ex ss${blockCls}" id="ex-block-${a}">
+        <div class="ex-h"><span class="ex-n">${members.map(m => escHTML(m.name)).join(' + ')}</span><span class="ex-r">Superset</span></div>
+        ${labels}
+        <div class="sets-a"><div class="rows">${roundsHTML}</div>${rail(a)}</div>
       </div>`;
 }
 
-// Gewichts- und Reps-Stepper eines Sets (ohne Zeilen-Wrapper).
+// Gewichts- und Reps-Stepper eines Sets (ohne Zeilen-Wrapper). The fields
+// stay real inputs: a tap on the number opens the keyboard.
 function setWidgetsHTML(ex, ei, si) {
   const set = ex.sets[si];
   const prevSet = ex.lastSets[si];
   const wPh = prevSet ? prevSet.weight : '–';
   return `
-          <div class="num-widget weight-widget">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${-(ex.weightStep || 2.5)})">−</button>
-            <input class="num-input${isLongWeight(set.weight, wPh) ? ' long' : ''}" type="number" inputmode="decimal"
+          <div class="step kg">
+            <button aria-label="Gewicht weniger" onclick="adjustVal(${ei},${si},'weight',${-(ex.weightStep || 2.5)})">${I.minus}</button>
+            <input class="step-v${isLongWeight(set.weight, wPh) ? ' long' : ''}" type="number" inputmode="decimal" aria-label="Gewicht in kg"
               value="${set.weight}"
               placeholder="${wPh}"
               onfocus="setTimeout(() => this.select(), 0)"
               onchange="setVal(${ei},${si},'weight',this.value)"
               oninput="setVal(${ei},${si},'weight',this.value)">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'weight',${ex.weightStep || 2.5})">+</button>
+            <button aria-label="Gewicht mehr" onclick="adjustVal(${ei},${si},'weight',${ex.weightStep || 2.5})">${I.plus}</button>
           </div>
-          <div class="num-widget reps-widget">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'reps',-1)">−</button>
-            <input class="num-input" type="number" inputmode="numeric"
+          <div class="step reps">
+            <button aria-label="Wdh weniger" onclick="adjustVal(${ei},${si},'reps',-1)">${I.minus}</button>
+            <input class="step-v" type="number" inputmode="numeric" aria-label="Wiederholungen"
               value="${set.reps}"
               placeholder="${String(ex.targetReps).split('-')[0]}"
               onfocus="setTimeout(() => this.select(), 0)"
               onchange="setVal(${ei},${si},'reps',this.value)"
               oninput="setVal(${ei},${si},'reps',this.value)">
-            <button class="num-btn" onclick="adjustVal(${ei},${si},'reps',1)">+</button>
+            <button aria-label="Wdh mehr" onclick="adjustVal(${ei},${si},'reps',1)">${I.plus}</button>
           </div>`;
 }
 
@@ -3465,7 +3441,7 @@ function isLongWeight(val, ph) {
 }
 
 function fitWeight(ei, si) {
-  const inp = document.querySelector(`#set-${ei}-${si} .weight-widget .num-input`);
+  const inp = document.querySelector(`#set-${ei}-${si} .step.kg .step-v`);
   if (inp) inp.classList.toggle('long', isLongWeight(inp.value, inp.placeholder));
 }
 
@@ -3480,7 +3456,7 @@ function adjustVal(ei, si, field, delta) {
   const newVal = Math.max(0, +(current + delta).toFixed(4));
   set[field] = newVal;
   const row = document.getElementById(`set-${ei}-${si}`);
-  const selector = field === 'reps' ? '.reps-widget .num-input' : '.weight-widget .num-input';
+  const selector = field === 'reps' ? '.step.reps .step-v' : '.step.kg .step-v';
   row.querySelector(selector).value = newVal;
   if (field === 'weight') fitWeight(ei, si);
   onValChangedWithPR(ei, si);
@@ -3507,6 +3483,10 @@ function onValChanged(ei, si) {
   saveWorkoutDraft();
 }
 
+// "Verwerfen" instead of "Abbrechen" (product owner 2026-12-13, as proposed):
+// the word says what happens, the entries are gone. Leaving loses the entries,
+// so this is one of the few places where the app asks. Without a logged set
+// nothing is lost and the training closes at once.
 function confirmExitWorkout() {
   const doneSets = workoutState.exercises.reduce((a, ex) => a + ex.sets.filter(isSetCommitted).length, 0);
   if (doneSets === 0) {
@@ -3514,10 +3494,10 @@ function confirmExitWorkout() {
     return;
   }
   showConfirm(
-    'Training abbrechen?',
-    'Der aktuelle Fortschritt geht verloren.',
-    exitWorkout,
-    { yes: 'Abbrechen', no: 'Weitermachen', alert: true }
+    'Training verwerfen?',
+    'Alle Einträge dieses Trainings gehen verloren.',
+    () => { exitWorkout(); showToast('Training verworfen'); },
+    { yes: 'Verwerfen', no: 'Weitermachen', alert: true }
   );
 }
 
@@ -3543,6 +3523,7 @@ function confirmFinishWorkout() {
   const doneSets = workoutState.exercises.reduce((a, ex) => a + ex.sets.filter(isSetCommitted).length, 0);
   document.getElementById('finish-confirm-body').textContent =
     doneSets === 1 ? '1 Set wird gespeichert.' : `${doneSets} Sets werden gespeichert.`;
+  setSheetDay('modal-finish', workoutState.dayId);
   openModal('modal-finish');
 }
 
@@ -3577,21 +3558,38 @@ function finishWorkout() {
   // Show finish screen
   const totalSets = session.exercises.reduce((a, ex) => a + ex.sets.length, 0);
   const totalVol = session.exercises.reduce((a, ex) => a + ex.sets.reduce((b, s) => b + s.reps * s.weight, 0), 0);
-  const min = Math.floor(timerSeconds / 60);
+  // A training added for a past day has no duration: none was measured. The
+  // figure is left out instead of showing "0 min". Known from the session
+  // itself, not from a duration of 0 (a training can be shorter than a minute).
+  const figs = [[totalSets, '', 'Sets']];
+  if (!workoutState.backlogDate) figs.push([Math.floor(timerSeconds / 60), 'min', 'Dauer']);
+  figs.push([fmtN(Math.round(totalVol)), 'kg', 'Volumen']);
+  // New maximum weights of this training (product owner 2026-12-13, as
+  // proposed). Kein Tagesvolumen-Bestwert (Leo 2026-11-20): PRs sind nur
+  // noch Max. Gewicht.
+  const prs = sessionPRs(session);
 
-  // Kein Tagesvolumen-Bestwert mehr am Ende (Leo 2026-11-20): PRs sind nur
-  // noch Max. Gewicht, die meldet das Training selbst.
-  document.getElementById('finish-sub').textContent = workoutState.dayName + ' · ' + new Date(session.date).toLocaleDateString('de-AT', { day: 'numeric', month: 'long' });
-  document.getElementById('finish-stats').innerHTML = `
-    <div class="finish-stat"><div class="finish-stat-num">${totalSets}</div><div class="finish-stat-label">Sets</div></div>
-    <div class="finish-stat"><div class="finish-stat-num">${min}m</div><div class="finish-stat-label">Dauer</div></div>
-    <div class="finish-stat"><div class="finish-stat-num">${session.exercises.length}</div><div class="finish-stat-label">Übungen</div></div>
-    <div class="finish-stat"><div class="finish-stat-num">${Math.round(totalVol).toLocaleString('de')}</div><div class="finish-stat-label">kg Volumen</div></div>
-  `;
+  const screen = document.getElementById('screen-finish');
+  screen.style.setProperty('--day', getDayColor(session.dayId));
+  document.getElementById('finish-name').textContent = session.dayName;
+  document.getElementById('finish-date').textContent = new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('finish-card').innerHTML = '<i class="dr"></i>' + figsHTML(figs) +
+    (prs.length ? `<div class="rows">${prs.map(p => `
+      <div class="r"><div class="r-n">${escHTML(p.name)}<small>Neues Max. Gewicht</small></div><div class="r-v">${fmtN(p.w)}<i class="unit">kg</i></div></div>`).join('')}</div>` : '');
 
   workoutState = null;
   closeWorkoutSheet();
   showScreen('screen-finish');
+}
+
+// The exercises that reached a new maximum weight in this training. Same rule
+// as the screen "PRs" (prEvents), so both name the same exercises: the first
+// training of an exercise is no new maximum weight, there is nothing to beat.
+function sessionPRs(session) {
+  return session.exercises.map(e => {
+    const ev = prEvents({ s: exSeries(e.exId) }).find(x => x.t === session.date);
+    return ev ? { name: e.name, w: ev.w } : null;
+  }).filter(Boolean);
 }
 
 // ─── TAG-DETAIL / SESSION (2026-11-20) ────────────────────────────────────────
@@ -5077,44 +5075,32 @@ function getExSessionCount(exId) {
   return db.history.filter(s => s.exercises.some(e => e.exId === exId && e.sets.length)).length;
 }
 
-function checkSetAndExPR(ei, si) {
+// Marks the new maximum weight of an exercise in the open training: the
+// heaviest logged set, if it beats every earlier training of the exercise.
+// LL-95: the mark is one word inside the field it concerns ("PR"), once per
+// exercise. The flash, the glow and the badge with the lightning emoji are gone.
+function markExPR(ei) {
   // Der Aufruf kommt 600ms verzögert. Wird das Training in der Zwischenzeit
   // beendet oder abgebrochen, gibt es keinen State mehr zu prüfen.
   if (!workoutState) return;
   const ex = workoutState.exercises[ei];
-  const set = ex.sets[si];
-  const reps = +set.reps || 0;
-  const weight = +set.weight || 0;
-  if (!reps && !weight) return;
-
-  // PR-Feature aktiviert sich erst, wenn ein Vergleichswert existiert.
-  if (getExSessionCount(ex.exId) === 0) return;
-
+  if (!ex) return;
   // Nur noch Gewichts-PRs (Leo 2026-11-20), kein Set- oder Übungs-Volumen.
-  const bests = getExBests(ex.exId);
-  const isWeightPR = weight > 0 && weight > bests.bestWeight;
-
-  if (isWeightPR) {
-    const row = document.getElementById(`set-${ei}-${si}`);
-    if (row) {
-      row.querySelectorAll('.pr-badge').forEach(b => b.remove());
-      row.classList.remove('pr-row-flash');
-      void row.offsetWidth;
-      row.classList.add('pr-row-flash');
-      row.style.position = 'relative';
-      const badge = document.createElement('div');
-      badge.className = 'pr-badge';
-      badge.textContent = '⚡ Gewicht PR';
-      row.appendChild(badge);
-      setTimeout(() => badge.remove(), 2700);
-    }
-  }
+  // Same rule as the screen "PRs": the first training of an exercise is no
+  // PR, and without an earlier weight there is nothing to beat.
+  const best = getExSessionCount(ex.exId) > 0 ? getExBests(ex.exId).bestWeight : 0;
+  const top = Math.max(0, ...ex.sets.filter(isSetCommitted).map(s => +s.weight || 0));
+  const at = best > 0 && top > best ? ex.sets.findIndex(s => isSetCommitted(s) && (+s.weight || 0) === top) : -1;
+  ex.sets.forEach((_, si) => {
+    const field = document.querySelector(`#set-${ei}-${si} .step.kg`);
+    if (field) field.classList.toggle('pr', si === at);
+  });
 }
 
 function onValChangedWithPR(ei, si) {
   onValChanged(ei, si);
   clearTimeout(prCheckTimers[`${ei}-${si}`]);
-  prCheckTimers[`${ei}-${si}`] = setTimeout(() => checkSetAndExPR(ei, si), 600);
+  prCheckTimers[`${ei}-${si}`] = setTimeout(() => markExPR(ei), 600);
 }
 
 // Progression zeigt ein Modul über alle Pläne hinweg. Leo 2026-10-23:

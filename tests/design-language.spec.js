@@ -67,6 +67,70 @@ test.describe('A superset is a bracket', () => {
   });
 });
 
+// A training of A with a first exercise X: two logged sets, one that is not.
+const trainingOfA = { days: [{ name: 'A', exercises: ['X', 'Y'] }, 'B'], history: [{ day: 'B', daysAgo: 2 }], pausedDay: 'A' };
+/** The pause control of an exercise of the open training, by position. */
+const pauseControl = (page, n) => h.training(page).locator('.ex').nth(n).locator('.rail');
+/** The area of the pause control the user sees. */
+const pauseArea = (page, n) => pauseControl(page, n).locator('.rail-v');
+
+test.describe('The running pause is the coloured area of a training', () => {
+  test('Running pause carries the day colour', async ({ page }) => {
+    await h.openWith(page, h.makeDb(trainingOfA));
+    await h.resumeTraining(page);
+    expect(await h.isFilled(pauseArea(page, 0))).toBe(false);
+    await pauseControl(page, 0).tap();
+    await expect.poll(() => h.fillColour(pauseArea(page, 0))).toBe(await h.dayColour(page, 'A'));
+    expect(await h.isFilled(h.training(page).getByText('Training beenden', { exact: true }))).toBe(false);
+  });
+
+  test('Training without a running pause has no filled area', async ({ page }) => {
+    await h.openWith(page, h.makeDb(trainingOfA));
+    await h.resumeTraining(page);
+    for (const el of await h.training(page).locator('button, .rail-v, .rest-chip').all()) {
+      if (await el.isVisible()) expect(await h.isFilled(el)).toBe(false);
+    }
+  });
+});
+
+test.describe('Red means attention', () => {
+  test('Pause that is over turns red', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ ...trainingOfA, exercises: { X: { rest: 1 } } }));
+    await h.resumeTraining(page);
+    await pauseControl(page, 0).tap();
+    await expect.poll(() => h.fillColour(pauseArea(page, 0))).toBe(await h.dayColour(page, 'A'));
+    // the pause time of 1 second is over
+    await expect.poll(async () => h.isRed((await h.paint(pauseArea(page, 0)))[0]), { intervals: [100] }).toBe(true);
+    expect(await h.dayColours(page)).not.toContain(await h.fillColour(pauseArea(page, 0)));
+    const display = h.training(page).locator('.hdr .rest-chip');
+    await expect(display).toBeVisible();
+    expect(h.isRed((await h.paint(display))[0])).toBe(true);
+  });
+});
+
+test.describe('Dashed means not logged', () => {
+  test('Only sets that are not logged are dashed', async ({ page }) => {
+    await h.openWith(page, h.makeDb(trainingOfA));
+    await h.resumeTraining(page);
+    const sets = h.training(page).locator('.ex').first().locator('.set');
+    await expect(sets).toHaveCount(3);
+    for (const [i, dashed] of [false, false, true].entries()) {
+      for (const field of await sets.nth(i).locator('.step').all()) expect(await h.isDashed(field)).toBe(dashed);
+    }
+  });
+});
+
+test.describe('Texts carry no emojis and no decoration', () => {
+  test('Finish screen shows no emoji', async ({ page }) => {
+    await h.openWith(page, h.makeDb(trainingOfA));
+    await h.resumeTraining(page);
+    await h.finishTraining(page);
+    const text = await page.locator('#screen-finish').innerText();
+    expect(text.toLowerCase()).toContain('training beendet');   // set in capitals
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
 test.describe('Active states are neutral', () => {
   test('Selected tab is neutral', async ({ page }) => {
     await h.seed(page, h.makeDb({ days: ['A', 'B', 'C'] }));

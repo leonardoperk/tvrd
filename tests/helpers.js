@@ -62,9 +62,10 @@ function makePlan(id, name, days, version) {
  *   otherPlans?: {id: string, name: string, days: DaySpec[]}[],
  *   pausedDay?: string,
  *   pausedAtSeconds?: number,
+ *   pausedSets?: Record<string, number[][]>,
  * }} [opts]
  */
-function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4, history = [], otherPlans = [], pausedDay, pausedAtSeconds = 600 } = {}) {
+function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4, history = [], otherPlans = [], pausedDay, pausedAtSeconds = 600, pausedSets } = {}) {
   const specs = [{ id: 'p1', name: 'P', days }, ...otherPlans];
   const plans = specs.map(p => makePlan(p.id, p.name, p.days, version));
   const exercises = {};
@@ -132,14 +133,20 @@ function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4
         exercises: flat(day).map((x, i) => ({
           exId: x.histId, ...(x.ss ? { ss: x.ss } : {}), name: x.d.name,
           targetReps: x.d.targetReps, weightStep: x.d.weightStep || 2.5, restSeconds: x.rest || 90,
-          // the first exercise has two logged sets and one open, the others are open
-          sets: i === 0
-            ? [
-              { reps: 10, weight: 50, done: true },
-              { reps: 8, weight: 55, done: true },
-              { reps: '', weight: '', done: false },
-            ]
-            : Array.from({ length: x.sets }, () => ({ reps: '', weight: '', done: false })),
+          // Default: the first exercise has two logged sets and one open, the
+          // others are open. With pausedSets: exactly the named sets are logged.
+          sets: pausedSets
+            ? Array.from({ length: Math.max(x.sets, (pausedSets[x.key] || []).length) }, (_, n) => {
+              const set = (pausedSets[x.key] || [])[n];
+              return set ? { reps: set[1], weight: set[0], done: true } : { reps: '', weight: '', done: false };
+            })
+            : i === 0
+              ? [
+                { reps: 10, weight: 50, done: true },
+                { reps: 8, weight: 55, done: true },
+                { reps: '', weight: '', done: false },
+              ]
+              : Array.from({ length: x.sets }, () => ({ reps: '', weight: '', done: false })),
           lastSets: [],
         })),
       },
@@ -191,9 +198,61 @@ function training(page) {
   return page.locator('#screen-workout.open');
 }
 
+/**
+ * Opens the paused training through the bar above the tabs.
+ * @param {import('@playwright/test').Page} page
+ */
+async function resumeTraining(page) {
+  await pausedBar(page).tap();
+  await expect(training(page)).toBeVisible();
+}
+
+/** The question of the app (two answers). @param {import('@playwright/test').Page} page */
+function question(page) {
+  return page.locator('#modal-confirm.on');
+}
+
+/** The sheet that is open. @param {import('@playwright/test').Page} page */
+function sheet(page) {
+  return page.locator('.sheet-ov.on .sheet');
+}
+
+/** The message at the bottom. @param {import('@playwright/test').Page} page */
+function message(page) {
+  return page.locator('#toast.on');
+}
+
+/**
+ * Finishes the open training: "Training beenden", then "Beenden".
+ * @param {import('@playwright/test').Page} page
+ */
+async function finishTraining(page) {
+  await training(page).getByText('Training beenden', { exact: true }).tap();
+  await sheet(page).getByText('Beenden', { exact: true }).tap();
+  await expect(page.locator('#screen-finish')).toHaveClass(/active/);
+}
+
+/**
+ * Opens "Konsistenz" from Start, through the line above the week strip.
+ * @param {import('@playwright/test').Page} page
+ */
+async function openKonsistenz(page) {
+  await openTab(page, 'screen-home');
+  await page.locator('#screen-home .h-week').tap();
+  await expect(page.locator('#screen-kons')).toHaveClass(/active/);
+}
+
+/** The cell of today in "Konsistenz": the last one of the current week. @param {import('@playwright/test').Page} page */
+function konsToday(page) {
+  return page.locator('#kons-body .krow.cur > i').nth(6);
+}
+
+/** The colour of a training of another plan in strip and weeks. */
+const OTHER_PLAN = 'rgb(163, 170, 161)';
+
 /** The set rows of the open training that count as logged. @param {import('@playwright/test').Page} page */
 function loggedSets(page) {
-  return training(page).locator('.set-row.done');
+  return training(page).locator('.set.done');
 }
 
 /**
@@ -459,4 +518,5 @@ module.exports = {
   cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
+  resumeTraining, question, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
   makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

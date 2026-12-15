@@ -204,15 +204,15 @@ test.describe('Reordering while a workout is paused', () => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'], pausedDay: 'B' }));
     await moveDay(page, 'B', 'below', 'C');
     await page.locator('#mini').tap();
-    await expect(page.locator('#screen-workout .exercise-name')).toHaveText(['Übung B']);
-    await expect(page.locator('#screen-workout .set-row')).toHaveCount(3);
-    const logged = page.locator('#screen-workout .set-row.done');
+    await expect(page.locator('#screen-workout .ex-n')).toHaveText(['Übung B']);
+    await expect(page.locator('#screen-workout .set')).toHaveCount(3);
+    const logged = page.locator('#screen-workout .set.done');
     await expect(logged).toHaveCount(2);
     // the values of the two logged sets, as seeded in helpers.js
-    await expect(logged.nth(0).locator('.weight-widget .num-input')).toHaveValue('50');
-    await expect(logged.nth(0).locator('.reps-widget .num-input')).toHaveValue('10');
-    await expect(logged.nth(1).locator('.weight-widget .num-input')).toHaveValue('55');
-    await expect(logged.nth(1).locator('.reps-widget .num-input')).toHaveValue('8');
+    await expect(logged.nth(0).locator('.step.kg .step-v')).toHaveValue('50');
+    await expect(logged.nth(0).locator('.step.reps .step-v')).toHaveValue('10');
+    await expect(logged.nth(1).locator('.step.kg .step-v')).toHaveValue('55');
+    await expect(logged.nth(1).locator('.step.reps .step-v')).toHaveValue('8');
   });
 });
 

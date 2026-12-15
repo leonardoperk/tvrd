@@ -81,6 +81,60 @@ test.describe('One filled main action per screen', () => {
     // it is the one filled action of the sheet
     expect(await Promise.all((await h.filledActions(h.sheet(page))).map(el => el.innerText()))).toEqual(['Speichern']);
   });
+
+  test('No screen shows two filled actions', async ({ page }) => {
+    await h.openWith(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      history: [
+        { day: 'A', daysAgo: 17 }, { day: 'B', daysAgo: 16 }, { day: 'C', daysAgo: 15 },
+        { day: 'A', daysAgo: 10 }, { day: 'B', daysAgo: 9 }, { day: 'C', daysAgo: 8 },
+        { day: 'A', daysAgo: 3 }, { day: 'B', daysAgo: 2 }, { day: 'C', daysAgo: 1 },
+      ],
+    }));
+    // The words of the filled actions on what the user sees: the open screen and the tab bar.
+    const filled = async scope => {
+      const els = [...await h.filledActions(scope), ...await h.filledActions(page.locator('#tabbar'))];
+      return Promise.all(els.map(el => el.innerText()));
+    };
+    const seen = {};
+    const look = async (name, scope = h.screen(page)) => { seen[name] = await filled(scope); };
+    const openStat = async (card, id) => {
+      await h.openTab(page, 'screen-analytics');
+      await page.locator('#screen-analytics .card').filter({ hasText: card }).locator('.ch').tap();
+      await expect(page.locator(`#${id}`)).toHaveClass(/active/);
+    };
+
+    await look('Start');
+    await h.openTab(page, 'screen-overview');
+    await look('Tage');
+    await page.locator('#screen-overview .day').filter({ has: page.locator('.day-n', { hasText: /^A$/ }) }).tap();
+    await expect(page.locator('#screen-day-preview')).toHaveClass(/active/);
+    await look('detail of day A');
+    await page.locator('#screen-day-preview').getByText('Training starten', { exact: true }).tap();
+    await expect(h.training(page)).toBeVisible();
+    await look('training of A', h.training(page));
+    await h.finishTraining(page);
+    await look('finish screen');
+    // the finish screen has no tab bar, the way on leads over Start
+    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
+    await h.openTab(page, 'screen-analytics');
+    await look('Statistik');
+    await openStat('Progression', 'screen-prog');
+    await look('Progression');
+    await openStat('PRs', 'screen-prs');
+    await look('PRs');
+    await openStat('Konsistenz', 'screen-kons');
+    await look('Konsistenz');
+    await h.openTab(page, 'screen-plan');
+    await look('Plan');
+
+    expect(Object.keys(seen)).toHaveLength(10);
+    for (const [name, words] of Object.entries(seen)) expect(words.length, `${name}: ${words.join(', ')}`).toBeLessThanOrEqual(1);
+    // the walk really saw the fills there are
+    expect(seen['Start']).toEqual(['Training starten']);
+    expect(seen['detail of day A']).toEqual(['Training starten']);
+    expect(seen['finish screen']).toEqual(['Zurück zum Start']);
+  });
 });
 
 test.describe('A superset is a bracket', () => {

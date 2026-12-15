@@ -67,7 +67,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 9. Whole app
 
-- [ ] 9.1 Add the test "No screen shows two filled actions", which walks through every screen. Verify that it passes.
+- [x] 9.1 Add the test "No screen shows two filled actions", which walks through every screen. Verify that it passes.
 - [ ] 9.2 Remove the styles and markup that nothing uses any more, one class at a time after a search in the whole file including strings in JavaScript. Leave `screen-history` and `.set-check` alone. Verify that `npm test` passes and that the screenshots of groups 3 to 8 are unchanged.
 - [ ] 9.3 Verify the whole app by screenshot at 375 px width: every screen and every sheet once with each of the 7 day colours on the main action, text on the colour readable.
 - [ ] 9.4 Check every card of the story map (`docs/story-map.html` and `story-map.md`) against the app and update the affected cards. Regenerate `docs/story-map.png` only if the content changed. Verify by reading the two files next to the list of changed behaviour in proposal.md.

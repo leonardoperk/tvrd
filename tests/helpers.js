@@ -219,7 +219,7 @@ function sheet(page) {
 
 /** The message at the bottom. @param {import('@playwright/test').Page} page */
 function message(page) {
-  return page.locator('#toast.on');
+  return page.locator('#toast.on:visible');
 }
 
 /**

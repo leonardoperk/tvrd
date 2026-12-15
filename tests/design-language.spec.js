@@ -164,7 +164,8 @@ test.describe('A superset is a bracket', () => {
 });
 
 // A training of A with a first exercise X: two logged sets, one that is not.
-const trainingOfA = { days: [{ name: 'A', exercises: ['X', 'Y'] }, 'B'], history: [{ day: 'B', daysAgo: 2 }], pausedDay: 'A' };
+// A stands on the second place, so its colour is not the one of the old accent token.
+const trainingOfA = { days: ['B', { name: 'A', exercises: ['X', 'Y'] }], history: [{ day: 'B', daysAgo: 2 }], pausedDay: 'A' };
 /** The pause control of an exercise of the open training, by position. */
 const pauseControl = (page, n) => h.training(page).locator('.ex').nth(n).locator('.rail');
 /** The area of the pause control the user sees. */

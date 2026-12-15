@@ -73,7 +73,8 @@ test.describe('Start shows a paused training', () => {
 
 test.describe('Start after a training today', () => {
   test('Trained today shows the next day and what was trained', async ({ page }) => {
-    await h.openWith(page, h.makeDb({ ...abc, history: [{ day: 'B', daysAgo: 5 }, { day: 'A', daysAgo: 0 }] }));
+    // Q stands first, so the colour of A is not the one of the old accent token.
+    await h.openWith(page, h.makeDb({ ...abc, days: ['Q', ...abc.days], history: [{ day: 'B', daysAgo: 5 }, { day: 'A', daysAgo: 0 }] }));
     await expect(home(page).locator('.h-name')).toHaveText('B');
     expect(await listed(page)).toEqual(['X 3×8-10', 'Y 3×12-15']);
     const start = home(page).getByText('Training starten', { exact: true });

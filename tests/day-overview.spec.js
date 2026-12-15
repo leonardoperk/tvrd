@@ -19,7 +19,7 @@ test.describe('A day row shows the name and when the day was last trained', () =
       history: [{ day: 'A', daysAgo: 6 }, { day: 'C', daysAgo: 2 }, { day: 'B', daysAgo: 1 }],
     }));
     await expect(row(page, 'A')).toContainText('vor 6 Tagen');
-    await expect(row(page, 'B')).toContainText('gestern');
+    await expect(row(page, 'B')).toContainText(/(?<!vor)gestern/);
     await expect(row(page, 'C')).toContainText('vorgestern');
   });
 

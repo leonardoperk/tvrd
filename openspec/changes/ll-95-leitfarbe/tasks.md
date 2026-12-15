@@ -17,11 +17,11 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 3. Start and Tage
 
-- [ ] 3.1 Port Start in its states ready, paused, trained today and without a plan: name of the day, "Zuletzt …", week strip, exercises with a bracket for a superset, one main action, the quiet line below it. Remove volume, trend, "Alle Tage" and the hint on days not trained. Verify with the 6 tests of "Start shows the next training and one action", "Start shows a paused training", "Start after a training today" and "Start without a plan".
-- [ ] 3.2 Port the Tage tab: one row per day with rail, name and "heute", "gestern", "vorgestern", "vor n Tagen" or "Noch kein Training", and "Empfohlen" on the day Start shows. Verify with the 5 tests of `day-overview`.
-- [ ] 3.3 Port the detail of a day to the shared parts (header with rail, figures bar, rows, main action). No change to what it shows. Verify by screenshot next to the prototype.
-- [ ] 3.4 Add the design-language tests this group makes true: "Day rows carry their rail", "Start fills its main action with the colour of the next day", "Main action without a day is neutral", "Superset is bracketed on Start". Verify that they pass.
-- [ ] 3.5 Verify by screenshot at 375 px: Start in its four states, Tage and the detail of a day, each next to the prototype.
+- [x] 3.1 Port Start in its states ready, paused, trained today and without a plan: name of the day, "Zuletzt …", week strip, exercises with a bracket for a superset, one main action, the quiet line below it. Remove volume, trend, "Alle Tage" and the hint on days not trained. Verify with the 6 tests of "Start shows the next training and one action", "Start shows a paused training", "Start after a training today" and "Start without a plan".
+- [x] 3.2 Port the Tage tab: one row per day with rail, name and "heute", "gestern", "vorgestern", "vor n Tagen" or "Noch kein Training", and "Empfohlen" on the day Start shows. Verify with the 5 tests of `day-overview`.
+- [x] 3.3 Port the detail of a day to the shared parts (header with rail, figures bar, rows, main action). No change to what it shows. Verify by screenshot next to the prototype.
+- [x] 3.4 Add the design-language tests this group makes true: "Day rows carry their rail", "Start fills its main action with the colour of the next day", "Main action without a day is neutral", "Superset is bracketed on Start". Verify that they pass.
+- [x] 3.5 Verify by screenshot at 375 px: Start in its four states, Tage and the detail of a day, each next to the prototype.
 
 ## 4. Training and finish
 

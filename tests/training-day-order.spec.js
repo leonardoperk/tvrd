@@ -131,22 +131,22 @@ test.describe('Suggested next day follows the new order', () => {
   test('Suggestion changes right after reordering', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'], history: [{ day: 'A', daysAgo: 1 }] }));
     await openTab(page, 'screen-home');
-    await expect(page.locator('#screen-home .focus-name')).toHaveText('B');
+    await expect(page.locator('#screen-home .h-name')).toHaveText('B');
     await openTab(page, 'screen-plan');
     await moveDay(page, 'C', 'above', 'B');
     await openTab(page, 'screen-home');
-    await expect(page.locator('#screen-home .focus-name')).toHaveText('C');
+    await expect(page.locator('#screen-home .h-name')).toHaveText('C');
   });
 
   test('Moving the last trained day moves the suggestion with it', async ({ page }) => {
     await openPlanWith(page, makeDb({ days: ['A', 'B', 'C', 'D'], history: [{ day: 'B', daysAgo: 1 }] }));
     await openTab(page, 'screen-home');
-    await expect(page.locator('#screen-home .focus-name')).toHaveText('C');
+    await expect(page.locator('#screen-home .h-name')).toHaveText('C');
     await openTab(page, 'screen-plan');
     await moveDay(page, 'B', 'below', 'D');
     expect(await dayNames(page)).toEqual(['A', 'C', 'D', 'B']);
     await openTab(page, 'screen-home');
-    await expect(page.locator('#screen-home .focus-name')).toHaveText('A');
+    await expect(page.locator('#screen-home .h-name')).toHaveText('A');
   });
 });
 

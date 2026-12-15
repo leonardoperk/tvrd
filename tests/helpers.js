@@ -169,6 +169,46 @@ async function openTab(page, screen) {
   await expect(page.locator(`#${screen}`)).toHaveClass(/active/);
 }
 
+/** Opens the app on Start with this database. @param {import('@playwright/test').Page} page @param {object} db */
+async function openWith(page, db) {
+  await seed(page, db);
+  await page.goto('/');
+  await expect(page.locator('body')).not.toHaveClass(/boot/);
+}
+
+/** The screen the user looks at. @param {import('@playwright/test').Page} page */
+function screen(page) {
+  return page.locator('.screen.active');
+}
+
+/** The bar of a paused training above the tabs. @param {import('@playwright/test').Page} page */
+function pausedBar(page) {
+  return page.locator('#mini');
+}
+
+/** The open training. @param {import('@playwright/test').Page} page */
+function training(page) {
+  return page.locator('#screen-workout.open');
+}
+
+/** The set rows of the open training that count as logged. @param {import('@playwright/test').Page} page */
+function loggedSets(page) {
+  return training(page).locator('.set-row.done');
+}
+
+/**
+ * Whether a row is joined to its neighbour by the bracket of a superset: a
+ * thin neutral line at its left.
+ * @param {import('@playwright/test').Locator} row
+ */
+function hasBracket(row) {
+  return row.evaluate(node => {
+    const cs = getComputedStyle(node, '::before');
+    return cs.content !== 'none' && parseFloat(cs.width) > 0 && parseFloat(cs.width) <= 3
+      && cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+  });
+}
+
 /** @param {import('@playwright/test').Page} page @param {object} db */
 async function openPlanWith(page, db) {
   await seed(page, db);
@@ -368,7 +408,9 @@ async function isFilled(el) {
 async function filledActions(scope) {
   const out = [];
   for (const el of await scope.locator('button, [role="button"], .btn-p').all()) {
-    if (await el.isVisible() && await isFilled(el)) out.push(el);
+    // An action carries a word. A cell of the week strip is a coloured square
+    // without one: it says "trained on this date" and is no action.
+    if (await el.isVisible() && (await el.innerText()).trim() && await isFilled(el)) out.push(el);
   }
   return out;
 }
@@ -416,4 +458,5 @@ function textColour(el) {
 module.exports = {
   cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
+  openWith, screen, pausedBar, training, loggedSets, hasBracket,
   makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

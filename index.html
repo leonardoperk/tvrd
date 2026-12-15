@@ -207,9 +207,7 @@
 
   /* Alle Zahlenblöcke laufen tabellarisch — Ziffern springen beim Tippen
      oder Hochzählen nicht mehr in der Breite. */
-  .num-input, .rail-t, .rail-dur, .rest-chip, .stat-card-num, .finish-stat-num,
-  .day-row-vol, .vol-trend, .pr-val, .card-vol, #workout-timer,
-  .history-set-pill, .focus-preview-sets, .plan-ex-meta {
+  .num-input, .rail-t, .rail-dur, .rest-chip, .stat-card-num, .finish-stat-num, .pr-val, .card-vol, #workout-timer, .history-set-pill, .plan-ex-meta {
     font-variant-numeric: tabular-nums;
   }
 
@@ -263,84 +261,15 @@
   }
 
   /* FOCUS VIEW */
-  .focus-card {
-    width: 100%; text-align: center; padding: 18px 2px 0;
-    flex: 1 0 auto; display: flex; flex-direction: column;
-  }
-  .focus-gap { flex: 1 1 0; min-height: 14px; }
-  .focus-gap.sm { flex: 0.55 1 0; min-height: 10px; }
-  .focus-eyebrow {
-    font-size: var(--fs-micro); font-weight: 700;
-    letter-spacing: var(--tr-label); text-transform: uppercase;
-    color: var(--text-muted); line-height: var(--lh-snug); margin-bottom: 7px;
-  }
-  .focus-eyebrow.draft { color: var(--accent); }
-  .focus-name {
-    font-size: var(--fs-2xl); font-weight: 800;
-    letter-spacing: var(--tr-display); line-height: var(--lh-tight);
-    margin-bottom: 9px;
-  }
-  .focus-meta { font-size: var(--fs-sm); color: var(--text-dim); }
 
   /* FOCUS VIEW — READY STATE */
   /* Sanfter Nudge, keine Warnung. Sitzt ohne eigenen Kasten direkt auf dem
      Hintergrund-Verlauf, statt als dunkle Pille darüber zu liegen. Ein kleiner
      Lime-Punkt trägt den Status, ohne Emoji. */
-  .focus-alert {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-size: var(--fs-micro); font-weight: 700;
-    letter-spacing: var(--tr-label); text-transform: uppercase;
-    color: var(--text-muted);
-    padding: 0; margin-bottom: 13px;
-  }
-  .focus-alert::before {
-    content: ""; width: 6px; height: 6px; border-radius: 50%;
-    background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
-    flex-shrink: 0;
-  }
-  .focus-meta-row {
-    display: flex; align-items: center; justify-content: center;
-    flex-wrap: wrap; gap: 7px;
-    font-size: var(--fs-sm); color: var(--text-dim);
-    line-height: var(--lh-snug);
-  }
 
-  .focus-preview {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden; text-align: left;
-  }
-  .focus-preview-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: var(--row-pad, 11px) 14px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  .focus-preview-name {
-    flex: 1; min-width: 0; font-size: var(--fs-sm); font-weight: 600;
-    line-height: var(--lh-snug);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .focus-preview-sets {
-    font-size: var(--fs-xs); color: var(--text-muted); flex-shrink: 0;
-  }
   /* Ausklappbare Restliste */
-  .focus-preview-row.extra { display: none; }
-  .focus-preview.expanded .focus-preview-row.extra { display: flex; }
-  .focus-preview-toggle {
-    width: 100%; padding: 11px 14px;
-    background: rgba(255,255,255,0.03); border: none;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    color: var(--text-dim); font-size: var(--fs-sm); font-weight: 600;
-    font-family: inherit; letter-spacing: var(--tr-base); cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    transition: background 0.15s, color 0.15s;
-  }
-  .focus-preview-toggle:active { background: rgba(255,255,255,0.08); color: var(--text); }
-  .focus-preview-chevron { font-size: 9px; transition: transform 0.22s ease; }
-  .focus-preview.expanded .focus-preview-chevron { transform: rotate(180deg); }
 
   /* Sekundäre Aktionen — echte Buttons, bewusst grau statt Akzentfarbe */
-  .focus-actions { display: flex; gap: 8px; margin-top: 8px; }
   .btn-ghost {
     flex: 1; height: 44px; border-radius: var(--radius);
     background: var(--surface2); border: 1px solid var(--border);
@@ -356,31 +285,8 @@
 
   /* WOCHENSTREIFEN — sitzt jetzt direkt unter dem Hero und füllt das
      obere Drittel, statt ganz unten zu hängen. */
-  .week-strip { display: flex; gap: 6px; }
-  .week-strip-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  .week-strip-label {
-    font-size: var(--fs-micro); font-weight: 600;
-    letter-spacing: 0.04em; color: var(--text-muted); line-height: 1;
-  }
-  .week-strip-cell {
-    width: 100%; height: var(--week-cell-h, 34px); border-radius: 7px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid transparent;
-  }
-  .week-strip-day.today .week-strip-label { color: var(--text); }
-  .week-strip-day.today .week-strip-cell { border-color: rgba(255,255,255,0.3); }
-  .week-strip-cell.clickable { cursor: pointer; transition: transform 0.12s var(--ease, ease); }
-  .week-strip-cell.clickable:active { transform: scale(0.92); }
   /* Leere Zelle im 7-Tage-Fenster: antippbar, um Training oder Erholung
      nachzutragen. Ein blasses Plus signalisiert, dass hier etwas reingeht. */
-  .week-strip-cell.backlog { cursor: pointer; position: relative; transition: transform 0.12s var(--ease, ease), background 0.15s; }
-  .week-strip-cell.backlog::after {
-    content: "+"; position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 700; line-height: 1;
-    color: var(--text-muted); opacity: 0.4;
-  }
-  .week-strip-cell.backlog:active { transform: scale(0.92); background: rgba(255,255,255,0.09); }
   /* Ghost-Buttons im Nachtrag-Modal stehen in einer Spalte. Ohne das erbt der
      Button das flex:1 der Reihen-Variante, flex-basis:0 überschreibt in der
      vertikalen Achse die height und der Button kollabiert auf Zeilenhöhe. */
@@ -393,79 +299,13 @@
   }
 
   /* TAGESSTATUS (statt still verschwindendem Link) */
-  .focus-status {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: 100%; height: 44px; margin-top: 12px;
-    padding: 0 15px; border-radius: var(--radius);
-    font-size: var(--fs-sm); font-weight: 600;
-    color: var(--green); background: rgba(76,175,80,0.1);
-    border: 1px solid rgba(76,175,80,0.28);
-  }
-  .focus-status.trained {
-    color: var(--accent); background: var(--accent-dim);
-    border-color: rgba(200,241,53,0.28);
-  }
 
   /* DAY LIST (ÜBERSICHT) */
-  .day-list { display: flex; flex-direction: column; gap: 8px; }
-  .day-row {
-    display: flex; align-items: center; gap: 10px;
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-left: 3px solid rgba(255,255,255,0.13);
-    border-radius: 14px;
-    padding: 13px 12px 12px 14px;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.12s;
-  }
-  .day-row:active { transform: scale(0.985); background: #171717; }
 
-  .day-row-main { flex: 1; min-width: 0; }
   /* flex-wrap: der Badge sitzt IM Textfluss und kann den Namen nie überlappen —
      bei langen Namen bricht er einfach in die nächste Zeile. */
-  .day-row-head {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-    margin-bottom: 5px;
-  }
-  .day-row-name {
-    font-size: var(--fs-md); font-weight: 700;
-    letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .day-row-badge {
-    font-size: var(--fs-micro); font-weight: 700;
-    letter-spacing: var(--tr-label); text-transform: uppercase;
-    color: var(--accent); background: var(--accent-dim);
-    border: 1px solid rgba(200,241,53,0.3);
-    padding: 2px 8px; border-radius: 20px; white-space: nowrap;
-    line-height: 1.5;
-  }
-  .day-row-meta {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-    font-size: var(--fs-sm); color: var(--text-dim);
-    line-height: var(--lh-snug); margin-bottom: 9px;
-  }
-  .day-row-meta.empty { color: rgba(255,255,255,0.42); }
-  .day-row-vol { color: var(--text); font-weight: 600; }
-  .day-row-dots { display: flex; align-items: center; gap: 5px; }
-  .day-row-dots-label {
-    font-size: var(--fs-micro); color: var(--text-muted);
-    margin-left: 5px; letter-spacing: 0.02em;
-  }
-  .day-row-chevron { color: var(--text-muted); font-size: var(--fs-lg); flex-shrink: 0; }
 
-  .week-dot {
-    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-    background: rgba(255,255,255,0.11);
-  }
-  .week-dot.active { background: var(--dot-color, var(--accent)); }
 
-  .vol-trend {
-    font-size: var(--fs-micro); font-weight: 700;
-    letter-spacing: 0; padding: 2px 5px; border-radius: 4px;
-    line-height: 1.6;
-  }
-  .vol-trend.up { color: var(--accent); background: var(--accent-dim); }
-  .vol-trend.down { color: var(--red); background: rgba(255,68,68,0.1); }
 
   /* PREVIEW SCREEN */
   .preview-hero {
@@ -478,18 +318,6 @@
     margin-bottom: 6px;
   }
   .preview-hero-sub { font-size: var(--fs-sm); color: var(--text-muted); }
-  .preview-ex-list { padding: 16px; display: flex; flex-direction: column; gap: 1px; }
-  .preview-ex-item {
-    display: flex; align-items: center; gap: 12px;
-    padding: 11px 14px;
-    background: var(--surface); border-radius: 0;
-  }
-  .preview-ex-item:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-  .preview-ex-item:last-child { border-radius: 0 0 var(--radius) var(--radius); }
-  .preview-ex-item:only-child { border-radius: var(--radius); }
-  .preview-ex-name { font-size: var(--fs-base); font-weight: 600; flex: 1; line-height: var(--lh-snug); }
-  .preview-ex-meta { font-size: var(--fs-xs); color: var(--text-muted); }
-  .preview-ex-last { font-size: var(--fs-xs); color: var(--text-dim); text-align: right; }
 
   /* EXERCISE LIST IN WORKOUT */
   .exercise-block {
@@ -1116,16 +944,6 @@
   .empty-state-text { font-size: var(--fs-base); line-height: var(--lh-body); }
 
   /* PREVIEW SCREEN */
-  .preview-ex-item {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
-  }
-  .preview-ex-name {
-    font-size: var(--fs-base); font-weight: 700; margin-bottom: 4px;
-    letter-spacing: var(--tr-title); line-height: var(--lh-snug);
-  }
-  .preview-ex-meta { font-size: var(--fs-xs); color: var(--text-muted); }
-  .preview-ex-last { font-size: var(--fs-xs); color: var(--text-dim); margin-top: 6px; }
 
   /* NAV TABS */
   .nav-tabs {
@@ -1156,37 +974,25 @@
   /* ─── GLAS ────────────────────────────────────────────────────────────
      Die Lichtkante oben (::before) ist das, was Glas von „dunkles Rechteck"
      unterscheidet — sie simuliert eine Kante, die Licht fängt. */
-  .focus-preview, .day-row, .exercise-block, .plan-day-block, .stat-card,
-  .chart-wrap, .finish-stat, .history-session, .modal,
-  .preview-ex-item {
+  .exercise-block, .plan-day-block, .stat-card, .chart-wrap, .finish-stat, .history-session, .modal {
     position: relative;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: var(--lift-1);
   }
-  .focus-preview::before, .day-row::before, .exercise-block::before,
-  .plan-day-block::before, .stat-card::before, .chart-wrap::before,
-  .finish-stat::before, .history-session::before, .modal::before {
+  .exercise-block::before, .plan-day-block::before, .stat-card::before, .chart-wrap::before, .finish-stat::before, .history-session::before, .modal::before {
     content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
     background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
     pointer-events: none; z-index: 1;
   }
 
   /* Karten, die vorher Volltonfarbe hatten, auf Glas ziehen */
-  .day-row, .plan-day-block {
+  .plan-day-block {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
   /* Der Farbstreifen links wird zur getönten Fläche: die Tagesfarbe
      durchzieht die ganze Karte und leuchtet aus der Oberkante. */
-  .day-row {
-    border-left: 1px solid var(--border);
-    background:
-      linear-gradient(158deg, color-mix(in srgb, var(--day-color, transparent) 13%, transparent), transparent 58%),
-      var(--surface);
-  }
-  .day-row::before { background: linear-gradient(90deg, transparent, var(--day-color, var(--edge-hi)), transparent); opacity: 0.75; height: 1.5px; }
-  .day-row:active { transform: scale(0.985); box-shadow: var(--lift-2); }
   /* Im Planeditor identifiziert die Farbe den Tag — sie wandert vom
      Streifen links auf dieselbe Oberkante wie in der Übersicht, damit ein
      Tag in beiden Ansichten gleich aussieht. */
@@ -1245,9 +1051,7 @@
     .plan-day-block.landed { animation-timing-function: steps(1, end); }
   }
 
-  .exercise-block, .focus-preview, .history-session, .chart-wrap,
-  .stat-card, .finish-stat { border-radius: var(--radius); }
-  .preview-ex-item { border-radius: var(--radius); }
+  .exercise-block, .history-session, .chart-wrap, .stat-card, .finish-stat { border-radius: var(--radius); }
 
   /* ─── HEADER ──────────────────────────────────────────────────────────
      Nicht mehr undurchsichtig, sondern Glas — der Verlauf läuft darunter
@@ -1262,21 +1066,13 @@
 
   /* ─── DISPLAY ─────────────────────────────────────────────────────────
      Kein Farbverlauf im Text — der macht die wichtigste Zeile weich. */
-  .focus-name {
-    font-weight: var(--w-display);
-    font-stretch: var(--wd-display);
-    letter-spacing: var(--tr-display);
-    color: #fff;
-  }
   .preview-hero-name { font-weight: var(--w-display); font-stretch: 108%; letter-spacing: var(--tr-display); }
-  .day-row-name, .exercise-name, .plan-day-name { font-weight: var(--w-card); }
-  .focus-preview-name, .preview-ex-name { font-weight: var(--w-row); }
-  .focus-eyebrow, .u-label, .set-col-label, .plan-section-title {
+  .exercise-name, .plan-day-name { font-weight: var(--w-card); }
+  .u-label, .set-col-label, .plan-section-title {
     font-weight: var(--w-label); letter-spacing: var(--tr-label);
   }
   /* Text direkt auf der Verlaufsfläche ist eine Stufe heller als Text auf
      Glas — die Fläche ist heller als eine Karte. */
-  .focus-eyebrow, .week-strip-label, .focus-meta, .focus-meta-row { color: var(--text-dim); }
 
   /* ─── BUTTONS ─────────────────────────────────────────────────────────
      Pillen statt Rechtecke. Primär mit Verlauf, farbigem Schein darunter
@@ -1408,26 +1204,10 @@
   /* ─── WOCHENSTREIFEN ──────────────────────────────────────────────────
      Kein farbiger Schlagschatten — der hat die Tagesfarbe in den
      Hintergrund ausbluten lassen. Die Farbe bleibt jetzt in der Zelle. */
-  .week-strip-cell {
-    border-radius: 11px;
-    background: var(--surface2);
-    border: 1px solid var(--border-soft);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
-  }
-  .week-strip-cell[style*="background"] { box-shadow: 0 4px 12px -5px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.42); }
 
   /* ─── BADGES ──────────────────────────────────────────────────────────
      Getönt statt vollflächig gefüllt. Ein gefülltes Lime-Schild wirkt neben
      getönten Karten wie ein Fremdkörper. */
-  .day-row-badge, .vol-trend.up, .focus-status.trained {
-    background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.06));
-    border: 1px solid rgba(200,241,53,0.28);
-    color: var(--accent);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  .day-row-badge { border-radius: var(--radius-pill); }
-  .vol-trend { border-radius: var(--radius-pill); padding: 2px 7px; }
-  .vol-trend.up { color: var(--green); background: linear-gradient(160deg, rgba(110,231,135,0.20), rgba(110,231,135,0.07)); border-color: rgba(110,231,135,0.24); }
   .pr-badge {
     background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
     color: var(--on-accent); box-shadow: var(--glow-accent);
@@ -1531,28 +1311,6 @@
 
   /* Mini-Leiste: das minimierte Training, über der Tab-Bar. Tap öffnet das
      Sheet und setzt die Session fort. */
-  .mini {
-    position: fixed; left: 14px; right: 14px; z-index: 60;
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; gap: 12px;
-    padding: 9px 9px 9px 16px; border-radius: 22px; cursor: pointer;
-    background: linear-gradient(158deg, rgba(28,33,30,0.86), rgba(12,15,14,0.92));
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-    border: 1px solid var(--border);
-    box-shadow: var(--lift-nav), inset 0 1px 0 rgba(255,255,255,0.1);
-    animation: mini-in .35s var(--ease);
-  }
-  .mini[hidden] { display: none; }
-  .mini-t { flex: 1; min-width: 0; }
-  .mini-n { font-size: 14.5px; font-weight: var(--w-title); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mini-s { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; margin-top: 1px; }
-  .mini-play {
-    width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%;
-    display: grid; place-items: center; color: var(--on-accent);
-    background: linear-gradient(168deg, var(--accent-hi), var(--accent-lo));
-    box-shadow: 0 5px 18px -5px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.45);
-  }
-  .mini-play svg { width: 15px; height: 15px; fill: currentColor; margin-left: 2px; }
   @keyframes mini-in { from { transform: translateY(14px); opacity: 0; } }
   /* Toast über die Leiste heben, sonst liegt er darauf */
   /* Platz für die Leiste, damit sie nichts verdeckt */
@@ -1562,7 +1320,7 @@
   /* Im Plan gesperrt, solange er im pausierten Training steckt */
   .plan-day-block.locked .plan-day-body { pointer-events: none; opacity: 0.55; }
   @media (prefers-reduced-motion: reduce) {
-    #screen-workout, .mini { transition: none; animation: none; }
+    #screen-workout { transition: none; animation: none; }
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -1616,17 +1374,10 @@
   #screen-home .scroll-area { padding-top: calc(env(safe-area-inset-top) + 8px); }
 
   /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
-  .week-h {
-    display: flex; align-items: center; justify-content: flex-end;
-    margin: 0 0 9px; padding: 2px 0; cursor: pointer;
-  }
   .sec-l {
     font-size: 10.5px; font-weight: var(--w-label); letter-spacing: var(--tr-label);
     text-transform: uppercase; color: var(--text-dim);
   }
-  .more { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-  .more b { color: var(--text); font-weight: 800; }
-  .more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Glaskarte für die neuen Screens, gleiche Machart wie .day-row */
   .gcard {
@@ -1643,30 +1394,6 @@
 
   /* ── Tag-Detail: pro Übung das schwerste Gewicht groß, darunter eine Zeile
      mit den Wdh. Keine Set-Kästchen (Leo: füllt nur auf). ── */
-  .sum {
-    display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
-    padding: 15px 6px 14px; margin-bottom: 11px;
-    background:
-      linear-gradient(158deg, color-mix(in srgb, var(--day-color, transparent) 13%, transparent), transparent 58%),
-      var(--surface);
-  }
-  .sum::before { background: linear-gradient(90deg, transparent, var(--day-color, var(--edge-hi)), transparent); opacity: 0.75; height: 1.5px; }
-  .sum-v { font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .sum-l { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
-  .sx { padding: 14px 16px 15px; margin-bottom: 11px; }
-  .sx-h { display: flex; align-items: baseline; gap: 10px; }
-  .sx-n { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sx-w { flex-shrink: 0; font-size: 19px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .sx-w small { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-left: 3px; letter-spacing: 0; }
-  .sx-t { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
-  .sx.none .sx-n { color: var(--text-dim); }
-  .sx-ss {
-    padding: 13px 16px 2px; margin-bottom: 11px;
-    border-color: rgba(200,241,53,.26);
-    background: linear-gradient(158deg, rgba(200,241,53,.08), transparent 60%), var(--surface);
-  }
-  .sx-ss .sx { padding: 11px 0 14px; margin: 0; border-bottom: 1px solid rgba(255,255,255,.06); }
-  .sx-ss .sx:last-child { border-bottom: 0; }
 
   /* ── Statistik: drei Karten, jede mit einer Zahl, einer Grafik und dem
      Einstieg in die Details. ── */
@@ -1805,8 +1532,8 @@
   /* Home wird beim Start erst gezeigt, wenn Archivo geladen und die Karte
      mit den echten Schriftmaßen eingepasst ist (siehe bootHome im Script).
      Vorher lief das Einpassen mit der Ersatzschrift, danach sprang alles. */
-  #focus-body { transition: opacity .18s ease; }
-  body.boot #focus-body { opacity: 0; }
+  #focus-body, #focus-foot { transition: opacity .18s ease; }
+  body.boot #focus-body, body.boot #focus-foot { opacity: 0; }
   /* ══════════════════════════════════════════════════════════════════════
      LEITFARBE (LL-95, 2026-12-15)
      ──────────────────────────────────────────────────────────────────────
@@ -2110,6 +1837,70 @@
   @media (prefers-reduced-motion: reduce) {
     .sheet, .dialog { transition: none; }
   }
+  /* ─── "More": the quiet way into a detail ─── */
+  .more { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; font-size: var(--fs-sm); font-weight: var(--w-ui); color: var(--text-dim); }
+  .more .ico { width: 14px; height: 14px; }
+  .more b { color: var(--text); font-weight: var(--w-title); }
+  /* A state the prototype does not draw: a tab without content yet */
+  .empty-note { padding: 26px 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
+
+  /* ─── START and finish: the same layout with a fixed foot ───
+     The main button stands at the same place for every day, whatever the
+     length of the list. Home hat keinen Kopf mehr (Leo 2026-11-20): der
+     Plan-Wechsler sitzt im Plan-Screen, "Nächstes Training" fällt als Label
+     weg, weil es selbsterklärend ist. */
+  .home {
+    position: absolute; left: 0; right: 0; top: 0; bottom: calc(200px + var(--safe-b));
+    padding: max(52px, calc(env(safe-area-inset-top) + 16px)) 16px 0;
+    text-align: center; display: flex; flex-direction: column;
+  }
+  .home > * { flex-shrink: 0; }
+  .h-eb { margin-bottom: 7px; }
+  .h-name { font-size: var(--fs-2xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.05; color: #fff; margin-bottom: 9px; overflow-wrap: anywhere; }
+  .h-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+  /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
+  .h-week { display: flex; justify-content: flex-end; margin: 12px 0 5px; cursor: pointer; }
+  /* Wochenstreifen. Kein farbiger Schlagschatten, der hat die Tagesfarbe in
+     den Hintergrund ausbluten lassen. Die Farbe bleibt im Block. */
+  .strip { display: flex; gap: 6px; margin-bottom: 14px; }
+  .strip > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: var(--fs-micro); font-weight: var(--w-ui); color: var(--text-dim); line-height: 1; }
+  .strip .cell { width: 100%; height: 46px; border-radius: var(--cell-lg); display: grid; place-items: center; color: var(--text-muted); }
+  .strip .cell .ico { width: 12px; height: 12px; }
+  .strip .today { color: var(--text); font-weight: var(--w-label); }
+  .home > .card { text-align: left; margin-bottom: 0; }
+  /* A list longer than the screen scrolls inside its card, the button stays. */
+  .home > .card.list { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .home > .card.list::-webkit-scrollbar { display: none; }
+  .hfoot { position: absolute; left: 16px; right: 16px; bottom: calc(90px + var(--safe-b)); z-index: 4; }
+  .hfoot:empty { display: none; }
+  .hfoot .sub { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; font-size: var(--fs-sm); color: var(--text-dim); }
+  .hfoot .sub.act { font-weight: var(--w-ui); }
+
+  /* ─── TAGE ───
+     Only what is needed to choose a day: name, how long ago, recommended. */
+  .day { cursor: pointer; transition: transform .18s var(--ease); }
+  .day:active { transform: scale(.985); }
+  .day .eb { display: block; margin-bottom: 3px; }
+  .day-1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .day-n { min-width: 0; padding-right: 2px; font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day-v { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-dim); }
+
+  /* ─── The bar of a paused training, above the tabs ───
+     A tap opens the training again. It is a card of its day: rail, name, and
+     "Fortsetzen" as the one fill, with a word instead of a small round play
+     button. The time stands once, here. */
+  .mini {
+    position: fixed; left: 16px; right: 16px; bottom: calc(92px + var(--safe-b)); z-index: 60; margin: 0;
+    display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px var(--pad);
+    background: var(--surface-hi); cursor: pointer;
+    box-shadow: var(--lift-nav);
+    animation: mini-in .35s var(--ease);
+  }
+  .mini[hidden] { display: none; }
+  .mini .r-n { font-weight: var(--w-card); }
+  @keyframes mini-in { from { transform: translateY(14px); opacity: 0; } }
+  /* Room for the bar, so that it covers nothing */
+  body.has-min .body:not(.flow) { padding-bottom: calc(196px + var(--safe-b)); }
 </style>
 </head>
 <body>
@@ -2118,30 +1909,27 @@
 <!-- HOME SCREEN (FOCUS VIEW) -->
 <div class="screen active" id="screen-home">
   <!-- Kein Kopf mehr (Leo 2026-11-20): der Plan-Wechsler sitzt im Plan-Screen -->
-  <div class="scroll-area" id="focus-body"></div>
+  <div class="home" id="focus-body"></div>
+  <div class="hfoot" id="focus-foot"></div>
 </div>
 
 <!-- OVERVIEW SCREEN -->
 <div class="screen" id="screen-overview">
-  <div class="header">
-    <button class="btn-icon" onclick="showScreen('screen-home')">←</button>
-    <div class="header-title">Alle Tage</div>
-  </div>
-  <div class="scroll-area">
-    <div class="day-list" id="day-list"></div>
-  </div>
+  <div class="top"><div class="top-t">Tage</div><div class="top-m" id="days-plan"></div></div>
+  <div class="body" id="day-list"></div>
+  <div class="fade"></div>
 </div>
 
-<!-- DAY PREVIEW SCREEN -->
-<div class="screen" id="screen-day-preview">
-  <div class="header">
-    <button class="btn-icon" onclick="showScreen('screen-overview')">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title" id="preview-title"></div><div class="header-sub" id="preview-sub"></div></div>
+<!-- DAY DETAIL: the last training of a day, with the way into the next one.
+     The rail sits in the header, because the whole screen belongs to this day. -->
+<div class="screen of-day" id="screen-day-preview">
+  <div class="hdr">
+    <button class="rbtn" onclick="showScreen('screen-overview')" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="preview-title"></div><div class="hdr-s" id="preview-sub"></div></div></div>
   </div>
-  <div class="scroll-area" id="preview-body"></div>
-  <div class="bottom-bar">
-    <button class="btn-primary" style="width:100%" onclick="startWorkout()">Training starten <svg class="btn-ico-in fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
-  </div>
+  <div class="body" id="preview-body"></div>
+  <div class="fade"></div>
+  <div class="foot"><button class="btn-p" onclick="startWorkout()">Training starten</button></div>
 </div>
 
 <!-- WORKOUT SCREEN -->
@@ -2218,12 +2006,13 @@
 </div>
 
 <!-- Eine Session (aus Konsistenz oder vom Wochenstreifen), ohne Start-Knopf -->
-<div class="screen" id="screen-session">
-  <div class="header">
-    <button class="btn-icon" onclick="navBack()" aria-label="Zurück">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title" id="session-title"></div><div class="header-sub" id="session-sub"></div></div>
+<div class="screen of-day" id="screen-session">
+  <div class="hdr">
+    <button class="rbtn" onclick="navBack()" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="session-title"></div><div class="hdr-s" id="session-sub"></div></div></div>
   </div>
-  <div class="scroll-area" id="session-body"></div>
+  <div class="body" id="session-body"></div>
+  <div class="fade"></div>
 </div>
 
 <!-- HISTORY SCREEN -->
@@ -2258,12 +2047,9 @@
 
 <!-- TAB-BAR — Ziele siehe TABBAR in showScreen() -->
 <!-- Mini-Leiste: minimiertes (pausiertes) Training -->
-<div class="mini" id="mini" hidden onclick="resumeWorkout()" role="button" aria-label="Training fortsetzen">
-  <div class="mini-t">
-    <div class="mini-n" id="mini-n"></div>
-    <div class="mini-s" id="mini-s"></div>
-  </div>
-  <span class="mini-play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span>
+<div class="card mini of-day" id="mini" hidden onclick="resumeWorkout()" role="button" aria-label="Training fortsetzen"><i class="dr"></i>
+  <div class="r-n"><span id="mini-n"></span><small id="mini-s"></small></div>
+  <span class="btn-p sm">Fortsetzen</span>
 </div>
 
 <nav class="tabs" id="tabbar">
@@ -2759,6 +2545,21 @@ function statDiffLabels(entries) {
 const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 // Bearbeiten-Icon: Linien-Stift im Stil der Tab-Bar-Icons statt ✏️. Das
 // Emoji brachte eine fremde Farbigkeit in die sonst einfarbige Oberfläche.
+// One icon set for the whole app (LL-95): 24 px grid, stroke 2, round caps.
+const ico = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  right: ico('<path d="M9 5.5l6 6.5-6 6.5"/>'),
+  down:  ico('<path d="M6 9.5l6 6 6-6"/>'),
+  up:    ico('<path d="M6 14.5l6-6 6 6"/>'),
+  back:  ico('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  plus:  ico('<path d="M12 5v14M5 12h14"/>'),
+  minus: ico('<path d="M5 12h14"/>'),
+  check: ico('<path d="M4.5 12.5l5 5 10-11"/>'),
+  edit:  ico('<path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19z"/><path d="M13.5 7l3.5 3.5"/>'),
+  timer: ico('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M9.5 2.5h5"/>'),
+  x:     ico('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  grip:  ico('<path d="M5 9.5h14M5 14.5h14"/>'),
+};
 const EDIT_SVG = '<svg class="ico-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 
 // ─── ROUTING ──────────────────────────────────────────────────────────────────
@@ -2779,7 +2580,7 @@ function openSub(id) {
   const cur = document.querySelector('.screen.active');
   if (cur && cur.id === id) return;
   if (cur) {
-    const area = cur.querySelector('.scroll-area');
+    const area = cur.querySelector('.scroll-area, .body');
     navStack.push({ id: cur.id, scroll: area ? area.scrollTop : 0 });
   }
   showScreen(id);
@@ -2788,7 +2589,7 @@ function openSub(id) {
 function navBack() {
   const prev = navStack.pop();
   showScreen(prev ? prev.id : 'screen-home', true);
-  const area = prev && document.querySelector(`#${prev.id} .scroll-area`);
+  const area = prev && document.querySelector(`#${prev.id} .scroll-area, #${prev.id} .body`);
   if (area) area.scrollTop = prev.scroll;
 }
 
@@ -2801,7 +2602,7 @@ function showScreen(id, fromBack) {
   // Jeder Screen startet oben. Sonst erbt die Scrollfläche die letzte
   // Fingerposition vom vorigen Besuch (Übersicht wirkte dadurch verschoben
   // und blieb je nach Daumenposition an anderer Stelle stehen).
-  const area = screen.querySelector('.scroll-area');
+  const area = screen.querySelector('.scroll-area, .body');
   if (area) area.scrollTop = 0;
 
   const tabbar = document.getElementById('tabbar');
@@ -2907,10 +2708,11 @@ function daysSinceLastTraining() {
   return calendarDaysAgo(Math.max(...trainings.map(t => t.date)));
 }
 
-// Mo–So der laufenden Woche, eingefärbt nach Tagestyp.
+// Wochenstreifen: rollierendes 7-Tage-Fenster, linke Zelle = vor 6 Tagen,
+// rechte = heute. Immer gefüllt, statt am Wochenanfang leer wie ein fixes
+// Mo–So-Raster. A filled cell opens its training, an empty one leads to
+// adding one afterwards.
 function renderWeekStrip() {
-  // Rollierendes 7-Tage-Fenster: linke Zelle = vor 6 Tagen, rechte = heute.
-  // Immer gefüllt, statt am Wochenanfang leer wie ein fixes Mo–So-Raster.
   const today = new Date(); today.setHours(0,0,0,0);
   const todayMs = today.getTime();
   const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -2927,291 +2729,124 @@ function renderWeekStrip() {
     const d = new Date(today); d.setDate(today.getDate() - i);
     const key = d.getTime();
     const entries = byDate.get(key);
-    let style = '', cellCls = 'week-strip-cell', tap = '';
+    let cell;
     if (entries) {
       const training = entries.find(e => e.dayId); // Training schlägt Erholung
       const own = training && training.planId === db.activePlanId;
+      // Nur eigene Trainings sind anklickbar, öffnen die Session.
       // Training aus einem anderen Plan: neutral markiert, nicht anklickbar.
       // Der Tag war kein freier Tag, Details zeigt aber nur der eigene Plan.
-      style = ` style="background:${own ? getDayColor(training.dayId) : training ? OTHER_PLAN_COLOR : REST_COLOR}"`;
-      // Nur echte Trainings sind anklickbar, öffnen die Session.
-      if (own) { cellCls += ' clickable'; tap = ` onclick="openSession('${training.id}')"`; }
+      cell = own ? `<button class="cell" style="--c:${getDayColor(training.dayId)}" onclick="openSession('${training.id}')" aria-label="${escHTML(training.dayName)}"></button>`
+        : training ? '<i class="cell other"></i>'
+        : '<i class="cell rest"></i>';
     } else {
       // Leerer Tag: nachträglich Training oder Aktive Erholung eintragen.
-      cellCls += ' backlog';
-      tap = ` onclick="openBacklog(${key})"`;
+      cell = `<button class="cell e" onclick="openBacklog(${key})" aria-label="Nachtragen">${I.plus}</button>`;
     }
-    const cls = key === todayMs ? 'today' : '';
-    cells.push(`<div class="week-strip-day ${cls}">
-        <div class="week-strip-label">${wd[d.getDay()]}</div>
-        <div class="${cellCls}"${style}${tap}></div>
-      </div>`);
+    cells.push(`<div class="${key === todayMs ? 'today' : ''}">${wd[d.getDay()]}${cell}</div>`);
   }
-
-  return `<div class="week-strip-wrap"><div class="week-strip">${cells.join('')}</div></div>`;
+  return `<div class="strip" id="strip">${cells.join('')}</div>`;
 }
 
-// Wie viele Übungszeilen und wie hoch der Wochenstreifen — beides richtet sich
-// nach der tatsächlich freien Höhe, statt fix verdrahtet zu sein. Damit füllt
-// der Startscreen jedes Gerät aus, ohne dass Restraum an einem Ende liegen bleibt.
-const FOCUS_MIN_ROWS = 3;
-const WEEK_CELL_MIN = 34, WEEK_CELL_MAX = 54;
-const ROW_PAD_MIN = 11, ROW_PAD_MAX = 18;
-
-function fitFocusPreview() {
-  const card = document.getElementById('focus-card');
-  const area = document.querySelector('#screen-home .scroll-area');
-  if (!card || !area) return;
-
-  const preview = document.getElementById('focus-preview');
-  const rows = preview ? [...preview.querySelectorAll('.focus-preview-row')] : [];
-
-  // Ausgangszustand: Minimum sichtbar, Streifen flach, Zeilen kompakt
-  card.style.setProperty('--week-cell-h', WEEK_CELL_MIN + 'px');
-  card.style.setProperty('--row-pad', ROW_PAD_MIN + 'px');
-  rows.forEach((r, i) => r.classList.toggle('extra', i >= FOCUS_MIN_ROWS));
-
-  // Natürliche Höhe = Blöcke + Lücken auf Minimum
-  const naturalHeight = () => {
-    card.style.flex = '0 0 auto';
-    const h = card.getBoundingClientRect().height;
-    card.style.flex = '';
-    return h;
-  };
-
-  // clientHeight schließt die Paddings ein (u.a. der reservierte Platz für die
-  // schwebende Tabbar). Fürs Einpassen zählt nur die echte Content-Höhe.
-  const cs = getComputedStyle(area);
-  const avail = area.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  let free = avail - naturalHeight();
-
-  // 1. Freien Platz zuerst in Übungszeilen stecken — die tragen Information.
-  if (rows.length > FOCUS_MIN_ROWS && free > 0) {
-    const rowH = rows[0].getBoundingClientRect().height;
-    const extra = Math.min(rows.length - FOCUS_MIN_ROWS, Math.floor(free / rowH));
-    if (extra > 0) {
-      rows.forEach((r, i) => r.classList.toggle('extra', i >= FOCUS_MIN_ROWS + extra));
-      free -= extra * rowH;
-    }
-  }
-
-  // 2. Ein Teil des Rests macht den Wochenstreifen höher (gedeckelt).
-  if (free > 0) {
-    const grow = Math.min(WEEK_CELL_MAX - WEEK_CELL_MIN, Math.floor(free * 0.4));
-    if (grow > 0) { card.style.setProperty('--week-cell-h', (WEEK_CELL_MIN + grow) + 'px'); free -= grow; }
-  }
-
-  // 3. Danach dürfen die Übungszeilen luftiger werden, statt dass der Platz
-  //    als Lücke liegen bleibt.
-  const visibleRows = rows.length - rows.filter(r => r.classList.contains('extra')).length;
-  if (free > 0 && visibleRows > 0) {
-    const perRow = Math.min(ROW_PAD_MAX - ROW_PAD_MIN, Math.floor(free * 0.5 / (visibleRows * 2)));
-    if (perRow > 0) { card.style.setProperty('--row-pad', (ROW_PAD_MIN + perRow) + 'px'); free -= perRow * visibleRows * 2; }
-  }
-  // 4. Was dann noch übrig ist, verteilen die .focus-gap-Elemente gleichmäßig.
-
-  const hidden = rows.filter(r => r.classList.contains('extra')).length;
-  const toggle = preview && preview.querySelector('.focus-preview-toggle');
-  const label = document.getElementById('focus-preview-label');
-  if (toggle) {
-    toggle.style.display = hidden === 0 ? 'none' : '';
-    if (hidden > 0 && label) {
-      const txt = `+${hidden} weitere Übung${hidden > 1 ? 'en' : ''}`;
-      label.dataset.more = txt;
-      label.textContent = txt;
-    }
-  }
+// "heute", "gestern", "vorgestern", "vor n Tagen": always relative and in
+// calendar days, so the days can be compared at a glance (LL-95).
+function relDay(ts) {
+  const n = calendarDaysAgo(ts);
+  return n <= 0 ? 'heute' : n === 1 ? 'gestern' : n === 2 ? 'vorgestern' : `vor ${n} Tagen`;
 }
 
-function toggleFocusPreview() {
-  const el = document.getElementById('focus-preview');
-  if (!el) return;
-  const expanding = !el.classList.contains('expanded');
-  el.classList.toggle('expanded', expanding);
-  const label = document.getElementById('focus-preview-label');
-  if (expanding) {
-    if (label) label.textContent = 'Weniger anzeigen';
-  } else {
-    fitFocusPreview(); // stellt die eingepasste Zeilenzahl wieder her
-  }
+// A superset is a bracket at the left of its rows, the same in every list of
+// the app (LL-95). items: [{ ss }], the members of a superset follow each other.
+function ssCls(items, i) {
+  const ss = items[i].ss;
+  if (!ss) return '';
+  const prev = i > 0 && items[i - 1].ss === ss;
+  const next = i < items.length - 1 && items[i + 1].ss === ss;
+  return prev && next ? ' ss-m' : prev ? ' ss-b' : next ? ' ss-a' : '';
 }
 
-// Drehen des Geräts oder Tastatur-Einblendung ändert die freie Höhe.
-// Zusammengefasst auf einen Frame und nur bei echter Größenänderung: iOS
-// feuert beim Start der Web-App teils mehrere resize kurz hintereinander,
-// jedes davon hat die Karte neu eingepasst, das sah aus wie Zittern
-// (Leo 2026-12-05).
-function refitHome() {
-  if (document.getElementById('screen-home').classList.contains('active')
-      && !document.querySelector('.focus-preview.expanded')) fitFocusPreview();
-}
-let homeFitRaf = 0, homeFitSize = innerWidth + 'x' + innerHeight;
-window.addEventListener('resize', () => {
-  const size = innerWidth + 'x' + innerHeight;
-  if (size === homeFitSize) return;
-  homeFitSize = size;
-  cancelAnimationFrame(homeFitRaf);
-  homeFitRaf = requestAnimationFrame(refitHome);
-});
-
+// Start answers one question: what do I train next. Four states: ready,
+// paused, trained today, without a plan. Kein Kopf (Leo 2026-11-20), der
+// Plan-Wechsler sitzt im Plan-Screen.
+// LL-95: volume, trend, "Alle Tage" and the hint on days without a training
+// are gone. Start shows the next day, the week and one action, the rest lives
+// in Tage and Statistik. The main button stands at the same place for every
+// day, whatever the length of the list.
 function renderFocusHome() {
-  // Kein Kopf mehr (Leo 2026-11-20), der Plan-Wechsler sitzt im Plan-Screen.
+  const screen = document.getElementById('screen-home');
   const body = document.getElementById('focus-body');
+  const foot = document.getElementById('focus-foot');
   const draft = db.draftWorkout;
+  const days = db.plan.days;
+
+  const setDay = dayId => {
+    screen.classList.toggle('of-day', !!dayId);
+    if (dayId) screen.style.setProperty('--day', getDayColor(dayId));
+    else screen.style.removeProperty('--day');
+  };
+  const listHTML = items => !items.length ? '' : `
+    <div class="card list"><i class="dr"></i>
+      <div class="rows">${items.map((it, i) => `
+        <div class="r${ssCls(items, i)}"><div class="r-n">${escHTML(it.name)}</div><span class="r-m">${it.sets}×${escHTML(it.targetReps)}</span></div>`).join('')}
+      </div>
+    </div>`;
+  const weekHTML = `
+    <div class="h-week" onclick="goKons()" role="button" aria-label="Konsistenz öffnen">
+      <span class="more"><b>${recentTrainingCount()}</b> / ${weekTarget()} Trainings ${I.right}</span>
+    </div>
+    ${renderWeekStrip()}`;
 
   // Pausiertes Training: oben steht das pausierte statt des nächsten
   // (Leo, Option a). Home soll nichts zeigen, was gerade nicht gilt. Keine
   // Start-Knöpfe, es gibt immer nur eine Session. Fortgesetzt wird über die
-  // Mini-Leiste. Verwerfen = öffnen und "Abbrechen", kein eigener Knopf mehr.
+  // Leiste über den Tabs, dort steht auch die Zeit.
   if (draft) {
     const ws = draft.workoutState;
-    const secs = draft.timerSeconds || 0;
-    // Wie im Plan: ein Superset ist eine Zeile
-    const rows = [];
-    ws.exercises.forEach((ex, i) => {
-      if (ex.ss && i > 0 && ws.exercises[i - 1].ss === ex.ss) {
-        rows[rows.length - 1].name += ' + ' + ex.name;
-        return;
-      }
-      rows.push(ex.ss
-        ? { name: ex.name, meta: `${ex.sets.length}× Superset` }
-        : { name: ex.name, meta: `${ex.sets.length}×${ex.targetReps}` });
-    });
+    setDay(ws.dayId);
     body.innerHTML = `
-      <div class="focus-card" id="focus-card">
-        <div class="focus-eyebrow">Training pausiert</div>
-        <div class="focus-name">${ws.dayName}</div>
-        <div class="focus-meta-row">${ws.backlogDate
-          ? 'Nachtrag für ' + backlogDateLabel(ws.backlogDate)
-          : `Pausiert bei ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}</div>
-        <div class="focus-gap sm"></div>
-        ${weekHeadHTML()}
-        ${renderWeekStrip()}
-        <div class="focus-gap"></div>
-        <div class="focus-preview" id="focus-preview">
-          ${rows.map(r => `
-            <div class="focus-preview-row">
-              <div class="focus-preview-name">${r.name}</div>
-              <div class="focus-preview-sets">${r.meta}</div>
-            </div>`).join('')}
-        </div>
-      </div>
-    `;
+      <div class="eb h-eb">Training pausiert</div>
+      <div class="h-name">${escHTML(ws.dayName)}</div>
+      ${weekHTML}
+      ${listHTML(ws.exercises.map(ex => ({ name: ex.name, sets: ex.sets.length, targetReps: ex.targetReps, ss: ex.ss || null })))}`;
+    foot.innerHTML = '';
     updateMiniBar();
     return;
   }
 
-  const days = db.plan.days;
   if (!days.length) {
-    body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">Noch kein Plan. Tippe ⚙️ um einen Plan zu erstellen.</div></div>`;
+    setDay(null);
+    body.innerHTML = `
+      <div class="h-name">Noch kein Plan</div>
+      <div class="h-meta">Leg deine Trainingstage an, dann steht hier dein nächstes Training.</div>`;
+    foot.innerHTML = `<button class="btn-p" onclick="showScreen('screen-plan')">Plan anlegen</button><div class="sub"></div>`;
     return;
   }
 
-  const suggestedDayId = getSuggestedDayId();
-  const day = days.find(d => d.id === suggestedDayId) || days[0];
+  const day = days.find(d => d.id === getSuggestedDayId()) || days[0];
+  const last = getLastSession(day.id);
+  setDay(day.id);
 
-  // Letzte Session dieses Tages + Trend gegen die vorletzte
-  const sessions = db.history.filter(h => h.dayId === day.id).sort((a, b) => b.date - a.date);
-  const last = sessions[0] || null;
-  const prev = sessions[1] || null;
+  body.innerHTML = `
+    <div class="h-name">${escHTML(day.name)}</div>
+    <div class="h-meta">${last ? 'Zuletzt ' + relDay(last.date) : 'Erstes Mal'}</div>
+    ${weekHTML}
+    ${listHTML(dayFlatExercises(day))}`;
 
-  let metaHTML;
-  if (!last) {
-    metaHTML = `<div class="focus-meta-row">Erstes Mal</div>`;
-  } else {
-    const lastVol = calcSessionVol(last);
-    const prevVol = prev ? calcSessionVol(prev) : null;
-    const trend = (prevVol && prevVol > 0) ? Math.round((lastVol - prevVol) / prevVol * 100) : null;
-    const lastSets = last.exercises.reduce((a, ex) => a + ex.sets.length, 0);
-    const volLabel = lastVol > 0
-      ? `${Math.round(lastVol).toLocaleString('de')} kg`
-      : `${lastSets} Sets`;
-    metaHTML = `
-      <div class="focus-meta-row">
-        <span>Zuletzt ${formatDate(last.date)}</span><span>·</span><span>${volLabel}</span>
-        ${trend !== null ? `<span class="vol-trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '↑' : '↓'}${Math.abs(trend)}%</span>` : ''}
-      </div>`;
-  }
-
-  // Nudge nur, wenn die Pause auffällig lang ist — sonst still bleiben.
-  const gap = daysSinceLastTraining();
-  const alertHTML = (gap !== null && gap >= 3)
-    ? `<div class="focus-alert">${gap}. Tag nicht trainiert</div>`
-    : '';
-
-  // Erste 3 sichtbar, Rest hinter dem Toggle — Zeilen sind immer im DOM,
-  // damit das Aufklappen ohne Re-Render funktioniert.
-  const VISIBLE = 3;
-  // Ein Superset ist eine Zeile ("A + B"), wie im Plan ein Block.
-  const exList = (day.exercises || []).map(id => {
-    const ss = getSS(id);
-    if (ss) return { name: ssNames(ss), meta: `${ss.sets}× Superset` };
-    const ex = hydrateEx(id);
-    return { name: ex.name, meta: `${ex.sets}×${ex.targetReps}` };
-  });
-  const more = Math.max(0, exList.length - VISIBLE);
-  const moreLabel = `+${more} weitere Übung${more > 1 ? 'en' : ''}`;
-  const previewHTML = exList.length ? `
-    <div class="focus-preview" id="focus-preview">
-      ${exList.map((ex, i) => `
-        <div class="focus-preview-row${i >= VISIBLE ? ' extra' : ''}">
-          <div class="focus-preview-name">${ex.name}</div>
-          <div class="focus-preview-sets">${ex.meta}</div>
-        </div>`).join('')}
-      ${more > 0 ? `
-        <button class="focus-preview-toggle" onclick="toggleFocusPreview()">
-          <span id="focus-preview-label" data-more="${moreLabel}">${moreLabel}</span>
-          <span class="focus-preview-chevron">▼</span>
-        </button>` : ''}
-    </div>` : '';
-
-  // Heutiger Status sichtbar machen, statt den Link stumm auszublenden.
+  // Below the main action stands one quiet line. It says what today already
+  // holds, in place of the action "Aktive Erholung".
   const todayEntries = getTodayEntries();
   const restToday = todayEntries.find(h => h.type === 'activeRest');
   const trainedToday = todayEntries.find(h => h.dayId);
-  // Nichts geloggt → zwei graue Buttons nebeneinander.
-  // Schon was geloggt → Status-Chip statt Erholungs-Button.
-  let actionsHTML;
-  if (restToday) {
-    actionsHTML = `
-      <div class="focus-actions">
-        <button class="btn-ghost" onclick="showScreen('screen-overview')">Alle Tage</button>
-      </div>
-      <div class="focus-status">✓ Aktive Erholung heute geloggt</div>`;
-  } else if (trainedToday) {
-    actionsHTML = `
-      <div class="focus-actions">
-        <button class="btn-ghost" onclick="showScreen('screen-overview')">Alle Tage</button>
-      </div>
-      <div class="focus-status trained">✓ Heute trainiert: ${trainedToday.dayName}</div>`;
+  let sub;
+  if (trainedToday) {
+    const own = trainedToday.planId === db.activePlanId;
+    sub = `<div class="sub"><i class="cell sm${own ? '' : ' other'}"${own ? ` style="--c:${getDayColor(trainedToday.dayId)}"` : ''}></i>Heute trainiert: ${escHTML(trainedToday.dayName)}</div>`;
+  } else if (restToday) {
+    sub = `<div class="sub rested"><i class="cell sm rest"></i>Aktive Erholung heute geloggt</div>`;
   } else {
-    actionsHTML = `
-      <div class="focus-actions">
-        <button class="btn-ghost" onclick="showScreen('screen-overview')">Alle Tage</button>
-        <button class="btn-ghost" onclick="logActiveRest()">Aktive Erholung</button>
-      </div>`;
+    sub = `<button class="sub act" onclick="logActiveRest()">Aktive Erholung</button>`;
   }
-
-  body.innerHTML = `
-    <div class="focus-card" id="focus-card">
-      ${alertHTML}
-      <!-- Kein Label "Nächstes Training" mehr (Leo 2026-11-20: ist logisch) -->
-      <div class="focus-name">${day.name}</div>
-      ${metaHTML}
-      <div class="focus-gap sm"></div>
-      ${weekHeadHTML()}
-      ${renderWeekStrip()}
-      <div class="focus-gap"></div>
-      ${previewHTML}
-      <div class="focus-gap"></div>
-      <div>
-        <button class="btn-primary" style="width:100%" onclick="startWorkoutForDay('${day.id}')">Training starten <svg class="btn-ico-in fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button>
-        ${actionsHTML}
-      </div>
-    </div>
-  `;
-
-  fitFocusPreview();
+  foot.innerHTML = `<button class="btn-p" onclick="startWorkoutForDay('${day.id}')">Training starten</button>${sub}`;
 }
 
 function startWorkoutForDay(dayId) {
@@ -3221,75 +2856,32 @@ function startWorkoutForDay(dayId) {
 
 // ─── OVERVIEW ─────────────────────────────────────────────────────────────────
 
+// Only what is needed to choose a day: name, how long ago, recommended.
+// Always relative ("vor 6 Tagen"), so the rows can be compared. Volume,
+// trend, duration and the four week dots are gone (LL-95): scope lives in
+// Plan, analysis in Statistik.
 function renderOverview() {
   const list = document.getElementById('day-list');
   const days = db.plan.days;
+  document.getElementById('days-plan').textContent = days.length ? db.plan.name : '';
 
   if (!days.length) {
-    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">Noch kein Plan. Tippe ⚙️ um einen Plan zu erstellen.</div></div>`;
+    list.innerHTML = `<div class="empty-note">Noch kein Plan. Trainingstage legst du im Tab Plan an.</div>`;
     return;
   }
 
-  const suggestedDayId = getSuggestedDayId();
+  // "Empfohlen" marks the day Start shows.
+  const draft = db.draftWorkout;
+  const nextId = draft ? draft.workoutState.dayId : getSuggestedDayId();
 
   list.innerHTML = days.map(day => {
-    const color = getDayColor(day.id);
-    const sessions = db.history.filter(h => h.dayId === day.id).sort((a, b) => b.date - a.date);
-
-    // Links = vor 4 Wochen, rechts = diese Woche (liest sich als Zeitstrahl).
-    const weekDots = [3,2,1,0].map(w => {
-      const hit = sessions.some(s => {
-        const ago = calendarDaysAgo(s.date);
-        return ago >= w * 7 && ago < (w + 1) * 7;
-      });
-      return `<div class="week-dot ${hit ? 'active' : ''}"></div>`;
-    }).join('');
-
-    let metaHTML;
-    if (!sessions.length) {
-      metaHTML = `<div class="day-row-meta empty">Noch kein Training</div>`;
-    } else {
-      const last = sessions[0];
-      const prev = sessions[1] || null;
-      const lastVol = calcSessionVol(last);
-      const prevVol = prev ? calcSessionVol(prev) : null;
-      const trend = (prevVol && prevVol > 0) ? Math.round((lastVol - prevVol) / prevVol * 100) : null;
-      const lastSets = last.exercises.reduce((a, ex) => a + ex.sets.length, 0);
-      const lastMin = Math.floor((last.duration || 0) / 60);
-      const volLabel = lastVol > 0
-        ? `${Math.round(lastVol).toLocaleString('de')} kg`
-        : `${lastSets} Sets`;
-      const trendHTML = trend !== null
-        ? `<span class="vol-trend ${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '↑' : '↓'}${Math.abs(trend)}%</span>`
-        : '';
-      metaHTML = `
-        <div class="day-row-meta">
-          <span>${formatDate(last.date)}</span><span>·</span>
-          <span class="day-row-vol">${volLabel}</span>${trendHTML}
-          ${lastMin ? `<span>· ${lastMin} min</span>` : ''}
-        </div>`;
-    }
-
-    // --day-color faerbt im neuen Design die ganze Karte leicht ein und
-    // leuchtet aus der Oberkante, statt als Streifen links zu sitzen.
-    // Wie vorher nur bei Tagen mit Sessions — farbig heisst "hier lief was".
-    const rowStyle = `--dot-color:${color}` + (sessions.length ? `;--day-color:${color}` : '');
-
+    const last = getLastSession(day.id);
+    const next = day.id === nextId;
     return `
-      <div class="day-row" style="${rowStyle}" onclick="previewDay('${day.id}')">
-        <div class="day-row-main">
-          <div class="day-row-head">
-            <span class="day-row-name">${day.name}</span>
-            ${day.id === suggestedDayId ? '<span class="day-row-badge">Empfohlen</span>' : ''}
-          </div>
-          ${metaHTML}
-          <div class="day-row-dots">
-            ${weekDots}<span class="day-row-dots-label">letzte 4 Wochen</span>
-          </div>
-        </div>
-        <div class="day-row-chevron">›</div>
-      </div>
-    `;
+      <div class="card day${next ? ' hi' : ''}" style="--c:${getDayColor(day.id)}" onclick="previewDay('${day.id}')" role="button"><i class="dr"></i>
+        ${next ? '<span class="eb">Empfohlen</span>' : ''}
+        <div class="day-1"><div class="day-n">${escHTML(day.name)}</div><div class="day-v">${last ? relDay(last.date) : 'Noch kein Training'}</div></div>
+      </div>`;
   }).join('');
 }
 
@@ -3420,15 +3012,6 @@ function getLastSession(dayId) {
   const sessions = db.history.filter(h => h.dayId === dayId);
   if (!sessions.length) return null;
   return sessions.sort((a, b) => b.date - a.date)[0];
-}
-
-function formatDate(ts) {
-  const diff = calendarDaysAgo(ts);
-  if (diff <= 0) return 'Heute';
-  if (diff === 1) return 'Gestern';
-  if (diff === 2) return 'Vorgestern';
-  if (diff < 7) return `vor ${diff} Tagen`;
-  return new Date(ts).toLocaleDateString('de-AT', { day: 'numeric', month: 'short' });
 }
 
 // ─── WORKOUT ──────────────────────────────────────────────────────────────────
@@ -3615,10 +3198,12 @@ function updateMiniBar(screenId) {
   document.body.classList.toggle('has-min', paused);
   if (!paused) return;
   const d = db.draftWorkout;
+  // The bar is a card of its day: rail, name, and "Fortsetzen" as its one fill.
+  mini.style.setProperty('--day', getDayColor(d.workoutState.dayId));
   document.getElementById('mini-n').textContent = d.workoutState.dayName;
   document.getElementById('mini-s').textContent = d.workoutState.backlogDate
     ? 'Nachtrag pausiert'
-    : `Pausiert · ${Math.floor(d.timerSeconds / 60)}:${String(d.timerSeconds % 60).padStart(2, '0')}`;
+    : `Pausiert bei ${Math.floor(d.timerSeconds / 60)}:${String(d.timerSeconds % 60).padStart(2, '0')} min`;
 }
 
 // IDs, die im pausierten Training stecken: der Tag und seine Module
@@ -4014,46 +3599,36 @@ function finishWorkout() {
 // Übung das schwerste Gewicht groß rechts, darunter eine Zeile mit den Wdh
 // ("3 × 12" oder "12 · 12 · 10"). Keine Set-Kästchen, die füllten nur auf.
 
-function sxHTML(name, e, def, glass = true) {
-  const g = glass ? 'gcard ' : '';
+// LL-95: an exercise is a row in the one card of the training, not a card of
+// its own, and the whole screen carries the rail of its day in the header.
+function sessRowHTML(name, e, def, cls) {
   const sets = e ? doneSets(e.sets) : [];
-  if (!sets.length) return `<div class="${g}sx none"><div class="sx-h"><span class="sx-n">${escHTML(name)}</span></div>
-    <div class="sx-t">Noch nicht trainiert${def ? ` · Ziel ${def.sets}×${def.targetReps}` : ''}</div></div>`;
+  if (!sets.length) return `<div class="r none${cls}"><div class="r-n">${escHTML(name)}<small>Noch nicht trainiert${def ? ` · Ziel ${def.sets}×${escHTML(def.targetReps)}` : ''}</small></div></div>`;
   const reps = sets.map(s => +s.reps);
   const top = Math.max(...sets.map(s => +s.weight || 0));
   const line = new Set(reps).size === 1 ? `${reps.length} × ${reps[0]}` : reps.join(' · ');
-  return `<div class="${g}sx">
-    <div class="sx-h"><span class="sx-n">${escHTML(name)}</span><span class="sx-w">${top ? `${fmtN(top)}<small>kg</small>` : '<small>Eigengewicht</small>'}</span></div>
-    <div class="sx-t">${line} Wdh</div>
-  </div>`;
+  return `<div class="r${cls}"><div class="r-n">${escHTML(name)}<small>${line} Wdh</small></div>
+    <div class="r-v">${top ? `${fmtN(top)}<i class="unit">kg</i>` : '<i class="unit">Eigengewicht</i>'}</div></div>`;
 }
 
-// items: [{ name, ss, e, def }]. Supersets als ein Block, wie im Training.
-function sessionBodyHTML(session, items, color) {
-  let html = '';
-  items.forEach((it, i) => {
-    if (it.ss && i > 0 && items[i - 1].ss === it.ss) return;
-    if (it.ss) {
-      const grp = [];
-      for (let j = i; j < items.length && items[j].ss === it.ss; j++) grp.push(items[j]);
-      html += `<div class="gcard sx-ss"><span class="ss-tag">Superset</span>${grp.map(o => sxHTML(o.name, o.e, o.def, false)).join('')}</div>`;
-    } else html += sxHTML(it.name, it.e, it.def);
-  });
-  if (!session) return html;
-  const done = session.exercises.filter(e => doneSets(e.sets).length);
-  const sets = done.reduce((a, e) => a + doneSets(e.sets).length, 0);
-  return `
-    <div class="gcard sum" style="--day-color:${color}">
-      <div><div class="sum-v">${done.length}</div><div class="sum-l">Übungen</div></div>
-      <div><div class="sum-v">${sets}</div><div class="sum-l">Sets</div></div>
-      <div><div class="sum-v">${fmtN(Math.round(calcSessionVol(session)))}</div><div class="sum-l">kg gesamt</div></div>
-    </div>${html}`;
+// The figures bar: always the same, always inside a card. a: [[value, unit, label]]
+const figsHTML = a => `<div class="figs">${a.map(([v, u, l]) => `<div><b>${v}${u ? `<i class="unit">${u}</i>` : ''}</b><span>${l}</span></div>`).join('')}</div>`;
+
+// items: [{ name, ss, e, def }]. Supersets carry the same bracket as in every list.
+function sessionBodyHTML(session, items) {
+  const rows = items.map((it, i) => sessRowHTML(it.name, it.e, it.def, ssCls(items, i))).join('');
+  if (!session) return `<div class="card list"><div class="rows">${rows}</div></div>`;
+  const sets = session.exercises.reduce((a, e) => a + doneSets(e.sets).length, 0);
+  const min = Math.floor((session.duration || 0) / 60);
+  // No duration was measured for a training that was added for a past day.
+  const figs = [[sets, '', 'Sets']];
+  if (min) figs.push([min, 'min', 'Dauer']);
+  figs.push([fmtN(Math.round(calcSessionVol(session))), 'kg', 'Volumen']);
+  return `<div class="card">${figsHTML(figs)}<div class="rows">${rows}</div></div>`;
 }
 
 function sessionSubText(session, prefix) {
-  const date = new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
-  const min = Math.floor((session.duration || 0) / 60);
-  return prefix + date + (min ? ` · ${min} min` : '');
+  return prefix + new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 // Aus "Tage": die letzte Session dieses Tages, entlang der Übungen im Plan.
@@ -4072,9 +3647,10 @@ function previewDay(dayId) {
   });
   // In der Session, aber nicht mehr im Plan: trotzdem zeigen, gehört zum Tag
   if (last) last.exercises.forEach(e => { if (!used.has(e) && doneSets(e.sets).length) items.push({ name: e.name, ss: e.ss || null, e, def: null }); });
+  document.getElementById('screen-day-preview').style.setProperty('--day', getDayColor(dayId));
   document.getElementById('preview-title').textContent = day.name;
   document.getElementById('preview-sub').textContent = last ? sessionSubText(last, 'Zuletzt ') : 'Erstes Mal';
-  document.getElementById('preview-body').innerHTML = sessionBodyHTML(last, items, getDayColor(dayId));
+  document.getElementById('preview-body').innerHTML = sessionBodyHTML(last, items);
   showScreen('screen-day-preview');
 }
 
@@ -4083,9 +3659,10 @@ function openSession(sessionId) {
   const s = db.history.find(h => String(h.id) === String(sessionId));
   if (!s) return;
   const items = s.exercises.filter(e => doneSets(e.sets).length).map(e => ({ name: e.name, ss: e.ss || null, e, def: null }));
+  document.getElementById('screen-session').style.setProperty('--day', getDayColor(s.dayId));
   document.getElementById('session-title').textContent = s.dayName;
   document.getElementById('session-sub').textContent = sessionSubText(s, '');
-  document.getElementById('session-body').innerHTML = sessionBodyHTML(s, items, getDayColor(s.dayId));
+  document.getElementById('session-body').innerHTML = sessionBodyHTML(s, items);
   openSub('screen-session');
 }
 
@@ -5571,7 +5148,6 @@ const PROG_DAYS = 28;      // Progression und PR-Zähler: 4 Wochen
 const fmtN = n => (Math.round(n * 100) / 100).toLocaleString('de');
 const fmtD = t => new Date(t).toLocaleDateString('de-AT', { day: 'numeric', month: 'short' });
 const fmtTop = x => x.w ? `${fmtN(x.w)} kg × ${x.r}` : `${x.r} Wdh`;
-const CHEV_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
 // Fortschritt = mehr Gewicht, oder gleiches Gewicht mit mehr Wdh (Leo: "beides")
 const cmpSet = (a, b) => a.w !== b.w ? a.w - b.w : a.r - b.r;
 const DIR_C = { up: 'var(--green)', eq: '#8b948a', dn: 'var(--red)' };
@@ -5701,12 +5277,6 @@ function recentTrainingCount() { return konsWeeks(1)[0].n; }
 
 // Header über dem Wochenstreifen auf Start (Leo: das Label war überflüssig,
 // "3 / 5 Trainings" bleibt als Konsistenz-Orientierung)
-function weekHeadHTML() {
-  if (!db.plan.days.length) return '';
-  return `<div class="week-h" onclick="goKons()" role="button" aria-label="Konsistenz öffnen">
-    <span class="more"><b>${recentTrainingCount()}</b>/ ${weekTarget()} Trainings${CHEV_SVG}</span></div>`;
-}
-
 // ── Statistik-Screen ──
 function renderStats() {
   const body = document.getElementById('analytics-body');
@@ -5740,12 +5310,12 @@ function renderStats() {
 
   body.innerHTML = `
     <div class="gcard st" onclick="openProg()">
-      <div class="st-h"><span class="sec-l">Progression</span><span class="more">4 Wochen${CHEV_SVG}</span></div>
+      <div class="st-h"><span class="sec-l">Progression</span><span class="more">4 Wochen ${I.right}</span></div>
       ${progCard}
     </div>
 
     <div class="gcard st" onclick="openPRs()">
-      <div class="st-h"><span class="sec-l">PRs · Max. Gewicht</span><span class="more">Alle${CHEV_SVG}</span></div>
+      <div class="st-h"><span class="sec-l">PRs · Max. Gewicht</span><span class="more">Alle ${I.right}</span></div>
       <div class="big"><b>${evs.length}</b><span>neue PRs<br>in 4 Wochen</span></div>
       ${evs.length ? `<div class="mrows">${evs.slice(0, 3).map(e => `
         <div class="mrow"><div class="mrow-n">${exLabel(e.ex)}${exSub(e.ex, `${fmtD(e.t)} · +${fmtN(e.d)} kg`)}</div><div class="mrow-v">${fmtN(e.w)}<small>kg</small></div></div>`).join('')}
@@ -5753,7 +5323,7 @@ function renderStats() {
     </div>
 
     ${T ? `<div class="gcard st" onclick="openKons()">
-      <div class="st-h"><span class="sec-l">Konsistenz</span><span class="more">${counts.length} Woche${counts.length === 1 ? '' : 'n'}${CHEV_SVG}</span></div>
+      <div class="st-h"><span class="sec-l">Konsistenz</span><span class="more">${counts.length} Woche${counts.length === 1 ? '' : 'n'} ${I.right}</span></div>
       <div class="big"><b>${now}<i>/${T}</i></b><span>Trainings in den<br>letzten 7 Tagen</span></div>
       <div class="bars">
         ${counts.map((c, i) => `<i class="${c >= T ? 'full' : ''}${i === counts.length - 1 ? ' cur' : ''}" style="height:${Math.max(4, c / max * 100)}%"></i>`).join('')}
@@ -5842,7 +5412,7 @@ function openStatEx(id) {
     </div>
     ${bw ? '' : `<div class="gcard kv"><span>Bestwert</span><span><b>${fmtN(max)} kg</b> · ${fmtD(prT)}</span></div>`}
     <div class="grp-h"><span class="sec-l">${ex.s.length > 10 ? 'Letzte 10 Sessions' : 'Sessions'}</span></div>
-    ${recent.map(x => sxHTML(fmtD(x.t), x.e)).join('')}`;
+    <div class="card list"><div class="rows">${recent.map(x => sessRowHTML(fmtD(x.t), x.e, null, '')).join('')}</div></div>`;
   openSub('screen-stat-ex');
 }
 
@@ -5915,18 +5485,15 @@ function goKons() {
 
 // Home erst zeigen, wenn Archivo geladen ist. Die Schrift hat
 // font-display:block, bis sie da ist, wird mit den Maßen der Ersatzschrift
-// gelayoutet. fitFocusPreview hat also mit falschen Höhen eingepasst, nach
-// dem Laden sprang die Karte (Zittern beim Öffnen, Leo 2026-12-05). Jetzt:
-// unsichtbar rendern, nach dem Laden einpassen, einblenden. Spätestens nach
-// 800 ms wird eingeblendet, damit Home nie hängen bleibt.
+// gelayoutet, nach dem Laden sprang der Inhalt (Zittern beim Öffnen, Leo
+// 2026-12-05). Jetzt: unsichtbar rendern, nach dem Laden einblenden.
+// Spätestens nach 800 ms wird eingeblendet, damit Home nie hängen bleibt.
 document.body.classList.add('boot');
 (function bootHome() {
   let shown = false;
   const show = () => {
     if (shown) return;
     shown = true;
-    homeFitSize = innerWidth + 'x' + innerHeight;
-    refitHome();
     document.body.classList.remove('boot');
   };
   const fontsLoaded = document.fonts

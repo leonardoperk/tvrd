@@ -212,6 +212,15 @@ function question(page) {
   return page.locator('#modal-confirm.on');
 }
 
+/**
+ * Waits until nothing inside an element moves or grows any more. A size read
+ * while a sheet or the question still opens is a size of the transition.
+ * @param {import('@playwright/test').Locator} el
+ */
+function settled(el) {
+  return el.evaluate(node => Promise.all(node.getAnimations({ subtree: true }).map(a => a.finished)));
+}
+
 /** The sheet that is open. @param {import('@playwright/test').Page} page */
 function sheet(page) {
   return page.locator('.sheet-ov.on .sheet');
@@ -774,7 +783,7 @@ module.exports = {
   cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
-  resumeTraining, question, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
+  resumeTraining, question, settled, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
   addDay, editDay, deleteDay, openPlanList, planRow,
   LAST_SATURDAY, dateTexts, stripCell, stripCellEmpty, restColour, openBacklog, konsCell, konsRestColour,
   openDay, openPlanDay, exRows, exRow, exList, exNames, editExercise, openAddExercise, pickRows, openNewExercise,

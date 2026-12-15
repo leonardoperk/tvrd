@@ -301,6 +301,8 @@ test.describe('The app asks only where something is lost', () => {
     await expect(answers).toHaveCount(2);
     const [keep, del] = [answers.nth(0), answers.nth(1)];
     await expect(del).toHaveText('Löschen');
+    // the question opens with a short scale: measure once it stands
+    await h.settled(h.question(page));
     const [a, b] = [await keep.boundingBox(), await del.boundingBox()];
     expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
     expect(a.height).toBe(b.height);

@@ -32,6 +32,8 @@ test.describe('A past day is added in one step', () => {
     await expect(dayRows(page)).toHaveText(['A', 'B', 'C']);
     for (const i of [0, 1, 2]) expect(await h.railColour(dayRows(page).nth(i))).toBe(await h.poolColour(page, i + 1));
     await expect(rest(page)).toBeVisible();
+    // the sheet slides up: compare positions once it stands
+    await h.settled(h.sheet(page));
     const [last, below] = [await dayRows(page).nth(2).boundingBox(), await rest(page).boundingBox()];
     expect(below.y).toBeGreaterThanOrEqual(last.y + last.height);
   });

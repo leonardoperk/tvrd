@@ -412,6 +412,10 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .hfoot { position: absolute; left: 16px; right: 16px; bottom: 90px; z-index: 4; }
 .hfoot .sub { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; font-size: var(--fs-sm); color: var(--text-dim); }
 .hfoot .sub.act { font-weight: var(--w-ui); }
+/* After "Aktive Erholung" today the status line stands in place of the action. */
+.hfoot .sub.rested { display: none; }
+.phone[data-rest][data-home="idle"] .hfoot .sub.rested { display: flex; }
+.phone[data-rest][data-home="idle"] .hfoot .sub.act { display: none; }
 
 /* ═══ TAGE ═══
    Only what is needed to choose a day: name, how long ago, recommended.
@@ -785,6 +789,9 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .inp::placeholder { color: var(--text-muted); }
 /* The focused field is "active": the same light state as tab and filter */
 .inp:focus { border-color: var(--on-bd); background: var(--on-bg); }
+.inp-2 { display: flex; align-items: center; gap: 6px; }
+.inp-2 .inp { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; text-align: center; }
+.inp-2 span { font-size: var(--fs-xs); color: var(--text-muted); }
 .inp-u { position: relative; }
 .inp-u .inp { padding-right: 34px; }
 .inp-u .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); margin: 0; }
@@ -998,7 +1005,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
       <button class="btn-p" data-when="idle" onclick="startWorkout()">Training starten</button>
       <button class="btn-p" data-when="done" onclick="toast('Demo: nur für Schulter &amp; Arme ist ein Training hinterlegt')">Training starten</button>
       <button class="btn-p" data-when="empty" onclick="toggleEmpty(); go('plan')">Plan anlegen</button>
-      <button class="sub act" data-when="idle" onclick="toast('Aktive Erholung eingetragen')">Aktive Erholung</button>
+      <button class="sub act" data-when="idle" onclick="logRest()">Aktive Erholung</button>
+      <div class="sub rested" data-when="idle"><i class="cell sm rest"></i>Aktive Erholung heute geloggt</div>
       <div class="sub" data-when="done"><i class="cell sm" style="--c:var(--d-3)"></i>Heute trainiert: Schulter &amp; Arme</div>
       <div class="sub" data-when="empty"></div>
     </div>
@@ -1395,6 +1403,14 @@ function renderHome() {
   $('home-ago-s').textContent = 'Zuletzt ' + rel(lastOf('S'));
   $('home-ago-r').textContent = 'Zuletzt ' + rel(lastOf('R'));
 }
+// "Aktive Erholung" on Start logs at once and can be taken back (Leo
+// 2026-12-15: "sofort loggen, brauchen dann allerdings auch weg zum rückgängig
+// machen"). The app asked "Aktive Erholung loggen?" before and had no way back.
+function logRest() {
+  const c = CAL[CAL.length - 1], before = c.k;
+  c.k = 'r'; phone.dataset.rest = '1'; renderHome();
+  toast('Aktive Erholung geloggt', () => { c.k = before; delete phone.dataset.rest; renderHome(); });
+}
 function setHome(state) {
   phone.dataset.home = state;
   document.querySelector('.dev button[onclick^="toggleEmpty"]').classList.toggle('on', state === 'empty');
@@ -1784,6 +1800,33 @@ function pick(row, on) {
 const exFld = (id, label, val, unit, mode, ph) => `<div class="fld"><label class="eb" for="${id}">${label}</label>` +
   (unit ? `<div class="inp-u"><input class="inp" id="${id}" value="${esc(val)}" inputmode="${mode}"${ph ? ` placeholder="${ph}"` : ''} autocomplete="off"><i class="unit">${unit}</i></div>`
         : `<input class="inp" id="${id}" value="${esc(val)}"${mode ? ` inputmode="${mode}"` : ''}${ph ? ` placeholder="${ph}"` : ''} autocomplete="off">`) + '</div>';
+// Target reps are two number fields, "von" and an optional "bis" that has to
+// be greater (Leo 2026-12-15: "nur zahlen sind als eingabe erlaubt und korrekt
+// bis muss größer sein als von"). As in the app.
+const repsFld = (p, val, ph) => {
+  const [a, b] = String(val || '').split('-'), [pa, pb] = (ph || '-').split('-');
+  const inp = (id, v, h, l) => `<input class="inp" id="${id}" value="${esc(v || '')}" inputmode="numeric" placeholder="${h}" aria-label="${l}" autocomplete="off">`;
+  return `<div class="fld"><label class="eb" for="${p}-reps">Ziel Wdh</label><div class="inp-2">` +
+    inp(p + '-reps', a, pa, 'Ziel Wdh von') + '<span>bis</span>' + inp(p + '-reps2', b, pb, 'Ziel Wdh bis') + '</div></div>';
+};
+const repsHint = p => `<div class="sheet-note" id="${p}-hint" hidden>Wdh bis muss größer sein als von.</div>`;
+// The rules of an exercise sheet: number fields take digits only, and saving
+// waits until name, sets and "von" are filled and "bis", if given, is greater
+// than "von". Returns a reader for the target reps ("8-10" or "10").
+function exRules(p) {
+  const ok = $(p + '-ok'), hint = $(p + '-hint'), r1 = $(p + '-reps'), r2 = $(p + '-reps2');
+  const req = [p + '-name', p + '-sets', p + '-reps'].map($).filter(Boolean);   // a superset has no Sets field per exercise
+  const check = () => {
+    const a = parseInt(r1.value), b = parseInt(r2.value), bad = b >= 0 && b <= a;
+    hint.hidden = !bad;
+    ok.disabled = bad || !(a > 0) || req.some(x => !x.value.trim());
+  };
+  [p + '-sets', p + '-reps', p + '-reps2', p + '-rest'].map($).filter(Boolean)
+    .forEach(f => f.addEventListener('input', () => { f.value = f.value.replace(/\D/g, ''); }));
+  [...req, r2].forEach(f => f.addEventListener('input', check));
+  check();
+  return () => r2.value.trim() ? `${r1.value.trim()}-${r2.value.trim()}` : r1.value.trim();
+}
 function openExEdit(row) {
   const d = row.dataset, inSS = !row.classList.contains('solo');
   const fld = exFld;
@@ -1793,18 +1836,18 @@ function openExEdit(row) {
   setSheet(`<div class="sheet-t">Übung bearbeiten</div>
     ${d.shared ? `<div class="sheet-s">Liegt in ${d.shared} Tagen.</div>` : ''}
     ${fld('xe-name', 'Name', d.name)}
-    <div class="frow">${inSS ? '' : fld('xe-sets', 'Sets', d.sets, '', 'numeric')}${fld('xe-reps', 'Ziel Wdh', d.reps)}</div>
+    <div class="frow">${inSS ? '' : fld('xe-sets', 'Sets', d.sets, '', 'numeric')}${repsFld('xe', d.reps)}</div>
+    ${repsHint('xe')}
     <div class="frow">${fld('xe-step', 'Gewicht-Schritt', d.step || '2,5', 'kg', 'decimal')}${inSS ? '' : fld('xe-rest', 'Pause', d.rest, 's', 'numeric')}</div>
     ${inSS ? '<div class="sheet-note">Sets und Pause gelten für das ganze Superset.</div>' : ''}
     <div class="sheet-btns"><button class="btn-t alert" id="xe-del">Entfernen</button><button class="btn-p" id="xe-ok">Speichern</button></div>`, PDAY_C);
   $('xe-del').onclick = () => { closeSheet(); removeEx(row); };
   // The same required fields as in "Neue Übung": saving waits for them.
-  const req = ['xe-name', 'xe-sets', 'xe-reps'].map($).filter(Boolean);
-  req.forEach(f => { f.oninput = () => { $('xe-ok').disabled = req.some(x => !x.value.trim()); }; });
+  const reps = exRules('xe');
   $('xe-ok').onclick = () => {
     const name = $('xe-name').value.trim();
     if ($('xe-ok').disabled) return;
-    const next = { name, reps: $('xe-reps').value.trim(), step: $('xe-step').value.trim() };
+    const next = { name, reps: reps(), step: $('xe-step').value.trim() };
     if (!inSS) { next.sets = Math.max(1, parseInt($('xe-sets').value) || +d.sets); next.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
     const apply = msg => { Object.assign(d, next); renderRow(row); paintDayMeta(); closeSheet(); toast(msg); };
     // A new name alone is the same exercise and never asks (rule of the app).
@@ -1896,17 +1939,17 @@ function openPicker(box) {
 function openExNew(box) {
   setSheet(`${navTitle('Neue Übung')}
     ${exFld('xn-name', 'Name', '', '', '', 'z.B. Incline DB Press')}
-    <div class="frow">${box ? '' : exFld('xn-sets', 'Sets', '', '', 'numeric', '4')}${exFld('xn-reps', 'Ziel Wdh', '', '', '', '10-12')}</div>
+    <div class="frow">${box ? '' : exFld('xn-sets', 'Sets', '', '', 'numeric', '4')}${repsFld('xn', '', '10-12')}</div>
+    ${repsHint('xn')}
     <div class="frow">${exFld('xn-step', 'Gewicht-Schritt', '', 'kg', 'decimal', '2,5')}${box ? '' : exFld('xn-rest', 'Pause', '', 's', 'numeric', '90')}</div>
     <div class="sheet-btns"><button class="btn-p" id="xn-ok" disabled>Speichern</button></div>`, PDAY_C);
   const name = $('xn-name'), ok = $('xn-ok');
-  const req = ['xn-name', 'xn-sets', 'xn-reps'].map($).filter(Boolean);   // a superset has no Sets field per exercise
-  req.forEach(f => { f.oninput = () => { ok.disabled = req.some(x => !x.value.trim()); }; });
+  const reps = exRules('xn');
   sheet.onclick = e => {
     if (e.target.closest('#pl-back')) return openPicker(box);
     if (!e.target.closest('#xn-ok') || ok.disabled) return;
     const v = id => $(id) ? $(id).value.trim() : '';
-    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 1, reps: v('xn-reps'), rest: parseInt(v('xn-rest')) || 90 }, box);
+    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 1, reps: reps(), rest: parseInt(v('xn-rest')) || 90 }, box);
     if (box) return openEdit(box);
     closeSheet();
     toast('Übung angelegt');

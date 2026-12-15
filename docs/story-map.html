@@ -215,7 +215,7 @@
       <div class="sub-story-text">"I want to configure a day: add exercises, name it, tweak the details."</div>
       <div class="fc built">Create / rename / delete training day</div>
       <div class="fc built">Add exercise with sets, target reps, weight step &amp; rest duration</div>
-      <div class="fc built">Edit or remove any exercise. Removing it from a day keeps its history</div>
+      <div class="fc built">Tap an exercise to edit or remove it. Removing it from a day keeps its history and can be undone right away</div>
       <div class="fc built">Drag to reorder exercises within a day (a superset moves as one block, its exercises reorder only inside it)</div>
       <div class="fc built">Press and hold a day to move it in the plan. The suggested next day and the statistics follow the new order at once</div>
       <div class="fc built">A day keeps its colour wherever it moves. A plan holds at most 7 days: a week is one cycle</div>
@@ -224,15 +224,15 @@
     <div class="sub-block">
       <div class="sub-story-text">"I want to reuse an exercise in another day without typing it in again."</div>
       <div class="fc built">Exercises are modules: a searchable picker adds an existing one to another day, history stays shared</div>
-      <div class="fc built">↔ marks a module used in several days. Changing its sets, reps, step or rest asks: everywhere, or its own exercise here</div>
+      <div class="fc built">An exercise used in several days says so when you open it. Changing its sets, reps, step or rest asks: everywhere, or its own exercise here</div>
       <div class="fc built">A pure rename applies everywhere and never splits the history</div>
     </div>
 
     <div class="sub-block">
       <div class="sub-story-text">"I want to pair exercises I do back to back, without rest in between."</div>
       <div class="fc built">Create a superset: long-press an exercise's drag handle, pick 2 or more. Differing sets or rest are asked once, bundled</div>
-      <div class="fc built">Superset is its own module: reusable across days (↔), fork question when edited while shared</div>
-      <div class="fc built">Superset shows as a box in the plan: tap to edit, add/remove exercises, dissolve</div>
+      <div class="fc built">Superset is its own module: reusable across days, fork question when edited while shared</div>
+      <div class="fc built">Superset shows as one bracketed block in the plan: tap to edit, add/remove exercises, dissolve</div>
     </div>
 
     <div class="sub-block">
@@ -261,15 +261,14 @@
       <div class="fc built">Focus View (Home): shows the next suggested day directly, no picking required</div>
       <div class="fc built">Suggestion is self-healing: recomputed from whichever day was actually last trained, no manual reset</div>
       <div class="fc built">Direct "Training starten" from Focus View, skips the preview screen entirely</div>
-      <div class="fc built">Day's exercises on home: at least three visible, more if the screen has room, the rest behind a toggle. A superset is one line</div>
+      <div class="fc built">Day's exercises on home in one list, a long one scrolls in place. A bracket joins the exercises of a superset</div>
       <div class="fc built">Rolling 7-day activity strip, colored by training day type, always filled (never blank at week start)</div>
-      <div class="fc built">Today's status on home: "trained" or "active rest logged" chip when applicable</div>
-      <div class="fc built">Nudge on home after 3 or more days without training</div>
+      <div class="fc built">Today's status on home: a quiet line says "trained" or "active rest logged" when applicable</div>
     </div>
 
     <div class="sub-block">
       <div class="sub-story-text">"If I want to see everything or train something different, that should be one tap away."</div>
-      <div class="fc built">Overview screen ("Alle Tage"): last volume, trend, 4-week activity dots, "Empfohlen" tag</div>
+      <div class="fc built">Tage tab: every day with its name and when it was last trained, the suggested one marked "Empfohlen"</div>
       <div class="fc built">Day preview (exercise list + last weights) shown when manually picking a day</div>
       <div class="fc design" data-pain="0" data-short="Reminders"><span class="tag">By design</span>Training reminders / push notifications. The app doesn't nag, I open it when I train</div>
     </div>
@@ -284,12 +283,12 @@
       <div class="sub-story-text">"I want to pick up where I left off if I had to stop mid-session."</div>
       <div class="fc built">Draft-resume takes priority on Focus View whenever an interrupted workout exists</div>
       <div class="fc built">Resume restores timer + all entered values</div>
-      <div class="fc built">Discard by opening the draft and cancelling it, no separate button</div>
+      <div class="fc built">Discard by opening the draft and tapping "Verwerfen", no separate button</div>
     </div>
 
     <div class="sub-block">
       <div class="sub-story-text">"Some days I'm not training. I still want that to count without pretending it was a workout."</div>
-      <div class="fc built">Active Rest: log today as recovery from Focus View. Shows in the week strip and the heatmap, never counts as a training, stays out of PRs and progression</div>
+      <div class="fc built">Active Rest: one tap on Focus View logs today as recovery, and it can be undone right away. Shows in the week strip and the heatmap, never counts as a training, stays out of PRs and progression</div>
     </div>
   </div>
 
@@ -318,7 +317,7 @@
     <div class="sub-block">
       <div class="sub-story-text">"I want to rest between sets without losing my phone or my train of thought."</div>
       <div class="fc built">One rest rail per exercise, along the right side of its sets. One tap starts the rest, the rail empties like an hourglass. Duration configurable per exercise</div>
-      <div class="fc built">Remaining rest also sits in the header. Tap the rail or the header to stop early. At zero: vibration, the rail flashes red</div>
+      <div class="fc built">Remaining rest also sits in the header. Tap the rail or the header to stop early. At zero: vibration, the rail turns red</div>
       <div class="fc built">No rest timer when backfilling a past day</div>
       <div class="fc built">Screen stays awake during the workout (Wake Lock, re-engages after backgrounding)</div>
     </div>
@@ -331,7 +330,7 @@
 
     <div class="sub-block">
       <div class="sub-story-text">"I want to know instantly when I hit a personal record."</div>
-      <div class="fc built">⚡ Weight PR badge on set (debounced, auto-removes)</div>
+      <div class="fc built">A new max weight is marked "PR" on the set, once per exercise</div>
     </div>
 
     <div class="sub-block">
@@ -356,7 +355,7 @@
 
     <div class="sub-block">
       <div class="sub-story-text">"I want to see the key numbers (time, volume, sets) in one clean view."</div>
-      <div class="fc built">Summary card: sets, duration, exercises, total volume</div>
+      <div class="fc built">Summary: sets, duration, total volume, and the new max weights of this training</div>
       <div class="fc built">Uncommitted sets filtered out, only real work is counted</div>
     </div>
 

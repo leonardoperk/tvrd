@@ -1557,9 +1557,12 @@ function openBacklog(t) {
     <div class="sheet-stack"><button class="btn-t" id="bl-rest">Aktive Erholung</button></div>`);
   sheet.onclick = e => {
     if (e.target.closest('#bl-rest')) {
-      CAL.find(c => c.t === t).k = 'r';
+      // The same way back as on Start (Leo 2026-12-15: "bitte dort denselben
+      // weg zurück einbauen").
+      const c = CAL.find(c => c.t === t), before = c.k;
+      c.k = 'r';
       closeSheet(); renderHome();
-      return toast('Aktive Erholung nachgetragen');
+      return toast('Aktive Erholung nachgetragen', () => { c.k = before; renderHome(); });
     }
     const row = e.target.closest('.r[data-k]');
     if (!row) return;

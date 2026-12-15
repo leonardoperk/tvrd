@@ -164,3 +164,24 @@ test.describe('The finish screen lists new maximum weights', () => {
     await expect(page.locator('#prs-body')).not.toContainText('+');
   });
 });
+
+test.describe('A training added for a past day shows no duration', () => {
+  test('Finish screen of an added training has two figures', async ({ page }) => {
+    const five = (kg) => [1, 2, 3, 4, 5].map(() => [kg, 10]);
+    await h.openWith(page, h.makeDb({
+      days: [{ name: 'A', exercises: ['X', 'Y'] }],
+      exercises: { X: { sets: 5 }, Y: { sets: 5 } },
+      history: [{ day: 'A', daysAgo: 9, sets: { X: five(20), Y: five(15) } }],
+    }));
+    await h.openBacklog(page, h.LAST_SATURDAY);
+    await h.sheet(page).locator('.rows .r', { hasText: 'A' }).tap();
+    await expect(h.loggedSets(page)).toHaveCount(10);
+    await h.finishTraining(page);
+    await expect(finish(page)).toContainText((await h.dateTexts(page, h.LAST_SATURDAY)).long);
+    expect(await figure(page, 'Sets')).toBe('10');
+    expect(await figure(page, 'Volumen')).toBe('1.750 kg');
+    expect(await figure(page, 'Dauer')).toBeNull();
+    await expect(finish(page)).not.toContainText('Dauer');
+    await expect(finish(page)).not.toContainText('min');
+  });
+});

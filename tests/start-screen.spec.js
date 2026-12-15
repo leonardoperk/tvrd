@@ -98,3 +98,55 @@ test.describe('Start without a plan', () => {
     await expect(page.locator('#screen-plan')).toHaveClass(/active/);
   });
 });
+
+const restAction = page => home(page).getByText('Aktive Erholung', { exact: true });
+const bNext = { days: ['A', 'B', 'C'], history: [{ day: 'A', daysAgo: 2 }, { day: 'C', daysAgo: 9 }] };
+
+test.describe('Aktive Erholung is logged at once and can be taken back', () => {
+  test('Aktive Erholung is logged without a question', async ({ page }) => {
+    await h.openWith(page, h.makeDb(bNext));
+    await expect(home(page).locator('.h-name')).toHaveText('B');
+    expect(await h.stripCellEmpty(page, 0)).toBe(true);
+    await restAction(page).tap();
+    await expect(h.question(page)).toHaveCount(0);
+    await expect(h.message(page)).toContainText('Aktive Erholung geloggt');
+    await expect(h.message(page).getByText('Rückgängig', { exact: true })).toBeVisible();
+    expect(await h.stripCellEmpty(page, 0)).toBe(false);
+    expect(await h.cellColour(h.stripCell(page, 0))).toBe(await h.restColour(page));
+  });
+
+  test('Start says that today is a rest day', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ ...bNext, history: [...bNext.history, { rest: true, daysAgo: 0 }] }));
+    await expect(home(page).getByText('Aktive Erholung heute geloggt', { exact: true })).toBeVisible();
+    await expect(restAction(page)).toHaveCount(0);
+    await expect(home(page).locator('button', { hasText: 'Aktive Erholung' })).toHaveCount(0);
+    await expect(home(page).locator('.h-name')).toHaveText('B');
+    await expect(home(page).getByText('Training starten', { exact: true })).toBeVisible();
+  });
+
+  test('Rückgängig removes the rest day', async ({ page }) => {
+    await h.openWith(page, h.makeDb(bNext));
+    await restAction(page).tap();
+    await expect(home(page).getByText('Aktive Erholung heute geloggt', { exact: true })).toBeVisible();
+    await h.message(page).getByText('Rückgängig', { exact: true }).tap();
+    await expect(restAction(page)).toBeVisible();
+    await expect(home(page)).not.toContainText('heute geloggt');
+    expect(await h.stripCellEmpty(page, 0)).toBe(true);
+    await h.openKonsistenz(page);
+    // no entry: today looks like yesterday, which is empty as well
+    expect(await h.cellColour(h.konsCell(page, 0))).toBe(await h.cellColour(h.konsCell(page, 1)));
+    expect(await h.konsRestColour(page)).toBeNull();
+  });
+
+  test('Rest day stays after the message is gone', async ({ page }) => {
+    await h.openWith(page, h.makeDb(bNext));
+    await restAction(page).tap();
+    await expect(h.message(page)).toContainText('Aktive Erholung geloggt');
+    await expect(h.message(page)).toHaveCount(0, { timeout: 8000 });
+    await h.openKonsistenz(page);
+    const colour = await h.konsRestColour(page);
+    expect(colour).not.toBeNull();
+    expect(await h.cellColour(h.konsCell(page, 0))).toBe(colour);
+    expect(await h.cellColour(h.konsCell(page, 1))).not.toBe(colour);
+  });
+});

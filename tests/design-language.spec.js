@@ -292,6 +292,17 @@ test.describe('Texts carry no emojis and no decoration', () => {
     expect(text.toLowerCase()).toContain('training beendet');   // set in capitals
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
+
+  test('Messages carry no check mark', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await h.openBacklog(page, h.LAST_SATURDAY);
+    await h.sheet(page).getByText('Aktive Erholung', { exact: true }).tap();
+    await expect(h.message(page)).toContainText('Aktive Erholung nachgetragen');
+    const text = await h.message(page).innerText();
+    expect(text.replace(/\s+/g, ' ').trim()).toBe('Aktive Erholung nachgetragen Rückgängig');
+    expect(text).not.toMatch(/[✓✔☑✅]|\p{Extended_Pictographic}/u);
+    await expect(h.message(page).locator('svg, img')).toHaveCount(0);
+  });
 });
 
 test.describe('Active states are neutral', () => {

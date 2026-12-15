@@ -247,6 +247,74 @@ function konsToday(page) {
   return page.locator('#kons-body .krow.cur > i').nth(6);
 }
 
+/**
+ * How many days ago "last Saturday" was. The week strip shows today and the
+ * six days before. On a Saturday the last one is no longer in it: the tests
+ * then take the day before yesterday.
+ */
+const LAST_SATURDAY = (new Date().getDay() + 1) % 7 || 2;
+
+/**
+ * A date some days ago as the app writes it: long ("Samstag, 12. Dezember")
+ * and short ("12. Dez.").
+ * @param {import('@playwright/test').Page} page @param {number} ago
+ */
+function dateTexts(page, ago) {
+  return page.evaluate(n => {
+    const d = new Date(); d.setDate(d.getDate() - n);
+    return {
+      long: d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' }),
+      short: d.toLocaleDateString('de-AT', { day: 'numeric', month: 'short' }),
+    };
+  }, ago);
+}
+
+/** The cell of a date in the week strip on Start. @param {import('@playwright/test').Page} page @param {number} ago days ago, 0 is today */
+function stripCell(page, ago) {
+  return page.locator('#screen-home #strip > div').nth(6 - ago).locator('.cell');
+}
+
+/** Whether the cell of a date in the week strip is empty: it offers to add the day. @param {import('@playwright/test').Page} page @param {number} ago */
+async function stripCellEmpty(page, ago) {
+  return (await stripCell(page, ago).getAttribute('aria-label')) === 'Nachtragen';
+}
+
+/** The colour a rest day ("Aktive Erholung") has in the week strip. @param {import('@playwright/test').Page} page */
+function restColour(page) {
+  return page.evaluate(() => {
+    const el = document.createElement('i');
+    el.style.backgroundColor = 'var(--rest)';
+    document.body.appendChild(el);
+    const out = getComputedStyle(el).backgroundColor;
+    el.remove();
+    return out;
+  });
+}
+
+/**
+ * Taps the empty cell of a date in the week strip, which opens "Tag nachtragen".
+ * @param {import('@playwright/test').Page} page @param {number} ago
+ */
+async function openBacklog(page, ago) {
+  await stripCell(page, ago).tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Tag nachtragen');
+}
+
+/** The cell of a date in the current week of "Konsistenz". @param {import('@playwright/test').Page} page @param {number} ago */
+function konsCell(page, ago) {
+  return page.locator('#kons-body .krow.cur > i').nth(6 - ago);
+}
+
+/**
+ * The colour the legend of "Konsistenz" gives "Aktive Erholung", or null when
+ * the legend does not name it.
+ * @param {import('@playwright/test').Page} page
+ */
+async function konsRestColour(page) {
+  const entry = page.locator('#kons-body span', { hasText: 'Aktive Erholung' }).locator('i');
+  return (await entry.count()) ? cellColour(entry.first()) : null;
+}
+
 /** The colour of a training of another plan in strip and weeks. */
 const OTHER_PLAN = 'rgb(163, 170, 161)';
 
@@ -708,6 +776,7 @@ module.exports = {
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
   resumeTraining, question, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
   addDay, editDay, deleteDay, openPlanList, planRow,
+  LAST_SATURDAY, dateTexts, stripCell, stripCellEmpty, restColour, openBacklog, konsCell, konsRestColour,
   openDay, openPlanDay, exRows, exRow, exList, exNames, editExercise, openAddExercise, pickRows, openNewExercise,
   field, repsFields, action, closeSheet, holdGrip, supersetBlock, editSuperset, bracketOf,
   makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

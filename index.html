@@ -290,7 +290,6 @@
   /* Ghost-Buttons im Nachtrag-Modal stehen in einer Spalte. Ohne das erbt der
      Button das flex:1 der Reihen-Variante, flex-basis:0 überschreibt in der
      vertikalen Achse die height und der Button kollabiert auf Zeilenhöhe. */
-  #backlog-body .btn-ghost { flex: 0 0 auto; }
   /* Kurzer Ring, wenn eine Session per Streifen-Klick geöffnet wird. */
   .history-session.session-flash { animation: sessionFlash 1.5s ease; }
   @keyframes sessionFlash {
@@ -1970,11 +1969,11 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-backlog" onclick="closeModalIfBg(event, 'modal-backlog')">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="backlog-title">Tag nachtragen</div>
-    <div style="color:var(--text-muted);font-size:14px;margin-bottom:18px" id="backlog-sub"></div>
+<!-- Tag nachtragen. No day is chosen yet, so the sheet has no rail. Every
+     row carries the rail of its day. Inhalt kommt aus openBacklog(). -->
+<div class="sheet-ov" id="modal-backlog" onclick="closeModalIfBg(event, 'modal-backlog')">
+  <div class="sheet"><i class="dr"></i>
+    <div class="sheet-grab"></div>
     <div id="backlog-body"></div>
   </div>
 </div>
@@ -2663,6 +2662,13 @@ function renderOverview() {
 // trainingsfreier Tag von einem Erholungstag unterscheidbar ist. Leos Zweck:
 // Orientierung für den User im Wochenstreifen und in der Heatmap, keine
 // Analytics und keine Messung der Erholung selbst. Zählt nie als Training.
+//
+// It is logged at once and can be taken back (product owner 2026-12-15:
+// "sofort loggen, brauchen dann allerdings auch weg zum rückgängig machen").
+// The app asked "Aktive Erholung loggen?" before and had no way back. Nothing
+// is lost by logging, so there is no question. The way back is open as long
+// as the message shows, 5 seconds (product owner 2026-12-15: "ja das passt
+// mit den 5 sek").
 function logActiveRest() {
   // Schutz gegen doppelte Einträge, falls die Ansicht veraltet ist.
   if (hasEntryToday()) {
@@ -2670,21 +2676,25 @@ function logActiveRest() {
     showToast('Für heute gibt es schon einen Eintrag');
     return;
   }
-  showConfirm(
-    'Aktive Erholung loggen?',
-    'Heute wird als Erholungstag festgehalten. Er erscheint im Wochenstreifen und in der Heatmap, zählt aber nicht als Training.',
-    () => {
-      db.history.unshift({
-        id: Date.now().toString(), planId: db.plan.id, dayId: null, dayName: 'Aktive Erholung',
-        date: Date.now(), duration: 0, type: 'activeRest', exercises: []
-      });
-      saveDB();
-      closeModal('modal-confirm');
-      renderFocusHome();
-      showToast('Aktive Erholung geloggt ✓');
-    },
-    { yes: 'Loggen' }
-  );
+  addRestEntry(Date.now(), 'Aktive Erholung geloggt');
+}
+
+// Adds a rest day and shows the message with "Rückgängig", which removes
+// exactly this entry again, by its id.
+function addRestEntry(date, msg) {
+  const id = Date.now().toString();
+  db.history.unshift({
+    id, planId: db.plan.id, dayId: null, dayName: 'Aktive Erholung',
+    date, duration: 0, type: 'activeRest', exercises: []
+  });
+  db.history.sort((a, b) => b.date - a.date);   // Verlauf bleibt neueste zuerst
+  saveDB();
+  renderFocusHome();
+  showToast(msg, () => {
+    db.history = db.history.filter(h => h.id !== id);
+    saveDB();
+    renderFocusHome();
+  });
 }
 
 // ─── NACHTRAGEN (BACKLOG) ─────────────────────────────────────────────────────
@@ -2710,43 +2720,32 @@ function backlogDateLabel(ms) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// One step (product owner 2026-12-15: "spare mir gerne den einen tap"). The
+// app asked first "Training nachtragen" or "Aktive Erholung" and then which
+// training. Now the days stand at once, a tap on one opens its training for
+// that date. "Aktive Erholung" is the quiet line under them, as on Start
+// under the main action.
 function openBacklog(ms) {
   if (hasEntryOnDate(ms)) { showToast('Für diesen Tag gibt es schon einen Eintrag'); return; }
   if (!db.plan.days.length) { showToast('Erst einen Plan anlegen'); return; }
   backlogTargetDate = ms;
-  document.getElementById('backlog-title').textContent = 'Tag nachtragen';
-  document.getElementById('backlog-sub').textContent = backlogDateLabel(ms);
   document.getElementById('backlog-body').innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn-primary" style="width:100%" onclick="backlogTrainingPicker()">Training nachtragen</button>
-      <button class="btn-ghost" style="width:100%;height:54px" onclick="backlogRest()">Aktive Erholung</button>
-    </div>`;
+    <div class="sheet-t">Tag nachtragen</div>
+    <div class="sheet-s">${backlogDateLabel(ms)}</div>
+    <div class="rows tap">${db.plan.days.map(d => `
+      <div class="r" onclick="startBacklogWorkout('${d.id}')"><i class="dr" style="--c:${getDayColor(d.id)}"></i><div class="r-n">${escHTML(d.name)}</div></div>`).join('')}
+    </div>
+    <div class="sheet-stack"><button class="btn-t" onclick="backlogRest()">Aktive Erholung</button></div>`;
+  setSheetDay('modal-backlog', null);
   openModal('modal-backlog');
 }
 
+// The same way back as on Start (product owner 2026-12-15: "bitte dort
+// denselben weg zurück einbauen").
 function backlogRest() {
-  if (hasEntryOnDate(backlogTargetDate)) { closeModal('modal-backlog'); showToast('Für diesen Tag gibt es schon einen Eintrag'); return; }
-  db.history.unshift({
-    id: Date.now().toString(), planId: db.plan.id, dayId: null, dayName: 'Aktive Erholung',
-    date: dayNoon(backlogTargetDate), duration: 0, type: 'activeRest', exercises: []
-  });
-  db.history.sort((a, b) => b.date - a.date);   // Verlauf bleibt neueste zuerst
-  saveDB();
   closeModal('modal-backlog');
-  renderFocusHome();
-  showToast('Aktive Erholung nachgetragen ✓');
-}
-
-function backlogTrainingPicker() {
-  document.getElementById('backlog-title').textContent = 'Welches Training?';
-  document.getElementById('backlog-body').innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:8px">
-      ${db.plan.days.map(d => `
-        <button class="btn-ghost" style="width:100%;height:50px;justify-content:flex-start;padding:0 16px" onclick="startBacklogWorkout('${d.id}')">
-          <span style="width:9px;height:9px;border-radius:50%;background:${getDayColor(d.id)};display:inline-block;flex-shrink:0"></span>${d.name}
-        </button>`).join('')}
-    </div>
-    <button class="btn-ghost" style="width:100%;height:44px;margin-top:12px" onclick="openBacklog(backlogTargetDate)">← Zurück</button>`;
+  if (hasEntryOnDate(backlogTargetDate)) { showToast('Für diesen Tag gibt es schon einen Eintrag'); return; }
+  addRestEntry(dayNoon(backlogTargetDate), 'Aktive Erholung nachgetragen');
 }
 
 function startBacklogWorkout(dayId) {
@@ -4939,7 +4938,7 @@ function exportData() {
   a.href = url; a.download = `tvrd_backup_${date}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Backup exportiert ✓');
+  showToast('Backup exportiert');
 }
 
 function importData(input) {

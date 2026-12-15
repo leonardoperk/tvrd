@@ -53,11 +53,11 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 7. Past days and rest
 
-- [ ] 7.1 Make "Tag nachtragen" one step: the sheet lists the training days with their rail and "Aktive Erholung" below, a tap on a day opens its training for that date. Record the product owner's reason of 2026-12-15 as a code comment. Verify with the 4 tests of "A past day is added in one step" and the 2 tests of "Adding a past day while a training is paused".
-- [ ] 7.2 Add "Rückgängig" to the message "Aktive Erholung nachgetragen". Verify with the 3 tests of "A rest day added for a past date can be taken back" and the test "Messages carry no check mark".
-- [ ] 7.3 Log "Aktive Erholung" on Start at once with the message "Aktive Erholung geloggt" and "Rückgängig", and show "Aktive Erholung heute geloggt" in place of the action afterwards. Record the product owner's reason of 2026-12-15 as a code comment. Verify with the 4 tests of "Aktive Erholung is logged at once and can be taken back".
-- [ ] 7.4 Leave out "Dauer" on the finish screen of a training that was started for a past date. Verify with the test of "A training added for a past day shows no duration".
-- [ ] 7.5 Verify by screenshot at 375 px next to the prototype: the sheet "Tag nachtragen", a training for a past date, its finish screen, Start right after "Aktive Erholung" and after the message is gone.
+- [x] 7.1 Make "Tag nachtragen" one step: the sheet lists the training days with their rail and "Aktive Erholung" below, a tap on a day opens its training for that date. Record the product owner's reason of 2026-12-15 as a code comment. Verify with the 4 tests of "A past day is added in one step" and the 2 tests of "Adding a past day while a training is paused".
+- [x] 7.2 Add "Rückgängig" to the message "Aktive Erholung nachgetragen". Verify with the 3 tests of "A rest day added for a past date can be taken back" and the test "Messages carry no check mark".
+- [x] 7.3 Log "Aktive Erholung" on Start at once with the message "Aktive Erholung geloggt" and "Rückgängig", and show "Aktive Erholung heute geloggt" in place of the action afterwards. Record the product owner's reason of 2026-12-15 as a code comment. Verify with the 4 tests of "Aktive Erholung is logged at once and can be taken back".
+- [x] 7.4 Leave out "Dauer" on the finish screen of a training that was started for a past date. Verify with the test of "A training added for a past day shows no duration".
+- [x] 7.5 Verify by screenshot at 375 px next to the prototype: the sheet "Tag nachtragen", a training for a past date, its finish screen, Start right after "Aktive Erholung" and after the message is gone.
 
 ## 8. Statistik
 

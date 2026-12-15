@@ -818,6 +818,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 /* The day of a paused training: its content is locked until the training is
    over (as in the app). The header stays live, the day can still be moved (LL-20). */
 .pday.locked .pday-b { opacity: .55; pointer-events: none; }
+.pday.locked .pday-h button.ibtn { display: none; }   /* no "Tag bearbeiten" either, as in the app */
 .addrow[hidden] { display: none; }
 /* Nachtragen: no pause, so no rail. The right edge equals the left (as in the app). */
 #s-workout.backlog .rail, #s-workout.backlog .sl-p { display: none; }
@@ -1886,7 +1887,9 @@ function openPicker(box) {
 }
 
 // ── Neue Übung: the same fields as "Übung bearbeiten", empty ──
-// The way back leads to the list. Saving waits for a name.
+// The way back leads to the list. Name, Sets and Ziel Wdh are required, as in
+// the app (Leo 2026-12-15: "die drei bleiben pflichtfelder"), so saving waits
+// for them. Step and pause fall back to 2,5 kg and 90 s, as in the app.
 function openExNew(box) {
   setSheet(`${navTitle('Neue Übung')}
     ${exFld('xn-name', 'Name', '', '', '', 'z.B. Incline DB Press')}
@@ -1894,12 +1897,13 @@ function openExNew(box) {
     <div class="frow">${exFld('xn-step', 'Gewicht-Schritt', '', 'kg', 'decimal', '2,5')}${box ? '' : exFld('xn-rest', 'Pause', '', 's', 'numeric', '90')}</div>
     <div class="sheet-btns"><button class="btn-p" id="xn-ok" disabled>Speichern</button></div>`, PDAY_C);
   const name = $('xn-name'), ok = $('xn-ok');
-  name.oninput = () => { ok.disabled = !name.value.trim(); };
+  const req = ['xn-name', 'xn-sets', 'xn-reps'].map($).filter(Boolean);   // a superset has no Sets field per exercise
+  req.forEach(f => { f.oninput = () => { ok.disabled = req.some(x => !x.value.trim()); }; });
   sheet.onclick = e => {
     if (e.target.closest('#pl-back')) return openPicker(box);
     if (!e.target.closest('#xn-ok') || ok.disabled) return;
     const v = id => $(id) ? $(id).value.trim() : '';
-    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 4, reps: v('xn-reps') || '10-12', rest: parseInt(v('xn-rest')) || 90 }, box);
+    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 1, reps: v('xn-reps'), rest: parseInt(v('xn-rest')) || 90 }, box);
     if (box) return openEdit(box);
     closeSheet();
     toast('Übung angelegt');

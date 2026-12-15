@@ -4,8 +4,8 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 1. Test helpers
 
-- [ ] 1.1 Extend `makeDb` in `tests/helpers.js`: exercises with name, sets, target reps, step and pause, an exercise that lies in two days, a superset, history with weights per set, rest days, a paused training with logged sets, a training of another plan. Verify that the 34 existing tests still pass.
-- [ ] 1.2 Add helpers that read what the user sees: the colour of a rail, of a cell and of a button, whether an action is filled, whether an outline is dashed, and the colour of a day from its place in the pool. Verify with one throwaway assertion per helper against the current app, removed again before the commit.
+- [x] 1.1 Extend `makeDb` in `tests/helpers.js`: exercises with name, sets, target reps, step and pause, an exercise that lies in two days, a superset, history with weights per set, rest days, a paused training with logged sets, a training of another plan. Verify that the 34 existing tests still pass.
+- [x] 1.2 Add helpers that read what the user sees: the colour of a rail, of a cell and of a button, whether an action is filled, whether an outline is dashed, and the colour of a day from its place in the pool. Verify with one throwaway assertion per helper against the current app, removed again before the commit.
 
 ## 2. Shared parts
 

@@ -4,11 +4,23 @@ const { expect } = require('@playwright/test');
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * @typedef {{name?: string, sets?: number, reps?: string, step?: number, rest?: number}} ExSpec
+ * An exercise of the catalogue. `reps` is the target ("8-10" or "10"), `rest` the pause in seconds.
+ * @typedef {string | {ss: string[], sets?: number, rest?: number}} DayItem
+ * An entry of a day: the key of an exercise, or a superset of several keys.
+ * @typedef {string | {name: string, color?: number, exercises?: DayItem[]}} DaySpec
+ * A day: its name, or an object. Without `exercises` the day gets one exercise "Übung <name>".
+ */
+
+const exId = key => `ex-${key}`;
+const ssId = keys => `ss-${keys.join('-')}`;
+
+/**
  * One plan in test data. `days` are names ("A") or objects with a name and,
  * for version 4, an explicit colour slot.
  * @param {string} id
  * @param {string} name
- * @param {(string | {name: string, color?: number})[]} days
+ * @param {DaySpec[]} days
  * @param {number} version
  */
 function makePlan(id, name, days, version) {
@@ -16,7 +28,10 @@ function makePlan(id, name, days, version) {
     id, name, createdAt: Date.now() - 100 * DAY_MS,
     days: days.map((d, i) => {
       const day = typeof d === 'string' ? { name: d } : d;
-      const out = { id: `${id}-d${day.name}`, name: day.name, exercises: [`${id}-e${day.name}`] };
+      const exercises = day.exercises
+        ? day.exercises.map(x => typeof x === 'string' ? exId(x) : ssId(x.ss))
+        : [`${id}-e${day.name}`];
+      const out = { id: `${id}-d${day.name}`, name: day.name, exercises };
       // Version 3 is the shape before the colour moved onto the day.
       if (version >= 4) out.color = day.color === undefined ? i : day.color;
       return out;
@@ -26,24 +41,62 @@ function makePlan(id, name, days, version) {
 
 /**
  * A database for the app. One active plan "P" and optional further plans.
- * History entries name a day of the active plan and how many days ago it was trained.
+ *
+ * Exercises: a day without `exercises` has one exercise "Übung <day>". A day
+ * with `exercises` names keys. A key is the exercise's name unless `exercises`
+ * (the catalogue) gives another one, so the same key in two days is one
+ * exercise that lies in two days, and two keys can share a name.
+ *
+ * History, newest first in the result:
+ *   {day: 'A', daysAgo: 3}                                    three sets of 10 at 50 kg per exercise
+ *   {day: 'A', daysAgo: 3, sets: {X: [[20, 10], [22.5, 8]]}}  weight and reps per set, per exercise key
+ *   {day: 'A', daysAgo: 3, minutes: 77}                       with a duration
+ *   {rest: true, daysAgo: 2}                                  "Aktive Erholung"
+ *   {plan: 'p2', day: 'Q1', daysAgo: 35}                      a training of another plan
+ *
  * @param {{
- *   days?: (string | {name: string, color?: number})[],
+ *   days?: DaySpec[],
+ *   exercises?: Record<string, ExSpec>,
  *   version?: number,
- *   history?: {day: string, daysAgo: number}[],
- *   otherPlans?: {id: string, name: string, days: (string | {name: string, color?: number})[]}[],
+ *   history?: {day?: string, daysAgo: number, rest?: boolean, plan?: string, minutes?: number, sets?: Record<string, number[][]>}[],
+ *   otherPlans?: {id: string, name: string, days: DaySpec[]}[],
  *   pausedDay?: string,
+ *   pausedAtSeconds?: number,
  * }} [opts]
  */
-function makeDb({ days = ['A', 'B', 'C'], version = 4, history = [], otherPlans = [], pausedDay } = {}) {
-  const plans = [makePlan('p1', 'P', days, version), ...otherPlans.map(p => makePlan(p.id, p.name, p.days, version))];
+function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4, history = [], otherPlans = [], pausedDay, pausedAtSeconds = 600 } = {}) {
+  const specs = [{ id: 'p1', name: 'P', days }, ...otherPlans];
+  const plans = specs.map(p => makePlan(p.id, p.name, p.days, version));
   const exercises = {};
-  plans.forEach(p => p.days.forEach(d => {
-    exercises[d.exercises[0]] = { name: `Übung ${d.name}`, sets: 3, targetReps: '10', weightStep: 2.5 };
+  const supersets = {};
+  const def = key => {
+    const c = catalogue[key] || {};
+    const out = { name: c.name || key, sets: c.sets || 3, targetReps: c.reps || '10', weightStep: c.step === undefined ? 2.5 : c.step };
+    if (c.rest) out.restSeconds = c.rest;
+    return out;
+  };
+  specs.forEach((spec, pi) => spec.days.forEach((d, di) => {
+    const day = plans[pi].days[di];
+    if (typeof d === 'string' || !d.exercises) {
+      exercises[day.exercises[0]] = { name: `Übung ${day.name}`, sets: 3, targetReps: '10', weightStep: 2.5 };
+      return;
+    }
+    d.exercises.forEach(x => {
+      const keys = typeof x === 'string' ? [x] : x.ss;
+      keys.forEach(k => { exercises[exId(k)] = def(k); });
+      if (typeof x !== 'string') supersets[ssId(x.ss)] = { members: x.ss.map(exId), sets: x.sets || 3, restSeconds: x.rest || 60 };
+    });
   }));
+  // Exercises of the catalogue that lie in no day exist as well (to be added through the picker).
+  Object.keys(catalogue).forEach(k => { if (!exercises[exId(k)]) exercises[exId(k)] = def(k); });
+
   const active = plans[0];
-  const dayByName = name => active.days.find(d => d.name === name);
-  const sets = () => [1, 2, 3].map(() => ({ reps: '10', weight: '50' }));
+  const planOf = id => plans.find(p => p.id === id) || active;
+  // The exercises of a day as the app trains them: supersets resolved, with the id the history uses.
+  const flat = day => day.exercises.flatMap(id => supersets[id]
+    ? supersets[id].members.map(m => ({ histId: `${id}:${m}`, ss: id, key: m.replace(/^ex-/, ''), d: exercises[m], sets: supersets[id].sets, rest: supersets[id].restSeconds }))
+    : [{ histId: id, key: id.replace(/^ex-/, ''), d: exercises[id], sets: exercises[id].sets, rest: exercises[id].restSeconds }]);
+  const defaultSets = () => [1, 2, 3].map(() => ({ reps: 10, weight: 50 }));
   const db = {
     version,
     exercises,
@@ -51,32 +104,46 @@ function makeDb({ days = ['A', 'B', 'C'], version = 4, history = [], otherPlans 
     activePlanId: active.id,
     // newest first, as the app stores it
     history: [...history].sort((a, b) => a.daysAgo - b.daysAgo).map((h, i) => {
-      const day = dayByName(h.day);
-      return {
-        id: `h${i}`, planId: active.id, dayId: day.id, dayName: day.name,
-        date: Date.now() - h.daysAgo * DAY_MS,
-        exercises: [{ exId: day.exercises[0], name: `Übung ${day.name}`, sets: sets() }],
+      const date = Date.now() - h.daysAgo * DAY_MS;
+      if (h.rest) return { id: `h${i}`, planId: active.id, dayId: null, dayName: 'Aktive Erholung', date, duration: 0, type: 'activeRest', exercises: [] };
+      const plan = planOf(h.plan);
+      const day = plan.days.find(d => d.name === h.day);
+      if (!day) throw new Error(`history names day ${h.day}, which plan ${plan.id} does not have`);
+      const entry = {
+        id: `h${i}`, planId: plan.id, dayId: day.id, dayName: day.name, date,
+        exercises: flat(day)
+          .filter(x => !h.sets || h.sets[x.key])
+          .map(x => ({
+            exId: x.histId, ...(x.ss ? { ss: x.ss } : {}), name: x.d.name,
+            sets: h.sets ? h.sets[x.key].map(([weight, reps]) => ({ reps, weight })) : defaultSets(),
+          })),
       };
+      if (h.minutes !== undefined) entry.duration = h.minutes * 60;
+      return entry;
     }),
     draftWorkout: null,
   };
+  if (Object.keys(supersets).length) db.supersets = supersets;
   if (pausedDay) {
-    const day = dayByName(pausedDay);
+    const day = active.days.find(d => d.name === pausedDay);
     db.draftWorkout = {
       workoutState: {
-        dayId: day.id, dayName: day.name, startTime: Date.now() - 10 * 60 * 1000, backlogDate: null,
-        exercises: [{
-          exId: day.exercises[0], name: `Übung ${day.name}`, targetReps: '10', weightStep: 2.5, restSeconds: 90,
-          // two logged sets, one open
-          sets: [
-            { reps: 10, weight: 50, done: true },
-            { reps: 8, weight: 55, done: true },
-            { reps: '', weight: '', done: false },
-          ],
+        dayId: day.id, dayName: day.name, startTime: Date.now() - pausedAtSeconds * 1000, backlogDate: null,
+        exercises: flat(day).map((x, i) => ({
+          exId: x.histId, ...(x.ss ? { ss: x.ss } : {}), name: x.d.name,
+          targetReps: x.d.targetReps, weightStep: x.d.weightStep || 2.5, restSeconds: x.rest || 90,
+          // the first exercise has two logged sets and one open, the others are open
+          sets: i === 0
+            ? [
+              { reps: 10, weight: 50, done: true },
+              { reps: 8, weight: 55, done: true },
+              { reps: '', weight: '', done: false },
+            ]
+            : Array.from({ length: x.sets }, () => ({ reps: '', weight: '', done: false })),
           lastSets: [],
-        }],
+        })),
       },
-      timerSeconds: 600, savedAt: Date.now(), paused: true, rest: null,
+      timerSeconds: pausedAtSeconds, savedAt: Date.now(), paused: true, rest: null,
     };
   }
   return db;
@@ -205,4 +272,148 @@ async function moveDay(page, name, where, target) {
   await dropped(page);
 }
 
-module.exports = { makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };
+// ─── What the user sees ──────────────────────────────────────────────────────
+// A scenario about colour is checked as colour: these helpers read what the
+// browser paints, not class names. A test on a class would pass with broken styles.
+
+/**
+ * A CSS colour as the browser computes it, "rgb(200, 241, 53)".
+ * @param {import('@playwright/test').Page} page @param {string} value
+ */
+function cssColour(page, value) {
+  return page.evaluate(v => {
+    const el = document.createElement('i');
+    el.style.color = v;
+    document.body.appendChild(el);
+    const out = getComputedStyle(el).color;
+    el.remove();
+    return out;
+  }, value);
+}
+
+/**
+ * The colour of a place in the pool (1 to 7).
+ * @param {import('@playwright/test').Page} page @param {number} slot
+ */
+async function poolColour(page, slot) {
+  // DAY_PALETTE is a top-level const of the app's script.
+  const palette = await page.evaluate('DAY_PALETTE');
+  return cssColour(page, palette[slot - 1]);
+}
+
+/**
+ * The colour of a day of the active plan, from the place the day stores.
+ * @param {import('@playwright/test').Page} page @param {string} name
+ */
+async function dayColour(page, name) {
+  const hex = await page.evaluate(n => {
+    // db and getDayColor are top-level bindings of the app's script.
+    // eslint-disable-next-line no-undef
+    const day = db.plan.days.find(d => d.name === n);
+    // eslint-disable-next-line no-undef
+    return day ? getDayColor(day.id) : null;
+  }, name);
+  if (!hex) throw new Error(`the active plan has no day ${name}`);
+  return cssColour(page, hex);
+}
+
+/** All seven day colours. @param {import('@playwright/test').Page} page */
+async function dayColours(page) {
+  const palette = await page.evaluate('DAY_PALETTE');
+  return Promise.all(palette.map(c => cssColour(page, c)));
+}
+
+const channels = c => (c.match(/[\d.]+/g) || []).map(Number);
+const luminance = ([r, g, b]) => {
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+
+/**
+ * The colours an element is painted with: its background colour and the stops
+ * of a background gradient, as "rgb(r, g, b)" or "rgba(r, g, b, a)".
+ * @param {import('@playwright/test').Locator} el
+ */
+async function paint(el) {
+  const { color, image } = await el.evaluate(node => {
+    const cs = getComputedStyle(node);
+    return { color: cs.backgroundColor, image: cs.backgroundImage };
+  });
+  return [color, ...(image.match(/rgba?\([^)]*\)/g) || [])];
+}
+
+/**
+ * The colour a filled element shows, or null when it is not filled. Filled
+ * means: a bright, opaque area. Dark glass and a light veil are not filled.
+ * With a gradient this is the stop that carries the plain colour.
+ * @param {import('@playwright/test').Locator} el
+ */
+async function fillColour(el) {
+  const solid = (await paint(el)).filter(c => {
+    const ch = channels(c);
+    return (ch.length < 4 || ch[3] === 1) && luminance(ch) > 0.2;
+  });
+  return solid.length ? solid[0] : null;
+}
+
+/** Whether an element is a filled area. @param {import('@playwright/test').Locator} el */
+async function isFilled(el) {
+  return (await fillColour(el)) !== null;
+}
+
+/**
+ * The filled, visible controls inside a screen or sheet.
+ * @param {import('@playwright/test').Locator} scope
+ */
+async function filledActions(scope) {
+  const out = [];
+  for (const el of await scope.locator('button, [role="button"], .btn-p').all()) {
+    if (await el.isVisible() && await isFilled(el)) out.push(el);
+  }
+  return out;
+}
+
+/**
+ * The colour of the rail an element carries, or null when it has none of its own.
+ * @param {import('@playwright/test').Locator} el
+ */
+async function railColour(el) {
+  const rail = el.locator(':scope > .dr, :scope > * > .dr').first();
+  if (!(await rail.count()) || !(await rail.isVisible())) return null;
+  return rail.evaluate(node => getComputedStyle(node).backgroundColor);
+}
+
+/** The colour of a cell (week strip, weeks of Konsistenz, legend). @param {import('@playwright/test').Locator} el */
+function cellColour(el) {
+  return el.evaluate(node => getComputedStyle(node).backgroundColor);
+}
+
+/** Whether the outline of an element is dashed. @param {import('@playwright/test').Locator} el */
+function isDashed(el) {
+  return el.evaluate(node => {
+    const cs = getComputedStyle(node);
+    return [cs.borderTopStyle, cs.borderLeftStyle, cs.outlineStyle].includes('dashed');
+  });
+}
+
+/** Whether a colour is neutral: white, grey or black, with or without transparency. @param {string} colour */
+function isNeutral(colour) {
+  const [r, g, b] = channels(colour);
+  return Math.max(r, g, b) - Math.min(r, g, b) <= 12;
+}
+
+/** Whether a colour reads as red. @param {string} colour */
+function isRed(colour) {
+  const [r, g, b] = channels(colour);
+  return r > 200 && g < 170 && b < 170 && r - Math.max(g, b) > 80;
+}
+
+/** The colour of the text of an element. @param {import('@playwright/test').Locator} el */
+function textColour(el) {
+  return el.evaluate(node => getComputedStyle(node).color);
+}
+
+module.exports = {
+  cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
+  railColour, cellColour, isDashed, isNeutral, isRed, textColour,
+  makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

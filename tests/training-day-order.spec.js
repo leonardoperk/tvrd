@@ -163,7 +163,7 @@ test.describe('Statistics follow the new order', () => {
     await openTab(page, 'screen-analytics');
     await page.locator('#screen-analytics [onclick="openProg()"]').tap();
     await expect(page.locator('#screen-prog')).toHaveClass(/active/);
-    await expect(page.locator('#prog-body .grp-h .sec-l')).toHaveText(['C', 'A', 'B']);
+    await expect(page.locator('#prog-body .card .ch .eb')).toHaveText(['C', 'A', 'B']);
   });
 
   test('Konsistenz legend lists the days in the new order', async ({ page }) => {
@@ -237,7 +237,7 @@ async function openKonsistenz(page) {
 /** Tiles and week rows of Konsistenz, without the legend. */
 async function konsistenzValues(page) {
   return page.locator('#kons-body').evaluate(body => ({
-    tiles: [...body.querySelectorAll('.tile')].map(t => t.textContent.replace(/\s+/g, ' ').trim()),
+    tiles: [...body.querySelectorAll('.figs > div')].map(t => t.textContent.replace(/\s+/g, ' ').trim()),
     weeks: [...body.querySelectorAll('.krow')].map(r => r.outerHTML),
   }));
 }

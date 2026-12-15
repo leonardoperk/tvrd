@@ -160,7 +160,7 @@ test.describe('The finish screen lists new maximum weights', () => {
     await h.openTab(page, 'screen-analytics');
     await page.locator('#analytics-body').getByText('PRs', { exact: false }).first().tap();
     await expect(page.locator('#screen-prs')).toHaveClass(/active/);
-    await expect(page.locator('#prs-body')).not.toContainText('Neu in den letzten 4 Wochen');
+    await expect(page.locator('#prs-body')).not.toContainText('Letzte 4 Wochen');
     await expect(page.locator('#prs-body')).not.toContainText('+');
   });
 });

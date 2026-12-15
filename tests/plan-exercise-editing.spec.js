@@ -276,8 +276,8 @@ test.describe('Removing an exercise can be taken back', () => {
     await h.openTab(page, 'screen-analytics');
     await page.locator('#screen-analytics').getByText('PRs · Max. Gewicht').tap();
     await expect(page.locator('#screen-prs')).toHaveClass(/active/);
-    const row = page.locator('#prs-body .mrow').filter({ has: page.locator('.mrow-n', { hasText: /^X/ }) });
-    await expect(row.locator('.mrow-v')).toHaveText('32,5kg');
+    const row = page.locator('#prs-body .r').filter({ has: page.locator('.r-n', { hasText: /^X/ }) });
+    await expect(row.locator('.r-v')).toHaveText('32,5kg');
   });
 
   test('Removing one of two exercises dissolves the superset', async ({ page }) => {

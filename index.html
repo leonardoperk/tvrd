@@ -505,12 +505,6 @@
      für den ganzen Block. Innerhalb der Runde keine Pause. Wdh und Schiene
      sitzen auf demselben Pixel wie bei der Einzelübung, die Einrückung der
      Runden fängt nur das Gewichtsfeld ab. */
-  .ss-tag {
-    font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-    padding: 4px 9px; border-radius: var(--radius-pill); color: var(--accent); flex-shrink: 0;
-    background: linear-gradient(160deg, rgba(200,241,53,0.20), rgba(200,241,53,0.06));
-    border: 1px solid rgba(200,241,53,0.28);
-  }
   /* Spaltenköpfe auf die eingerückten Runden ausrichten */
   /* Nachtragen: keine Pause, also keine Schiene. Rechts derselbe Rand wie links. */
 
@@ -843,117 +837,23 @@
   #screen-home .scroll-area { padding-top: calc(env(safe-area-inset-top) + 8px); }
 
   /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
-  .sec-l {
-    font-size: 10.5px; font-weight: var(--w-label); letter-spacing: var(--tr-label);
-    text-transform: uppercase; color: var(--text-dim);
-  }
 
   /* Glaskarte für die neuen Screens, gleiche Machart wie .day-row */
-  .gcard {
-    position: relative; background: var(--surface);
-    border: 1px solid var(--border); border-radius: var(--radius);
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-    box-shadow: var(--lift-1);
-  }
-  .gcard::before {
-    content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
-    pointer-events: none; z-index: 1;
-  }
 
   /* ── Tag-Detail: pro Übung das schwerste Gewicht groß, darunter eine Zeile
      mit den Wdh. Keine Set-Kästchen (Leo: füllt nur auf). ── */
 
   /* ── Statistik: drei Karten, jede mit einer Zahl, einer Grafik und dem
      Einstieg in die Details. ── */
-  .st { padding: 17px 18px 16px; margin-bottom: 13px; cursor: pointer; transition: transform .18s var(--ease); }
-  .st:active { transform: scale(.985); }
-  .st-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
-  .big { display: flex; align-items: center; gap: 12px; }
-  .big b {
-    font-size: 44px; font-weight: 900; font-stretch: 116%; letter-spacing: -.045em;
-    line-height: 1; font-variant-numeric: tabular-nums;
-  }
-  .big b i { font-style: normal; font-size: 26px; font-weight: 800; color: var(--text-muted); letter-spacing: -.02em; }
-  .big span { font-size: 13px; color: var(--text-dim); line-height: 1.3; }
 
-  .split { display: flex; gap: 3px; height: 8px; margin: 15px 0 9px; }
-  .split i { border-radius: 4px; }
-  .c-up { background: var(--green); }
-  .c-eq { background: rgba(255,255,255,.24); }
-  .c-dn { background: var(--red); }
-  .leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--text-dim); }
-  .leg i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 
-  .mrows { margin-top: 13px; border-top: 1px solid rgba(255,255,255,.06); }
-  .mrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
-  .mrow:last-child { border-bottom: 0; padding-bottom: 0; }
-  .mrow-n { flex: 1; min-width: 0; font-size: 14px; font-weight: 550; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mrow-n small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
-  .mrow-v { flex-shrink: 0; text-align: right; font-size: 15px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .mrow-v small { font-size: 11px; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
-  .mrow .ss-tag { margin-left: 4px; vertical-align: 1px; }
-  .spark { width: 58px; height: 22px; flex-shrink: 0; overflow: visible; }
-  .delta {
-    flex-shrink: 0; min-width: 64px; text-align: center; padding: 4px 8px;
-    border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 750; font-variant-numeric: tabular-nums;
-  }
-  .delta.up { color: var(--green); background: linear-gradient(160deg, rgba(110,231,135,.20), rgba(110,231,135,.07)); border: 1px solid rgba(110,231,135,.24); }
-  .delta.eq { color: var(--text-muted); background: rgba(255,255,255,.04); border: 1px solid var(--border-soft); }
-  .delta.dn { color: #ff9494; background: rgba(255,92,92,.10); border: 1px solid rgba(255,92,92,.24); }
 
-  .bars { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 66px; margin: 16px 0 9px; }
-  .bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: rgba(255,255,255,.2); }
-  .bars i.full { background: linear-gradient(180deg, var(--accent-hi), var(--accent-lo)); }
-  .bars i.cur { box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); }
-  .bars .goal { position: absolute; left: -2px; right: -2px; height: 0; border-top: 1.5px dashed rgba(200,241,53,.6); }
-  .bars .goal span { position: absolute; right: 0; top: -15px; font-size: 9.5px; font-weight: 800; color: var(--accent); letter-spacing: .05em; }
-  .st-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .st-empty { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 10px; }
 
   /* Progression-Liste */
-  .fchips { display: flex; gap: 7px; flex-wrap: wrap; margin: 2px 0 6px; }
-  .fchip {
-    appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700;
-    padding: 7px 13px; border-radius: var(--radius-pill); color: var(--text-dim);
-    background: var(--surface2); border: 1px solid var(--border-soft);
-  }
-  .fchip.on { color: var(--accent); border-color: rgba(200,241,53,.5); background: linear-gradient(160deg, rgba(200,241,53,.2), rgba(200,241,53,.06)); }
-  .grp-h { display: flex; align-items: center; gap: 8px; margin: 20px 2px 8px; }
-  .grp-h i { width: 8px; height: 8px; border-radius: 50%; }
-  .plist { padding: 2px 16px 12px; }
-  .plist .mrow { cursor: pointer; }
 
   /* Übungs-Detail */
-  .ex-hero { text-align: center; margin: 4px 0 18px; }
-  .ex-hero b { font-size: 40px; font-weight: 900; font-stretch: 116%; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-  .ex-hero b small { font-size: 18px; font-weight: 700; color: var(--text-dim); letter-spacing: -.01em; margin-left: 4px; }
-  .ex-hero .sub { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--text-dim); }
-  .chart { padding: 14px 12px 10px; margin-bottom: 11px; }
-  .chart svg { width: 100%; display: block; overflow: visible; }
-  .chart-leg { display: flex; gap: 14px; font-size: 11px; color: var(--text-muted); padding: 4px 6px 0; }
-  .chart-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); margin-right: 5px; vertical-align: 0; }
-  .kv { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px; margin-bottom: 20px; font-size: 13px; color: var(--text-dim); }
-  .kv b { font-size: 16px; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
 
   /* Konsistenz: rollierende 7-Tage-Wochen wie der Streifen auf Start, gestapelt */
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 18px; }
-  .tile { padding: 13px 10px 12px; text-align: center; border-radius: 18px; }
-  .tile b { display: block; font-size: 22px; font-weight: 850; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-  .tile span { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.3; }
-  .kgrid { padding: 14px 14px 12px; }
-  .krow { display: grid; grid-template-columns: repeat(7, 1fr) 58px; gap: 5px; align-items: center; margin-bottom: 5px; }
-  .krow.head div { font-size: 10px; font-weight: 600; color: var(--text-muted); text-align: center; }
-  .kc { height: 26px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border-soft); }
-  .kc.f { border: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
-  .kc.tap { cursor: pointer; }
-  .kc.rest { border: 0; }
-  .kn { text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .kn small { display: block; font-size: 9.5px; font-weight: 500; color: var(--text-muted); }
-  .kn.full { color: var(--accent); }
-  .krow.cur .kc:not(.f):not(.rest) { border-color: rgba(255,255,255,.22); }
-  .kleg { display: flex; flex-wrap: wrap; gap: 6px 13px; margin-top: 14px; font-size: 11px; color: var(--text-dim); }
-  .kleg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 
   /* ══════════════════════════════════════════════════════════════════════
      BUGFIXES 2026-12-05 (Leo, iPhone)
@@ -1705,6 +1605,49 @@
     .sel.pop { animation: none; }
     .pex::after { transition: none; }
   }
+  /* ─── Statistik ───
+     One figure per card, large, with its words beside it. */
+  .big { display: flex; align-items: center; gap: 12px; }
+  .big b { font-size: var(--fs-2xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1; }
+  .big b i { font-style: normal; font-size: var(--fs-xl); font-weight: var(--w-title); color: var(--text-muted); letter-spacing: var(--tr-title); }
+  .big span { flex: 1; font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.3; }
+  .big .dir { flex: 0 0 auto; }
+  .st-empty { font-size: var(--fs-sm); color: var(--text-muted); }
+  /* The small curve of a row is neutral. Only its end point says the direction. */
+  .spark { width: 58px; height: 22px; flex-shrink: 0; overflow: visible; fill: none; stroke: rgba(255,255,255,.38); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .spark circle { stroke: none; }
+  .spark .up { fill: var(--up); } .spark .dn { fill: var(--red); } .spark .eq { fill: var(--text-muted); }
+  .split { display: flex; gap: 3px; height: 8px; margin: 15px 0 9px; }
+  .split i { border-radius: 4px; }
+  .c-up { background: var(--up); } .c-eq { background: var(--mark); } .c-dn { background: var(--red); }
+  .leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-xs); color: var(--text-dim); }
+  .leg span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .leg i.bar { width: 10px; height: 4px; border-radius: 2px; }
+  .leg svg { flex-shrink: 0; }
+  /* Weeks as bars: a week that reached the plan is light, not coloured. */
+  .bars { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 66px; margin: 16px 0 9px; }
+  .bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--mark); }
+  .bars i.full { background: var(--text); }
+  .bars i.cur { box-shadow: 0 0 0 1.5px var(--on-bd); }
+  .bars .goal { position: absolute; left: -2px; right: -2px; height: 0; border-top: 1px solid var(--on-bd); }
+  .bars .goal span { position: absolute; right: 0; top: -15px; font-size: var(--fs-micro); font-weight: var(--w-label); color: var(--text-dim); letter-spacing: .05em; }
+  .st-foot { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-muted); }
+  .chart > svg { width: 100%; display: block; overflow: visible; }
+  #screen-stat-ex:not(.of-day) .hdr-b > .dr { display: none; }
+
+  /* Konsistenz: rollierende 7-Tage-Wochen wie der Streifen auf Start, gestapelt.
+     A full week is light and bold instead of coloured. The legend shows cells,
+     because it explains cells. */
+  .krow { display: grid; grid-template-columns: repeat(7, 1fr) 58px; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .krow.head div { font-size: var(--fs-micro); font-weight: var(--w-ui); color: var(--text-muted); text-align: center; }
+  .krow .cell { height: 26px; }
+  .krow .cell.f { cursor: pointer; }
+  .krow.cur .cell.e { border-color: rgba(255,255,255,.22); }
+  .kn { text-align: right; font-size: var(--fs-sm); font-weight: var(--w-row); color: var(--text-dim); line-height: 1.15; }
+  .kn small { display: block; font-size: var(--fs-micro); font-weight: var(--w-body); color: var(--text-muted); }
+  .kn.full { color: var(--text); font-weight: var(--w-title); }
+  .kleg { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 12px; font-size: var(--fs-xs); color: var(--text-dim); }
+  .kleg span { display: inline-flex; align-items: center; gap: 6px; }
 </style>
 </head>
 <body>
@@ -1777,43 +1720,46 @@
 <!-- STATISTIK (2026-11-20): drei Karten, Details in den Unterseiten darunter.
      Der alte Tab "Verlauf" entfällt, Sessions über Konsistenz und den Streifen. -->
 <div class="screen" id="screen-analytics">
-  <div class="header">
-    <button class="btn-icon" onclick="showScreen('screen-home')">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title">Statistik</div></div>
-  </div>
-  <div class="scroll-area" id="analytics-body"></div>
+  <div class="top"><div class="top-t">Statistik</div><div class="top-m" id="stats-plan"></div></div>
+  <div class="body" id="analytics-body"></div>
+  <div class="fade"></div>
 </div>
 
 <div class="screen" id="screen-prog">
-  <div class="header">
-    <button class="btn-icon" onclick="navBack()" aria-label="Zurück">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title">Progression</div><div class="header-sub">Bestes Set heute gegen vor 4 Wochen</div></div>
+  <div class="hdr">
+    <button class="rbtn" onclick="navBack()" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><div><div class="hdr-t">Progression</div><div class="hdr-s">Bestes Set heute gegen vor 4 Wochen</div></div></div>
   </div>
-  <div class="scroll-area" id="prog-body"></div>
+  <div class="body" id="prog-body"></div>
+  <div class="fade"></div>
 </div>
 
+<!-- The screen of one exercise carries the rail of its day in the header. -->
 <div class="screen" id="screen-stat-ex">
-  <div class="header">
-    <button class="btn-icon" onclick="navBack()" aria-label="Zurück">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title" id="stat-ex-title"></div><div class="header-sub" id="stat-ex-sub"></div></div>
+  <div class="hdr">
+    <button class="rbtn" onclick="navBack()" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="stat-ex-title"></div><div class="hdr-s" id="stat-ex-sub"></div></div></div>
   </div>
-  <div class="scroll-area" id="stat-ex-body"></div>
+  <div class="body" id="stat-ex-body"></div>
+  <div class="fade"></div>
 </div>
 
 <div class="screen" id="screen-prs">
-  <div class="header">
-    <button class="btn-icon" onclick="navBack()" aria-label="Zurück">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title">PRs</div><div class="header-sub">Max. Gewicht pro Übung, neueste zuerst</div></div>
+  <div class="hdr">
+    <button class="rbtn" onclick="navBack()" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><div><div class="hdr-t">PRs</div><div class="hdr-s">Max. Gewicht pro Übung, neueste zuerst</div></div></div>
   </div>
-  <div class="scroll-area" id="prs-body"></div>
+  <div class="body" id="prs-body"></div>
+  <div class="fade"></div>
 </div>
 
 <div class="screen" id="screen-kons">
-  <div class="header">
-    <button class="btn-icon" onclick="navBack()" aria-label="Zurück">←</button>
-    <div style="flex:1;min-width:0"><div class="header-title">Konsistenz</div><div class="header-sub" id="kons-sub"></div></div>
+  <div class="hdr">
+    <button class="rbtn" onclick="navBack()" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdr-b"><div><div class="hdr-t">Konsistenz</div><div class="hdr-s" id="kons-sub"></div></div></div>
   </div>
-  <div class="scroll-area" id="kons-body"></div>
+  <div class="body" id="kons-body"></div>
+  <div class="fade"></div>
 </div>
 
 <!-- Eine Session (aus Konsistenz oder vom Wochenstreifen), ohne Start-Knopf -->
@@ -2412,7 +2358,6 @@ function calcSessionVol(s) {
 // values stand in the tokens --d-1 to --d-7.
 const DAY_PALETTE = ['#c8f135','#7ec8e3','#e794ba','#c77dff','#ffb84d','#4caf50','#6e9bfb'];
 const REST_COLOR = '#666';
-const OTHER_PLAN_COLOR = '#a3aaa1';   // Training in einem anderen Plan (Wochenstreifen)
 
 // The colour belongs to the day and stays with it when the day moves in the
 // plan. Product owner (2026-12-10): colour and training day go together, his
@@ -5078,7 +5023,6 @@ const fmtD = t => new Date(t).toLocaleDateString('de-AT', { day: 'numeric', mont
 const fmtTop = x => x.w ? `${fmtN(x.w)} kg × ${x.r}` : `${x.r} Wdh`;
 // Fortschritt = mehr Gewicht, oder gleiches Gewicht mit mehr Wdh (Leo: "beides")
 const cmpSet = (a, b) => a.w !== b.w ? a.w - b.w : a.r - b.r;
-const DIR_C = { up: 'var(--green)', eq: '#8b948a', dn: 'var(--red)' };
 
 // Bestes Set einer Session: schwerstes Gewicht, bei Gleichstand mehr Wdh
 function bestSet(sets) {
@@ -5140,14 +5084,24 @@ function progress(ex) {
 }
 
 // Mini-Kurve: Gewicht des besten Sets, bei Eigengewicht die Wiederholungen
+// The line is neutral, only the end point carries the direction.
 function spark(ex, dir) {
   const s = ex.s.slice(-8), bw = s.every(x => !x.w);
   const v = s.map(x => bw ? x.r : x.w);
   const W = 58, H = 22, mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn;
   const pts = v.map((y, i) => [v.length > 1 ? (i / (v.length - 1)) * W : W / 2, rg ? H - 3 - (y - mn) / rg * (H - 6) : H / 2]);
   const [lx, ly] = pts[pts.length - 1];
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${DIR_C[dir]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="${DIR_C[dir]}"/></svg>`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}"/><circle class="${dir}" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"/></svg>`;
 }
+
+// One exercise row of the statistics. With rail when rows of several days
+// share a card, without when the card itself carries the rail (never nested).
+// An exercise that is no longer in the plan has no day and so no rail.
+const statRail = ex => ex.day ? `<i class="dr" style="--c:${getDayColor(ex.day)}"></i>` : '';
+// A trend is a number in the colour of its direction: green for more, red for
+// less, "gleich" in a neutral tone. Never a day colour.
+const progRow = (ex, rail, sub) => `<div class="r" onclick="event.stopPropagation(); openStatEx('${ex.id}')">${rail ? statRail(ex) : ''}
+      <div class="r-n">${exLabel(ex)}${exSub(ex, fmtTop(ex.p.last) + (sub || ''))}</div>${spark(ex, ex.p.dir)}<span class="dir ${ex.p.dir}">${ex.p.label}</span></div>`;
 
 // PR = neues Max. Gewicht (Leo 2026-11-20: nur noch Gewicht, kein Volumen).
 // Die erste Session einer Übung ist kein PR, es gibt nichts zu schlagen.
@@ -5208,8 +5162,9 @@ function recentTrainingCount() { return konsWeeks(1)[0].n; }
 // ── Statistik-Screen ──
 function renderStats() {
   const body = document.getElementById('analytics-body');
+  document.getElementById('stats-plan').textContent = db.plan.days.length ? db.plan.name : '';
   if (!db.history.some(h => h.dayId)) {
-    body.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">Noch keine Trainings. Nach dem ersten Training siehst du hier Progression, PRs und Konsistenz.</div></div>`;
+    body.innerHTML = '<div class="empty-note">Noch keine Trainings. Nach dem ersten Training siehst du hier Progression, PRs und Konsistenz.</div>';
     return;
   }
   const exs = buildStatEx();
@@ -5224,68 +5179,70 @@ function renderStats() {
   const weeks = konsWeeks(konsWeekCount()), counts = weeks.map(w => w.n), now = counts[counts.length - 1];
   const max = Math.max(T + 1, ...counts);
   const avg = counts.reduce((a, b) => a + b, 0) / counts.length;
+  const wk = `${counts.length} Woche${counts.length === 1 ? '' : 'n'}`;
 
+  // Rows of several days share these cards, so each row carries its rail.
   const progCard = pr.length ? `
       <div class="big"><b>${n.up}</b><span>von ${pr.length} Übungen<br>im Plus</span></div>
       <div class="split">
         <i class="c-up" style="flex:${n.up}"></i><i class="c-eq" style="flex:${n.eq}"></i><i class="c-dn" style="flex:${n.dn}"></i>
       </div>
-      <div class="leg"><span><i class="c-up"></i>${n.up} Plus</span><span><i class="c-eq"></i>${n.eq} gleich</span><span><i class="c-dn"></i>${n.dn} Minus</span></div>
-      ${movers.length ? `<div class="mrows">${movers.map(ex => `
-        <div class="mrow"><div class="mrow-n">${exLabel(ex)}${exSub(ex, fmtTop(ex.p.last))}</div>${spark(ex, ex.p.dir)}<span class="delta ${ex.p.dir}">${ex.p.label}</span></div>`).join('')}
-      </div>` : ''}`
+      <div class="leg"><span><i class="bar c-up"></i>${n.up} Plus</span><span><i class="bar c-eq"></i>${n.eq} gleich</span><span><i class="bar c-dn"></i>${n.dn} Minus</span></div>
+      ${movers.length ? `<div class="rows sep">${movers.map(ex => progRow(ex, true)).join('')}</div>` : ''}`
     : `<div class="st-empty">Noch keine Übung zweimal trainiert.</div>`;
 
   body.innerHTML = `
-    <div class="gcard st" onclick="openProg()">
-      <div class="st-h"><span class="sec-l">Progression</span><span class="more">4 Wochen ${I.right}</span></div>
+    <div class="card tap" onclick="openProg()">
+      <div class="ch"><span class="eb">Progression</span><span class="more">4 Wochen ${I.right}</span></div>
       ${progCard}
     </div>
 
-    <div class="gcard st" onclick="openPRs()">
-      <div class="st-h"><span class="sec-l">PRs · Max. Gewicht</span><span class="more">Alle ${I.right}</span></div>
+    <div class="card tap" onclick="openPRs()">
+      <div class="ch"><span class="eb">PRs · Max. Gewicht</span><span class="more">Alle ${I.right}</span></div>
       <div class="big"><b>${evs.length}</b><span>neue PRs<br>in 4 Wochen</span></div>
-      ${evs.length ? `<div class="mrows">${evs.slice(0, 3).map(e => `
-        <div class="mrow"><div class="mrow-n">${exLabel(e.ex)}${exSub(e.ex, `${fmtD(e.t)} · +${fmtN(e.d)} kg`)}</div><div class="mrow-v">${fmtN(e.w)}<small>kg</small></div></div>`).join('')}
+      ${evs.length ? `<div class="rows sep">${evs.slice(0, 3).map(e => `
+        <div class="r">${statRail(e.ex)}<div class="r-n">${exLabel(e.ex)}${exSub(e.ex, `${fmtD(e.t)} · +${fmtN(e.d)} kg`)}</div><div class="r-v">${fmtN(e.w)}<i class="unit">kg</i></div></div>`).join('')}
       </div>` : ''}
     </div>
 
-    ${T ? `<div class="gcard st" onclick="openKons()">
-      <div class="st-h"><span class="sec-l">Konsistenz</span><span class="more">${counts.length} Woche${counts.length === 1 ? '' : 'n'} ${I.right}</span></div>
+    ${T ? `<div class="card tap" onclick="openKons()">
+      <div class="ch"><span class="eb">Konsistenz</span><span class="more">${wk} ${I.right}</span></div>
       <div class="big"><b>${now}<i>/${T}</i></b><span>Trainings in den<br>letzten 7 Tagen</span></div>
       <div class="bars">
         ${counts.map((c, i) => `<i class="${c >= T ? 'full' : ''}${i === counts.length - 1 ? ' cur' : ''}" style="height:${Math.max(4, c / max * 100)}%"></i>`).join('')}
         <div class="goal" style="bottom:${T / max * 100}%"><span>SOLL ${T}</span></div>
       </div>
-      <div class="st-foot"><span>vor ${counts.length} Wo.</span><span>Ø ${fmtN(Math.round(avg * 10) / 10)} pro Woche</span><span>jetzt</span></div>
+      <div class="st-foot"><span>vor ${wk}</span><span>Ø ${fmtN(Math.round(avg * 10) / 10)} pro Woche</span><span>jetzt</span></div>
     </div>` : ''}`;
 }
 
 // ── Progression-Liste: nach Tag gruppiert, filterbar ──
+// The group is the card and the rail sits on the card. So the rows have none.
+// The active filter is marked in the neutral light tone, like every active
+// state, and in no day colour.
 function openProg(filter = 'all') {
   if (!statEx.length) buildStatEx();
   const pr = statEx.filter(ex => ex.p);
   const n = { all: pr.length, up: 0, eq: 0, dn: 0 };
   pr.forEach(ex => n[ex.p.dir]++);
-  const chip = (k, l) => `<button class="fchip${filter === k ? ' on' : ''}" onclick="openProg('${k}')">${l} ${n[k]}</button>`;
-  const row = ex => `
-    <div class="mrow" onclick="openStatEx('${ex.id}')"><div class="mrow-n">${exLabel(ex)}${exSub(ex, fmtTop(ex.p.last) + (ex.p.dir === 'eq' ? ` · ${ex.p.same}× in Folge` : ''))}</div>${spark(ex, ex.p.dir)}<span class="delta ${ex.p.dir}">${ex.p.label}</span></div>`;
-  const groups = [...db.plan.days.map(d => ({ id: d.id, n: d.name, c: getDayColor(d.id) })), { id: null, n: 'Nicht im Plan', c: OTHER_PLAN_COLOR }]
+  const chip = (k, l) => `<button class="chip${filter === k ? ' on' : ''}" onclick="openProg('${k}')">${l} ${n[k]}</button>`;
+  const groups = [...db.plan.days.map(d => ({ id: d.id, n: d.name })), { id: null, n: 'Nicht im Plan' }]
     .map(g => {
       const rows = pr.filter(ex => ex.day === g.id && (filter === 'all' || ex.p.dir === filter));
       if (!rows.length) return '';
-      return `<div class="grp-h"><i style="background:${g.c}"></i><span class="sec-l">${escHTML(g.n)}</span></div>
-        <div class="gcard plist">${rows.map(row).join('')}</div>`;
+      return `<div class="card"${g.id ? ` style="--c:${getDayColor(g.id)}"` : ''}>${g.id ? '<i class="dr"></i>' : ''}<div class="ch"><span class="eb">${escHTML(g.n)}</span></div>
+        <div class="rows tap">${rows.map(ex => progRow(ex, false, ex.p.dir === 'eq' ? ` · ${ex.p.same}× in Folge` : '')).join('')}</div></div>`;
     }).join('');
   document.getElementById('prog-body').innerHTML = `
-    <div class="fchips">${chip('all', 'Alle')}${chip('up', 'Plus')}${chip('eq', 'Gleich')}${chip('dn', 'Minus')}</div>
-    ${groups || '<div class="st-empty">Keine Übung in dieser Auswahl.</div>'}`;
+    <div class="chips">${chip('all', 'Alle')}${chip('up', 'Plus')}${chip('eq', 'Gleich')}${chip('dn', 'Minus')}</div>
+    ${groups || '<div class="empty-note">Keine Übung in dieser Auswahl.</div>'}`;
   openSub('screen-prog');
 }
 
 // Kurve über die letzten Sessions: Gewicht des besten Sets, darunter die Wdh
-// dazu. So sieht man beide Wege des Fortschritts in einem Bild. PR-Punkte in
-// Lime, gerechnet über die ganze History.
+// dazu. So sieht man beide Wege des Fortschritts in einem Bild. The line is
+// neutral and has a scale, a new maximum weight is a filled light dot,
+// gerechnet über die ganze History.
 const CHART_MAX = 12;
 function chartHTML(ex) {
   const all = ex.s, bw = all.every(x => !x.w);
@@ -5305,17 +5262,17 @@ function chartHTML(ex) {
   const Y = y => T + (1 - (y - mn) / (mx - mn)) * (H - T - B);
   const lo = Math.min(...v), hi = Math.max(...v);
   const ticks = lo === hi ? [lo] : [lo, hi];
-  const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>
+  const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="rgba(255,255,255,.06)"/>
     <text x="${L - 7}" y="${(Y(t) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#8b948a">${fmtN(t)}</text>`).join('');
   const path = s.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v[i]).toFixed(1)}`).join('');
   const dots = s.map((x, i) => isPR[i]
-    ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(v[i]).toFixed(1)}" r="5" fill="#c8f135" style="filter:drop-shadow(0 0 5px rgba(200,241,53,.6))"/>`
-    : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v[i]).toFixed(1)}" r="3.2" fill="#0d110e" stroke="#b9c1b6" stroke-width="1.6"/>`).join('');
+    ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(v[i]).toFixed(1)}" r="4.4" fill="#f2f5f0"/>`
+    : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v[i]).toFixed(1)}" r="3.2" fill="#0e1210" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/>`).join('');
   const reps = bw ? '' : `<text x="${L - 7}" y="${H - B + 19}" text-anchor="end" font-size="9" font-weight="700" fill="#8b948a">WDH</text>` +
     s.map((x, i) => `<text x="${X(i).toFixed(1)}" y="${H - B + 19}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b9c1b6">${x.r}</text>`).join('');
   const ends = s.length > 1 ? [0, s.length - 1] : [0];
   const dates = ends.map(i => `<text x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${s.length === 1 ? 'middle' : i ? 'end' : 'start'}" font-size="10" fill="#8b948a">${fmtD(s[i].t)}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid}<path d="${path}" fill="none" stroke="#c8f135" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>${dots}${reps}${dates}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid}<path d="${path}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${dots}${reps}${dates}</svg>`;
 }
 
 function openStatEx(id) {
@@ -5323,6 +5280,9 @@ function openStatEx(id) {
   if (!ex) return;
   const p = ex.p, last = ex.s[ex.s.length - 1], bw = ex.s.every(x => !x.w);
   const day = ex.day && db.plan.days.find(d => d.id === ex.day);
+  const screen = document.getElementById('screen-stat-ex');
+  screen.classList.toggle('of-day', !!day);
+  if (day) screen.style.setProperty('--day', getDayColor(day.id));
   document.getElementById('stat-ex-title').textContent = ex.name;
   document.getElementById('stat-ex-sub').textContent = (day ? day.name : 'Nicht im aktiven Plan')
     + (ex.def ? ` · Ziel ${ex.def.sets}×${ex.def.targetReps}` : '') + (ex.diff ? ` · ${ex.diff}` : '');
@@ -5331,20 +5291,21 @@ function openStatEx(id) {
   const prT = lastPR ? lastPR.t : (ex.s.find(x => x.w === max) || {}).t;
   const recent = [...ex.s].reverse().slice(0, 10);
   document.getElementById('stat-ex-body').innerHTML = `
-    <div class="ex-hero">
-      <b>${bw ? `${last.r}<small>Wdh</small>` : `${fmtN(last.w)}<small>kg × ${last.r}</small>`}</b>
-      <div class="sub">Bestes Set · ${fmtD(last.t)}${p ? `<span class="delta ${p.dir}">${p.label}</span>` : ''}</div>
+    <div class="card"><div class="ch"><span class="eb">Bestes Set</span>${p ? '<span class="more" style="font-weight:var(--w-body)">gegen vor 4 Wochen</span>' : ''}</div>
+      <div class="big"><b>${bw ? last.r : fmtN(last.w)}</b><span>${bw ? 'Wdh' : `kg × ${last.r}`}<br>${fmtD(last.t)}</span>${p ? `<span class="dir ${p.dir}">${p.label}</span>` : ''}</div></div>
+    <div class="card chart"><div class="ch"><span class="eb">Verlauf · ${bw ? 'Wiederholungen, Eigengewicht' : 'Max. Gewicht'}</span>${ex.s.length > CHART_MAX ? `<span class="more" style="font-weight:var(--w-body)">letzte ${CHART_MAX} Trainings</span>` : ''}</div>${chartHTML(ex)}
+      ${bw ? '' : `<div class="leg" style="margin-top:8px"><span><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4.5" fill="#f2f5f0"/></svg>neues Max. Gewicht</span></div>
+      <div class="rows sep"><div class="r"><div class="r-n">Bestwert<small>${fmtD(prT)}</small></div><div class="r-v">${fmtN(max)}<i class="unit">kg</i></div></div></div>`}
     </div>
-    <div class="gcard chart">${chartHTML(ex)}
-      <div class="chart-leg">${bw ? '<span>Wiederholungen, Eigengewicht</span>' : '<span><i></i>PR: neues Max. Gewicht</span>'}${ex.s.length > CHART_MAX ? `<span>letzte ${CHART_MAX} Sessions</span>` : ''}</div>
-    </div>
-    ${bw ? '' : `<div class="gcard kv"><span>Bestwert</span><span><b>${fmtN(max)} kg</b> · ${fmtD(prT)}</span></div>`}
-    <div class="grp-h"><span class="sec-l">${ex.s.length > 10 ? 'Letzte 10 Sessions' : 'Sessions'}</span></div>
-    <div class="card list"><div class="rows">${recent.map(x => sessRowHTML(fmtD(x.t), x.e, null, '')).join('')}</div></div>`;
+    <div class="card"><div class="ch"><span class="eb">${ex.s.length > 10 ? 'Letzte 10 Trainings' : 'Trainings'}</span></div>
+      <div class="rows">${recent.map(x => sessRowHTML(fmtD(x.t), x.e, null, '')).join('')}</div></div>`;
   openSub('screen-stat-ex');
 }
 
 // ── PR-Liste: Max. Gewicht pro Übung, neueste zuerst ──
+// Two cards, the group label sits inside the card. Rows of several days share
+// a card, so each row carries the rail of its day. The pill "Neu" is gone:
+// the first card says "Letzte 4 Wochen", the date stands in the row.
 function openPRs() {
   if (!statEx.length) buildStatEx();
   const rows = statEx.filter(ex => ex.s.some(x => x.w > 0)).map(ex => {
@@ -5352,21 +5313,25 @@ function openPRs() {
     const w = Math.max(...ex.s.map(x => x.w));
     return { ex, w, t: last ? last.t : ex.s.find(x => x.w === w).t, d: last ? last.d : null };
   }).sort((a, b) => b.t - a.t);
-  const row = r => `<div class="mrow" onclick="openStatEx('${r.ex.id}')">
-      <div class="mrow-n">${exLabel(r.ex)}${calendarDaysAgo(r.t) <= 14 && r.d ? '<span class="ss-tag">Neu</span>' : ''}${exSub(r.ex, fmtD(r.t) + (r.d ? ` · +${fmtN(r.d)} kg` : ' · seit Beginn'))}</div>
-      <div class="mrow-v">${fmtN(r.w)}<small>kg</small></div></div>`;
+  const row = r => `<div class="r" onclick="openStatEx('${r.ex.id}')">${statRail(r.ex)}
+      <div class="r-n">${exLabel(r.ex)}${exSub(r.ex, fmtD(r.t) + (r.d ? ` · +${fmtN(r.d)} kg` : ' · seit Beginn'))}</div>
+      <div class="r-v">${fmtN(r.w)}<i class="unit">kg</i></div></div>`;
   // Oben nur echte PRs der letzten 4 Wochen, damit die Zahl zur Karte passt.
   // Bestwerte ohne PR (seit der ersten Session gleich) stehen unten.
   const isNew = r => r.d && calendarDaysAgo(r.t) < PROG_DAYS;
   const recent = rows.filter(isNew), older = rows.filter(r => !isNew(r));
-  document.getElementById('prs-body').innerHTML = !rows.length
-    ? '<div class="st-empty">Noch keine Übung mit Gewicht trainiert.</div>'
-    : (recent.length ? `<div class="grp-h" style="margin-top:4px"><span class="sec-l">Neu in den letzten 4 Wochen</span></div><div class="gcard plist">${recent.map(row).join('')}</div>` : '') +
-      (older.length ? `<div class="grp-h"><span class="sec-l">Übrige Bestwerte</span></div><div class="gcard plist">${older.map(row).join('')}</div>` : '');
+  const card = (label, list) => list.length ? `<div class="card"><div class="ch"><span class="eb">${label}</span></div><div class="rows tap">${list.map(row).join('')}</div></div>` : '';
+  document.getElementById('prs-body').innerHTML = rows.length
+    ? card('Letzte 4 Wochen', recent) + card('Übrige Bestwerte', older)
+    : '<div class="empty-note">Noch keine Übung mit Gewicht trainiert.</div>';
   openSub('screen-prs');
 }
 
 // ── Konsistenz-Detail: Wochen gestapelt, neueste oben, Tap auf einen Tag ──
+// The weeks are the place where all day colours stand together. Without a
+// day colour there are two greys: light for a training in another plan,
+// dark for recovery, which does not count. The three figures stand in one
+// bar above the weeks, like the figures of a training.
 function openKons() {
   const T = weekTarget();
   const weeks = konsWeeks(konsWeekCount()), counts = weeks.map(w => w.n), now = counts[counts.length - 1];
@@ -5379,26 +5344,22 @@ function openKons() {
     const range = `${new Date(wk.cells[0].t).getDate()}.–${fmtD(wk.cells[6].t)}`;
     return `<div class="krow${i === weeks.length - 1 ? ' cur' : ''}">
       ${wk.cells.map(c => {
-        if (c.rank === 0) { rest = true; return `<i class="kc rest" style="background:${REST_COLOR}"></i>`; }
-        if (c.rank === 1) { other = true; return `<i class="kc f" style="background:${OTHER_PLAN_COLOR}"></i>`; }
-        if (c.rank === 2) return `<i class="kc f tap" style="background:${getDayColor(c.h.dayId)}" onclick="openSession('${c.h.id}')"></i>`;
-        return '<i class="kc"></i>';
+        if (c.rank === 0) { rest = true; return '<i class="cell rest"></i>'; }
+        if (c.rank === 1) { other = true; return '<i class="cell other"></i>'; }
+        if (c.rank === 2) return `<i class="cell f" style="--c:${getDayColor(c.h.dayId)}" onclick="openSession('${c.h.id}')"></i>`;
+        return '<i class="cell e"></i>';
       }).join('')}
       <div class="kn${wk.n >= T ? ' full' : ''}">${wk.n}/${T}<small>${range}</small></div></div>`;
   }).reverse().join('');
   document.getElementById('kons-sub').textContent = `Geplant: ${T} Training${T === 1 ? '' : 's'} pro Woche`;
   document.getElementById('kons-body').innerHTML = `
-    <div class="tiles">
-      <div class="gcard tile"><b>${now}/${T}</b><span>letzte<br>7 Tage</span></div>
-      <div class="gcard tile"><b>${fmtN(Math.round(avg * 10) / 10)}</b><span>Ø pro Woche<br>(${weeks.length} Wo.)</span></div>
-      <div class="gcard tile"><b>${full}/${weeks.length}</b><span>Wochen<br>im Soll</span></div>
-    </div>
-    <div class="gcard kgrid">
+    <div class="card">${figsHTML([[`${now}/${T}`, '', 'letzte 7 Tage'], [fmtN(Math.round(avg * 10) / 10), '', 'Ø pro Woche'], [`${full}/${weeks.length}`, '', 'Wochen im Soll']])}</div>
+    <div class="card">
       <div class="krow head">${head}<div></div></div>
       ${rows}
-      <div class="kleg">${db.plan.days.map(d => `<span><i style="background:${getDayColor(d.id)}"></i>${escHTML(d.name)}</span>`).join('')}
-        ${other ? `<span><i style="background:${OTHER_PLAN_COLOR}"></i>Anderer Plan</span>` : ''}
-        ${rest ? `<span><i style="background:${REST_COLOR}"></i>Aktive Erholung, zählt nicht</span>` : ''}</div>
+      <div class="kleg">${db.plan.days.map(d => `<span><i class="cell sm" style="--c:${getDayColor(d.id)}"></i>${escHTML(d.name)}</span>`).join('')}
+        ${other ? '<span><i class="cell sm other"></i>Anderer Plan</span>' : ''}
+        ${rest ? '<span><i class="cell sm rest"></i>Aktive Erholung, zählt nicht</span>' : ''}</div>
     </div>`;
   openSub('screen-kons');
 }

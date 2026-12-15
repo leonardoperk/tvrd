@@ -328,4 +328,24 @@ test.describe('Active states are neutral', () => {
     // the plan that is not active carries no mark
     expect((await h.paint(h.planRow(page, 'Q').locator('.mark')))[0]).toBe('rgba(0, 0, 0, 0)');
   });
+
+  test('Active filter is neutral', async ({ page }) => {
+    await h.openWith(page, h.makeDb({
+      days: [{ name: 'A', exercises: ['X', 'Y'] }, 'B'],
+      history: [
+        { day: 'A', daysAgo: 30, sets: { X: [[50, 10]], Y: [[50, 10]] } },
+        { day: 'A', daysAgo: 2, sets: { X: [[52.5, 10]], Y: [[50, 10]] } },
+      ],
+    }));
+    await h.openTab(page, 'screen-analytics');
+    await page.locator('#screen-analytics .card').filter({ hasText: 'Progression' }).locator('.ch').tap();
+    await expect(page.locator('#screen-prog')).toHaveClass(/active/);
+    const filter = word => page.locator('#prog-body button', { hasText: new RegExp(`^${word} \\d+$`) });
+    await expectNeutralMark(page, filter('Alle'));
+    await filter('Plus').tap();
+    await expectNeutralMark(page, filter('Plus'));
+    // the one before is no longer marked, and the list shows what rose
+    expect((await h.paint(filter('Alle')))[0]).not.toBe((await h.paint(filter('Plus')))[0]);
+    await expect(page.locator('#prog-body .r .r-n')).toHaveText([/^X/]);
+  });
 });

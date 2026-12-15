@@ -61,9 +61,9 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 ## 8. Statistik
 
-- [ ] 8.1 Port the Statistik tab and the screens "Progression", "PRs" and the screen of one exercise to the shared parts: rail per exercise row or once per group, a trend as a number in green, red or neutral, neutral filter. Verify with the 3 tests of "An exercise in the statistics shows its day", the 2 tests of "A trend is a number in the colour of its direction" and the test "Active filter is neutral".
-- [ ] 8.2 Port "Konsistenz": the figures in one bar above the weeks, cells in the day colour, grey for another plan, dark for "Aktive Erholung", the legend. Verify with the 3 tests of "Konsistenz shows its figures above the weeks" and the 3 existing tests of "Statistics follow the new order", whose selectors follow the new markup.
-- [ ] 8.3 Verify by screenshot at 375 px next to the prototype: Statistik, "Progression" with each filter, the screen of one exercise, "PRs", "Konsistenz", a training opened from "Konsistenz".
+- [x] 8.1 Port the Statistik tab and the screens "Progression", "PRs" and the screen of one exercise to the shared parts: rail per exercise row or once per group, a trend as a number in green, red or neutral, neutral filter. Verify with the 3 tests of "An exercise in the statistics shows its day", the 2 tests of "A trend is a number in the colour of its direction" and the test "Active filter is neutral".
+- [x] 8.2 Port "Konsistenz": the figures in one bar above the weeks, cells in the day colour, grey for another plan, dark for "Aktive Erholung", the legend. Verify with the 3 tests of "Konsistenz shows its figures above the weeks" and the 3 existing tests of "Statistics follow the new order", whose selectors follow the new markup.
+- [x] 8.3 Verify by screenshot at 375 px next to the prototype: Statistik, "Progression" with each filter, the screen of one exercise, "PRs", "Konsistenz", a training opened from "Konsistenz".
 
 ## 9. Whole app
 

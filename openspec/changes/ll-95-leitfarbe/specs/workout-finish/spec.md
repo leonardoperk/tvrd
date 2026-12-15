@@ -65,7 +65,7 @@ Below the figures the finish screen SHALL list every exercise that reached a new
 - **GIVEN** the exercise X of day A was never trained
 - **WHEN** the user finishes a training of A with X at 15 kg
 - **THEN** the finish screen does not list X
-- **AND** the screen "PRs" does not list X either
+- **AND** the screen "PRs" shows X under "Übrige Bestwerte", not as a new maximum weight
 
 ### Requirement: A training added for a past day shows no duration
 The finish screen of a training that was added for a past day SHALL show the date of that day and the figures "Sets" and "Volumen". It SHALL NOT show "Dauer", because none was measured.

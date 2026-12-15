@@ -178,6 +178,11 @@ test.describe('The running pause is the coloured area of a training', () => {
     expect(await h.isFilled(pauseArea(page, 0))).toBe(false);
     await pauseControl(page, 0).tap();
     await expect.poll(() => h.fillColour(pauseArea(page, 0))).toBe(await h.dayColour(page, 'A'));
+    // the same pause in the header: neutral area, neutral text
+    const display = h.training(page).locator('.hdr .rest-chip');
+    await expect(display).toBeVisible();
+    expect(await h.isFilled(display)).toBe(false);
+    for (const colour of [...await h.paint(display), await h.textColour(display)]) expect(h.isNeutral(colour)).toBe(true);
     expect(await h.isFilled(h.training(page).getByText('Training beenden', { exact: true }))).toBe(false);
   });
 

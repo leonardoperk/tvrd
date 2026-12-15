@@ -61,6 +61,7 @@ During a training the pause control of an exercise SHALL be the one area in the 
 - **GIVEN** a training of day A is open and no pause runs
 - **WHEN** the user starts the pause at the first exercise
 - **THEN** the pause control of the first exercise is filled with the colour of A
+- **AND** the pause display in the header of the training is neutral, in no day colour
 - **AND** "Training beenden" is not filled
 
 #### Scenario: Training without a running pause has no filled area

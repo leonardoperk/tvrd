@@ -155,11 +155,15 @@ test.describe('The finish screen lists new maximum weights', () => {
     await h.finishTraining(page);
     await expect(finish(page).locator('.card .r')).toHaveCount(0);
     await expect(finish(page)).not.toContainText('X');
-    // the screen "PRs" names no new maximum weight for X either
+    // the screen "PRs" has X among the other best values, not as a new maximum weight
     await finish(page).getByText('Zurück zum Start', { exact: true }).tap();
     await h.openTab(page, 'screen-analytics');
     await page.locator('#analytics-body').getByText('PRs', { exact: false }).first().tap();
     await expect(page.locator('#screen-prs')).toHaveClass(/active/);
+    const cards = page.locator('#prs-body .card');
+    await expect(cards).toHaveCount(1);
+    await expect(cards.locator('.ch .eb')).toHaveText('Übrige Bestwerte');
+    await expect(cards.locator('.r .r-n')).toContainText('X');
     await expect(page.locator('#prs-body')).not.toContainText('Letzte 4 Wochen');
     await expect(page.locator('#prs-body')).not.toContainText('+');
   });

@@ -559,19 +559,22 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 /* Restzeit im Kopf neben der Trainingsuhr (Leo 05.12.): bleibt sichtbar,
    wenn die Karte aus dem Bild gescrollt ist. Tippen stoppt wie die Schiene.
    Mit Chip wird der Kopf eng: Titel bleibt einzeilig, ein zu langer Tagesname
-   endet mit „…" statt umzubrechen. It is the same pause once more, so it
-   looks like the rail: filled while running, red when over. */
+   endet mit „…" statt umzubrechen. It is the same pause once more, but only
+   the rail carries the day colour: the rail is the one coloured area of a
+   training (product owner, 2026-12-15: "chip neutral bitte"). While the
+   pause runs the chip is neutral light, like every active state. Red when
+   the pause is over, like the rail. */
 .rest-chip {
   position: relative; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
   height: 30px; padding: 0 11px 0 8px; border-radius: var(--radius-pill);
-  font-size: var(--fs-sm); font-weight: var(--w-title); color: var(--on-color);
-  background: linear-gradient(168deg, color-mix(in srgb, var(--act) 78%, #fff), var(--act));
+  font-size: var(--fs-sm); font-weight: var(--w-title); color: var(--text);
+  background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd);
   animation: chip-in .25s var(--ease);
 }
 .rest-chip[hidden] { display: none; }
 .rest-chip::after { content: ""; position: absolute; inset: -7px -4px; }
 .rest-chip .ico { width: 15px; height: 15px; }
-.rest-chip.end { background: var(--red); }
+.rest-chip.end { color: var(--on-color); background: var(--red); box-shadow: none; }
 .rest-chip.paused { color: var(--text-dim); background: var(--surface2); box-shadow: inset 0 0 0 1px var(--border); }
 .clock { font-size: var(--fs-sm); color: var(--text-muted); flex-shrink: 0; }
 @keyframes chip-in { from { opacity: 0; transform: scale(.9); } }

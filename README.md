@@ -5,7 +5,7 @@ A training tracker I built for myself and use every session. Six workouts a week
 **Live:** [tvrd.app](https://tvrd.app). Single-file web app, installable to the home screen.
 
 
-https://github.com/user-attachments/assets/1b2cb737-dddd-4aae-87c9-517e63bec5af
+https://github.com/user-attachments/assets/25fa3d3f-95b8-4566-9979-d6ca490d1ada
 
 
 > *tvrd* is Bosnian for "hard / tough."

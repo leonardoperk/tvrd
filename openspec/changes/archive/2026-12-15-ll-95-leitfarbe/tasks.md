@@ -71,7 +71,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 - [x] 9.2 Remove the styles and markup that nothing uses any more, one class at a time after a search in the whole file including strings in JavaScript. Leave `screen-history` and `.set-check` alone. Verify that `npm test` passes and that the screenshots of groups 3 to 8 are unchanged.
 - [x] 9.3 Verify the whole app by screenshot at 375 px width: every screen and every sheet once with each of the 7 day colours on the main action, text on the colour readable.
 - [x] 9.4 Check every card of the story map (`docs/story-map.html` and `story-map.md`) against the app and update the affected cards. Regenerate `docs/story-map.png` only if the content changed. Verify by reading the two files next to the list of changed behaviour in proposal.md.
-- [ ] 9.5 Regenerate the README screenshots from the new design with identical file names. Verify that every image the README links exists and shows the new design.
+- [x] 9.5 Regenerate the README screenshots from the new design with identical file names. Verify that every image the README links exists and shows the new design.
 - [x] 9.6 Run `openspec validate --all --strict` and `npm test`. Verify that both pass, with 150 tests.
 
 ## Workflow follow-up

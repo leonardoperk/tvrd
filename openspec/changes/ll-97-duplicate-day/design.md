@@ -74,11 +74,11 @@ While the name is taken, the main action is disabled and the line "Diesen Namen 
 
 Product owner, 2026-12-16: chose variant 3b over 3a (disabled main action without a line). The reasoning put to him: an empty field explains the dead button, a typed name does not.
 
-The line is one element in `modal-day`, hidden by default, in the style of the existing `sheet-note`.
+The line is one element in `modal-day`, hidden by default. Its style comes from the prototype: the existing `sheet-hint` with the addition `below`, which sets its distance to the field above and to the buttons below.
 
 ### 6. A full plan does not offer the action
 
-With 7 days in the plan the button "Duplizieren" is not rendered. The function that adds the copy checks the limit again, like `saveDayModal` does for a new day.
+With 7 days in the plan the button "Duplizieren" is not shown. It stays in the sheet and is hidden, the way "Tag löschen" is hidden in "Neuer Tag". The function that adds the copy checks the limit again, like `saveDayModal` does for a new day.
 
 Product owner, 2026-12-16: "es können nur max 7 tage gleichzeitig in einem plan sein, 8ten tag kann man nicht anlegen, app erlaubt nicht". He chose variant 2a (button missing) over 2b (button visible, disabled). It follows his line of 2026-12-11 for the row "Tag": functions should need no description, and a control that does nothing would need one.
 

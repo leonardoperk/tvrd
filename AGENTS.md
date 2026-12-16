@@ -53,6 +53,7 @@ Never choose between two readings of a criterion. Put the question to the produc
 
 - `npm test` runs the Playwright tests: Chromium at 375 x 812 with touch, service worker blocked.
 - One test per spec scenario, in `tests/<capability>.spec.js`, named exactly like the scenario and grouped under its requirement.
+- A bug whose fix changes no scenario gets a test in `tests/regressions.spec.js`, grouped under its ticket key. The test has to fail on the code before the fix.
 - Safari specifics are not covered. They stay with the manual test on the iPhone.
 - After `git clone`: `npm install`, then `npx playwright install chromium`.
 

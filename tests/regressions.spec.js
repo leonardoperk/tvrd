@@ -12,12 +12,12 @@ const LONG_DAY = ['Kniebeuge', 'Beinpresse', 'Beinstrecker', 'Beinbeuger', 'Wade
   'Abduktoren Maschine', 'Adduktoren Maschine'];
 
 /**
- * Walks the list on Start from the first exercise to the last, the way the
+ * Walks the list of a card from the first exercise to the last, the way the
  * user scrolls it, and checks at every row that the rail stands beside it.
- * @param {import('@playwright/test').Page} page @param {string} day
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} card @param {string} day
  */
-async function expectRailBesideEveryExercise(page, day) {
-  const card = h.screen(page).locator('.card.list');
+async function expectRailBesideEveryExercise(page, card, day) {
   const rail = card.locator(':scope > .dr');
   const rows = card.locator('.r');
   await expect(rows).toHaveCount(LONG_DAY.length);
@@ -49,7 +49,7 @@ test.describe('LL-98: on Start the rail stands beside every exercise of a long d
       history: [{ day: 'Push', daysAgo: 1 }],
     }));
     await expect(h.screen(page)).toContainText('Beine');
-    await expectRailBesideEveryExercise(page, 'Beine');
+    await expectRailBesideEveryExercise(page, h.screen(page).locator('.card.list'), 'Beine');
   });
 
   test('Paused training with more exercises than fit on the screen', async ({ page }) => {
@@ -58,6 +58,23 @@ test.describe('LL-98: on Start the rail stands beside every exercise of a long d
       pausedDay: 'Beine',
     }));
     await expect(h.screen(page)).toContainText('Training pausiert');
-    await expectRailBesideEveryExercise(page, 'Beine');
+    await expectRailBesideEveryExercise(page, h.screen(page).locator('.card.list'), 'Beine');
+  });
+});
+
+test.describe('LL-98: on the finish screen the rail stands beside every new maximum weight of a long day', () => {
+  test('Training with more new maximum weights than fit on the screen', async ({ page }) => {
+    // Every exercise was trained before with 20 kg and now with 22,5 kg.
+    const sets = kg => Object.fromEntries(LONG_DAY.map(name => [name, [[kg, 10]]]));
+    await h.openWith(page, h.makeDb({
+      days: [{ name: 'Beine', exercises: LONG_DAY }],
+      history: [{ day: 'Beine', daysAgo: 7, sets: sets(20) }],
+      pausedDay: 'Beine', pausedSets: sets(22.5),
+    }));
+    await h.resumeTraining(page);
+    await h.finishTraining(page);
+    const card = h.screen(page).locator('.home > .card');
+    await expect(card).toContainText('Neues Max. Gewicht');
+    await expectRailBesideEveryExercise(page, card, 'Beine');
   });
 });

@@ -1077,9 +1077,13 @@
   .ss-l { font-size: var(--fs-xs); font-weight: var(--w-ui); color: var(--text-dim); padding: 5px 8px 0; }
   .ss-l span { color: var(--text-muted); font-weight: var(--w-body); }
 
-  /* ─── Finish screen: the layout of Start, one card ─── */
-  #screen-finish .home > .card { margin-top: 20px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-  #screen-finish .home > .card::-webkit-scrollbar { display: none; }
+  /* ─── Finish screen: the layout of Start, one card ───
+     As on Start (LL-98): a long list of new maximum weights scrolls inside
+     the card. The card with its rail and the figures stays. */
+  #screen-finish .home > .card { margin-top: 20px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #screen-finish .home > .card > .figs { flex: none; }
+  #screen-finish .home > .card > .rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  #screen-finish .home > .card > .rows::-webkit-scrollbar { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .rail-v, .rail-fill { transition: none; }

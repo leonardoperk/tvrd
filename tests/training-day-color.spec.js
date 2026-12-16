@@ -1,6 +1,7 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { makeDb, openTab, openPlanWith, dayNames, dayCard, colourOf, moveDay, addDay, deleteDay, openPlanList, planRow, sheet } = require('./helpers');
+const { makeDb, openTab, openPlanWith, dayNames, dayCard, colourOf, moveDay, addDay, deleteDay, openPlanList, planRow, sheet,
+  duplicateDay, openDuplicate, offered, railColour, fillColour, dayColour } = require('./helpers');
 
 // Colours are named by their place in the pool, 1 to 7, as in the spec.
 
@@ -95,5 +96,33 @@ test.describe('Existing data keeps the colours it shows today', () => {
     // Reorder first: a colour that only followed the position would change now.
     await moveDay(page, 'Y', 'above', 'X');
     expect([await colourOf(page, 'X'), await colourOf(page, 'Y')]).toEqual([1, 2]);
+  });
+});
+
+test.describe('A duplicated day gets a free colour', () => {
+  test('Copy gets a colour no other day uses', async ({ page }) => {
+    await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
+    expect([await colourOf(page, 'A'), await colourOf(page, 'B'), await colourOf(page, 'C')]).toEqual([1, 2, 3]);
+    await duplicateDay(page, 'A', 'A 2');
+    const copy = await colourOf(page, 'A 2');
+    expect(copy).toBeGreaterThanOrEqual(1);
+    expect(copy).toBeLessThanOrEqual(7);
+    expect([1, 2, 3]).not.toContain(copy);
+    expect(await colourOf(page, 'A')).toBe(1);
+  });
+
+  test('Sheet Tag duplizieren carries the colour of the copy', async ({ page }) => {
+    await openPlanWith(page, makeDb({ days: ['A', 'B', 'C'] }));
+    await openDuplicate(page, 'A');
+    // The sheet shows its colour twice: on the rail and on the main action.
+    const rail = await railColour(sheet(page));
+    const main = await fillColour(offered(page, 'Duplizieren'));
+    expect(rail).not.toBeNull();
+    expect(rail).not.toBe(await dayColour(page, 'A'));
+    await offered(page, 'Duplizieren').tap();
+    await expect(dayCard(page, 'A 2')).toHaveCount(1);
+    expect(await dayColour(page, 'A 2')).toBe(rail);
+    expect(await railColour(dayCard(page, 'A 2'))).toBe(rail);
+    expect(main).toBe(rail);
   });
 });

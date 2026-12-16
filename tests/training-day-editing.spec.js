@@ -124,3 +124,96 @@ test.describe('The day of a paused training cannot be edited or deleted', () => 
     await expect(pencil(page, 'B')).toBeVisible();
   });
 });
+
+test.describe('A day name is unique within its plan', () => {
+  const line = page => h.nameTakenLine(page);
+
+  test('Taken name cannot be added', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await openNewDay(page);
+    await nameField(page).fill('B');
+    await expect(action(page, 'Hinzufügen')).toBeDisabled();
+    await expect(line(page)).toBeVisible();
+    expect(await h.nameTakenLineIsBelowField(page)).toBe(true);
+  });
+
+  test('Line disappears when the name is free', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await openNewDay(page);
+    await nameField(page).fill('B');
+    await expect(line(page)).toBeVisible();
+    await nameField(page).fill('B2');
+    await expect(line(page)).toBeHidden();
+    await expect(action(page, 'Hinzufügen')).toBeEnabled();
+  });
+
+  test('Empty name shows no line', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await openNewDay(page);
+    await expect(nameField(page)).toHaveValue('');
+    await expect(line(page)).toBeHidden();
+  });
+
+  test('Upper and lower case make no new name', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['Beine', 'Push', 'Pull'] }));
+    await openNewDay(page);
+    await nameField(page).fill('beine');
+    await expect(action(page, 'Hinzufügen')).toBeDisabled();
+    await expect(line(page)).toBeVisible();
+    expect(await h.nameTakenLineIsBelowField(page)).toBe(true);
+  });
+
+  test('Spaces around a name do not count', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['Beine', 'Push', 'Pull'] }));
+    await openNewDay(page);
+    await nameField(page).fill('Beine ');
+    await expect(action(page, 'Hinzufügen')).toBeDisabled();
+  });
+
+  test('Taken name cannot be saved', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await h.editDay(page, 'B');
+    await nameField(page).fill('C');
+    await expect(action(page, 'Speichern')).toBeDisabled();
+    await expect(line(page)).toBeVisible();
+    expect(await h.nameTakenLineIsBelowField(page)).toBe(true);
+    await closeSheet(page);
+    expect(await h.dayNames(page)).toEqual(['A', 'B', 'C']);
+  });
+
+  test('A day is not in the way of its own name', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await h.editDay(page, 'B');
+    await expect(nameField(page)).toHaveValue('B');
+    await expect(action(page, 'Speichern')).toBeEnabled();
+    await expect(line(page)).toBeHidden();
+  });
+
+  test('A day can change the case of its own name', async ({ page }) => {
+    await h.openPlanWith(page, h.makeDb({ days: ['beine', 'Push', 'Pull'] }));
+    await h.editDay(page, 'beine');
+    await nameField(page).fill('Beine');
+    await action(page, 'Speichern').tap();
+    await expect(h.sheet(page)).toHaveCount(0);
+    expect(await h.dayNames(page)).toEqual(['Beine', 'Push', 'Pull']);
+  });
+
+  test('Same name in another plan is allowed', async ({ page }) => {
+    // The active plan has A and C, another plan has the day B.
+    await h.openPlanWith(page, h.makeDb({ days: ['A', 'C'], otherPlans: [{ id: 'p2', name: 'Anderer Plan', days: ['B'] }] }));
+    await openNewDay(page);
+    await nameField(page).fill('B');
+    await expect(action(page, 'Hinzufügen')).toBeEnabled();
+    await expect(line(page)).toBeHidden();
+  });
+
+  test('Days saved before this change keep their names', async ({ page }) => {
+    // Data as the app could store it before the rule: two days of one plan share a name.
+    await h.openPlanWith(page, h.makeDb({ days: ['B', { name: 'B', id: 'B-second' }, 'C'] }));
+    expect(await h.dayNames(page)).toEqual(['B', 'B', 'C']);
+    // Nothing is renamed in the stored data either.
+    await page.reload();
+    await h.openTab(page, 'screen-plan');
+    expect(await h.dayNames(page)).toEqual(['B', 'B', 'C']);
+  });
+});

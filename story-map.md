@@ -7,7 +7,7 @@ Legend: ✅ solved · ⚠️ partially solved / bug · 💡 not yet · 🚫 by d
 
 **Pain 0–5:** how much a missing piece hurts right now. Everything has to earn its place: whether it gets built is a separate call, but at 4 or 5 it usually does. **Needs** names what has to exist first.
 
-**By pain:** Cloud sync 2–3 · Notes 2 · RPE 2 · Copy a day 1 · Auto-backup reminder 1 · Reminders 0 · Share summary 0
+**By pain:** Cloud sync 2–3 · Notes 2 · RPE 2 · Auto-backup reminder 1 · Reminders 0 · Share summary 0
 
 ---
 
@@ -39,7 +39,7 @@ As a user, I want to **set up a training plan** in order to structure my workout
 - 🚫 Periodization across plans as a feature of its own. Plans are built from modules, so running them one after another already is the periodization (working hypothesis, see README)
 
 **"I want to duplicate or template a day instead of re-entering everything."**
-- 💡 Copy / duplicate a training day · Pain 1
+- ✅ Duplicate a training day from its edit sheet. The copy lands at the end of the plan under a numbered name that can be changed first, with the same exercises as modules
 
 ---
 

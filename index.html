@@ -750,6 +750,8 @@
   .sheet-t.nav { display: flex; align-items: center; gap: 2px; margin-left: -14px; }
   .sheet-s { font-size: var(--fs-sm); color: var(--text-dim); margin: -10px 0 16px; }
   .sheet-hint { font-size: var(--fs-sm); color: var(--text-muted); margin: -2px 0 9px; }
+  /* LL-97: the line below a field that says why the main action waits */
+  .sheet-hint.below { margin: -6px 0 12px; }
   .sheet-note { font-size: var(--fs-sm); color: var(--text-muted); margin: -4px 0 14px; }
   .sheet-note[hidden] { display: none; }
   .ibtn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); flex-shrink: 0; margin: -4px 0; }
@@ -1517,8 +1519,10 @@
     <div class="sheet-grab"></div>
     <div class="sheet-t" id="modal-day-title">Neuer Tag</div>
     <div class="fld"><label class="eb" for="day-name-input">Name des Tages</label><input class="inp" id="day-name-input" placeholder="z.B. Brust &amp; Bizeps" type="text" autocomplete="off" oninput="checkDayModal()"></div>
+    <div class="sheet-hint below" id="day-name-taken" hidden>Diesen Namen gibt es im Plan schon.</div>
     <div class="sheet-btns">
       <button class="btn-t alert" id="day-modal-del-btn" onclick="deletePlanDay(editingDayId)">Tag löschen</button>
+      <button class="btn-t" id="day-modal-dup-btn" onclick="openDayDuplicate()">Duplizieren</button>
       <button class="btn-p" id="day-modal-save-btn" onclick="saveDayModal()">Hinzufügen</button>
     </div>
   </div>
@@ -3767,6 +3771,10 @@ function renderPlan(expandDayId) {
     // offers the pencil and the arrow, and no control to delete: deleting sits
     // in "Tag bearbeiten" (see deletePlanDay). The day of a paused training
     // has no pencil, so it can neither be renamed nor deleted.
+    // LL-97: nor duplicated, "Duplizieren" sits in that sheet too. Product
+    // owner 2026-12-16: "derzeit kann ich einen tag nicht bearbeiten wenn er
+    // "aktiv trainiert wird". dieses verhalten ist hier das gleiche". The
+    // other days stay editable and can be duplicated.
     return `
       <div class="card pday of-day${locked ? ' locked' : ''}" data-day-id="${day.id}" style="--day:${getDayColor(day.id)}"><i class="dr"></i>
         <div class="pday-h" onclick="togglePlanDay('${day.id}')">
@@ -4237,15 +4245,58 @@ function deletePlanDay(dayId) {
 }
 
 let editingDayId = null;
+// LL-97: set while the sheet is in the state "Tag duplizieren".
+let duplicatingDayId = null;
+let duplicateColor = null;
 
-// One sheet for "Neuer Tag" and "Tag bearbeiten". A new day belongs to no
-// day yet, so its sheet is neutral and carries no rail.
+// ── Day names (LL-97) ──
+// Within a plan every day name is unique. Product owner 2026-12-16,
+// criterion 4: "every training day must have unique name", and on the scope:
+// "wenn dann soll die regel generell sein: innerhalb eines planes muss jeder
+// tagesname unique sein." So the one rule holds for "Neuer Tag", "Tag
+// bearbeiten" and "Tag duplizieren". Upper and lower case make no new name
+// ("Push" and "push" are the same name: "ja korrekt"), spaces around a name do
+// not count. The edited day is left out by its id, not by its name: a day is
+// not in its own way and can change the case of its own name. "Neuer Tag" and
+// "Tag duplizieren" pass no day, so every day counts, the source included.
+// The same name in another plan stays possible.
+function dayNameTaken(name, exceptDayId) {
+  const n = name.trim().toLowerCase();
+  if (!n) return false;
+  return db.plan.days.some(d => d.id !== exceptDayId && (d.name || '').trim().toLowerCase() === n);
+}
+
+// The name a copy is offered: the name of its source, a space and the
+// smallest number from 2 up that gives a free name. A number the source
+// already carries, set off by a space, is counted on and not doubled: "Push"
+// gives "Push 2", "Push 2" gives "Push 3" and not "Push 2 2" (product owner
+// 2026-12-16 on this rule: "ja das passt"). A day numbered by hand counts
+// from its base too: next to "Tag 1", "Tag 2", "Tag 3" a copy of "Tag 1" is
+// offered "Tag 4" (product owner 2026-12-16: "wenn das geht gerne").
+function dayCopyName(src) {
+  const base = src.trim().replace(/ \d+$/, '');
+  for (let n = 2; ; n++) if (!dayNameTaken(`${base} ${n}`)) return `${base} ${n}`;
+}
+
+// One sheet for "Neuer Tag", "Tag bearbeiten" and "Tag duplizieren". A new
+// day belongs to no day yet, so its sheet is neutral and carries no rail.
 function openDayModal(dayId) {
   const day = dayId ? db.plan.days.find(d => d.id === dayId) : null;
   editingDayId = day ? day.id : null;
+  duplicatingDayId = null;
+  duplicateColor = null;
   document.getElementById('modal-day-title').textContent = day ? 'Tag bearbeiten' : 'Neuer Tag';
   document.getElementById('day-modal-save-btn').textContent = day ? 'Speichern' : 'Hinzufügen';
   document.getElementById('day-modal-del-btn').hidden = !day;
+  // LL-97: "Duplizieren" sits in "Tag bearbeiten", between "Tag löschen" and
+  // "Speichern" (product owner 2026-12-16, criterion 1: "training days can be
+  // duplicated via user action (probably pen)"). The header of a day stays
+  // pencil and arrow: LL-95 took deleting out of it to keep it calm.
+  // In a plan with seven days the action is gone, like the row "Tag" (product
+  // owner 2026-12-16, variant 2a: "es können nur max 7 tage gleichzeitig in
+  // einem plan sein, 8ten tag kann man nicht anlegen, app erlaubt nicht"). A
+  // control that does nothing would need a description.
+  document.getElementById('day-modal-dup-btn').hidden = !day || db.plan.days.length >= MAX_PLAN_DAYS;
   document.getElementById('day-name-input').value = day ? day.name : '';
   setSheetDay('modal-day', editingDayId);
   checkDayModal();
@@ -4263,15 +4314,79 @@ function showEditDayModal(dayId) {
   openDayModal(dayId);
 }
 
-// The main action waits for a name. Spaces are no name.
+// ── Tag duplizieren (LL-97) ──
+// "Duplizieren" swaps the open sheet to a second state with the name filled
+// in, changeable before the copy exists (product owner 2026-12-16, variant B
+// over one tap with the number alone). Nothing is added until the main action
+// is tapped, closing the sheet leaves the plan as it was.
+// The offered name is built from the saved name of the day. A name typed in
+// "Tag bearbeiten" and not saved is dropped, as "Tag löschen" drops it
+// (product owner 2026-12-16: "wenn ich nicht speichere ist nicht gespeichert,
+// ganz einfach").
+// The word is "Duplizieren", not "Kopieren" (product owner 2026-12-16 asked
+// "was passt besser objektiv?"): on the iPhone copying is followed by pasting
+// somewhere else, duplicating puts a second one next to the first at once.
+function openDayDuplicate() {
+  const src = db.plan.days.find(d => d.id === editingDayId);
+  if (!src || db.plan.days.length >= MAX_PLAN_DAYS) return;
+  duplicatingDayId = src.id;
+  editingDayId = null;
+  // The sheet already carries the colour the copy gets, so the two cannot
+  // differ: a free one of the pool, the rule for a new day (product owner
+  // 2026-12-16: "die nächste freie farbe einfach").
+  duplicateColor = freeDayColor(db.plan);
+  document.getElementById('modal-day-title').textContent = 'Tag duplizieren';
+  document.getElementById('day-modal-save-btn').textContent = 'Duplizieren';
+  document.getElementById('day-modal-del-btn').hidden = true;
+  document.getElementById('day-modal-dup-btn').hidden = true;
+  const input = document.getElementById('day-name-input');
+  input.value = dayCopyName(src.name);
+  // The field is not focused: the offered name is valid, so the copy is one
+  // tap away and the keyboard does not cover the sheet.
+  input.blur();
+  const sheet = document.querySelector('#modal-day .sheet');
+  sheet.classList.add('of-day');
+  sheet.style.setProperty('--day', DAY_PALETTE[duplicateColor % DAY_PALETTE.length]);
+  checkDayModal();
+}
+
+// The main action waits for a name that is free. Spaces are no name. An
+// empty field explains itself, a typed name that does nothing would not: the
+// line below the field says why, and only while the name is taken (product
+// owner 2026-12-16, variant 3b over a disabled action without a line).
 function checkDayModal() {
-  document.getElementById('day-modal-save-btn').disabled = !document.getElementById('day-name-input').value.trim();
+  const name = document.getElementById('day-name-input').value;
+  const taken = dayNameTaken(name, editingDayId);
+  document.getElementById('day-name-taken').hidden = !taken;
+  document.getElementById('day-modal-save-btn').disabled = !name.trim() || taken;
 }
 
 function saveDayModal() {
   const name = document.getElementById('day-name-input').value.trim();
   if (!name) return;
-  if (editingDayId !== null) {
+  // The disabled main action is the way the user meets the rule. This check
+  // keeps every other path from saving a taken name.
+  if (dayNameTaken(name, editingDayId)) return;
+  if (duplicatingDayId !== null) {
+    const src = db.plan.days.find(d => d.id === duplicatingDayId);
+    // As for a new day: no path adds an eighth day.
+    if (!src || db.plan.days.length >= MAX_PLAN_DAYS) { closeModal('modal-day'); return; }
+    // The copy is a day of its own, like a day added by hand (product owner
+    // 2026-12-16, criterion 3: "duplicated days have the same behavior as
+    // "normal days""): a new id, so it has no workouts, and its place at the
+    // end of the plan (criterion 2: "duplicated day is added to the bottom of
+    // day list"), so it joins the rotation of suggested days.
+    // It gets a free colour and not the colour of its source, unlike the days
+    // of a copied plan, which lie in another plan.
+    // Its exercises are a new list of the same ids: the same movement with
+    // the same parameters is one module with one history (module identity).
+    // Changing an exercise in the copy raises "In mehreren Tagen oder Plänen".
+    db.plan.days.push({ id: 'd' + Date.now(), name, color: duplicateColor, exercises: [...(src.exercises || [])] });
+    saveDB();
+    closeModal('modal-day');
+    renderPlan();
+    showToast('Tag dupliziert');
+  } else if (editingDayId !== null) {
     const day = db.plan.days.find(d => d.id === editingDayId);
     if (day) day.name = name;
     saveDB();

@@ -14,8 +14,8 @@ https://github.com/user-attachments/assets/1b2cb737-dddd-4aae-87c9-517e63bec5af
 
 <p>
   <img src="docs/home.png" width="200" alt="Home: the next suggested training day, a rolling 7-day activity strip, and the day's exercises">
-  <img src="docs/overview.png" width="200" alt="Overview: all training days with last volume, trend, and a four-week activity trail">
-  <img src="docs/day-preview.png" width="200" alt="Day preview: the last session of a training day with exercise count, sets, total volume and each exercise's top weight">
+  <img src="docs/overview.png" width="200" alt="Overview: all training days, each with its colour and when it was last trained, the suggested one marked">
+  <img src="docs/day-preview.png" width="200" alt="Day preview: the last session of a training day with sets, duration, total volume and each exercise's top weight">
   <img src="docs/workout.png" width="200" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
 </p>
 
@@ -24,6 +24,7 @@ https://github.com/user-attachments/assets/1b2cb737-dddd-4aae-87c9-517e63bec5af
 <p>
   <img src="docs/stats.png" width="200" alt="Stats: progression summary, new PRs in the last four weeks, and consistency">
   <img src="docs/progression.png" width="200" alt="Progression: each exercise's best set today against four weeks ago, filterable by up, same and down">
+  <img src="docs/prs.png" width="200" alt="PRs: the maximum weight per exercise, newest first, with the last four weeks on top">
   <img src="docs/consistency.png" width="200" alt="Consistency: trainings per week against the plan, as a twelve-week heatmap">
 </p>
 
@@ -75,6 +76,8 @@ Every decision below exists to reduce something specific I noticed getting in my
 
 **The suggestion heals itself.** The app rotates through the plan, but it recomputes from whichever day I actually trained last. Skip a day, train out of order, come back after a week, and it picks up from wherever I am. No manual reset.
 
+**Another day is one tap away.** The *Tage* tab lists every day of the plan with when I last trained it, and marks the suggested one. Tapping a day shows its last session, and I can start it from there.
+
 **Inputs are pre-filled with the last session's values.** Reps and weight are already in the field when the workout starts. Same weight? One tap and done. Small change? Tap `+` twice. That's usually the whole interaction.
 
 **Big steppers for reps and weight.** A `−` and `+` on either side of a large number, sized for a sweaty thumb. Typing on a phone keyboard during a set is friction I don't accept. Direct numeric input is still there if I need it.
@@ -93,7 +96,25 @@ For a while every set had its own `✓` that started the rest with a small rewar
 
 **Pause by minimizing.** Swipe the workout down or tap ⌄ and the whole session pauses, clock and rest timer included. A bar above the tab bar brings it back with one tap. Every value is still saved the moment I enter it, so if the app gets closed mid-set, it reopens right in the workout.
 
-**No decorations during the set.** No motivational quotes, no confetti on every rep, no ads. When I hit a PR, the badge appears for two seconds and self-removes. That's the entire ceremony.
+**Two taps to finish.** *Training beenden*, then confirm. It used to be one tap, and workouts ended by accident. The finish screen shows sets, duration and volume, and lists every new max weight of the session.
+
+**No decorations during the set.** No motivational quotes, no confetti on every rep, no ads. When I hit a new max weight, the set gets a small "PR" under the number, and the finish screen lists it once more. That's the entire ceremony.
+
+**A missed day gets added afterwards.** Tap an empty day in the week strip and log the training for that date, without a clock and without rest timers. One entry per day.
+
+**A rest day counts as a rest day.** *Aktive Erholung* is one tap on the home screen and can be undone right away. It shows up in the week strip and in the heatmap. It never counts as a training and stays out of PRs and progression.
+
+---
+
+## What the stats show
+
+The stats are for the active plan and answer three questions. There is no history list. A past session opens from the week strip on the home screen or from the heatmap.
+
+**Progression: am I getting stronger?** Each exercise's best set today against four weeks ago, as a small trend line and one number: up, same or down. A filter narrows the list to one direction. Tapping an exercise opens its max-weight chart with the PRs marked, plus the last ten sessions.
+
+**PRs: what is my best?** The max weight per exercise, newest first. Everything from the last four weeks sits on top.
+
+**Consistency: am I showing up?** Twelve weeks as a heatmap, each training in the colour of its day. Above it, trainings per week against the plan: the last 7 days, the average per week, and how many weeks hit the target.
 
 ---
 
@@ -115,17 +136,33 @@ So I set an explicit goal: **it should be obvious this is a 2026 design, not a 2
 
 ### The language we landed on
 
-**A gradient surface instead of flat black.** A fixed backdrop with the accent lime glowing from the top right and a cool counterpoint below, plus fine grain so it doesn't band on OLED. Content scrolls over it; the surface stays put.
+**A gradient surface instead of flat black.** A fixed backdrop with fine grain so it doesn't band on OLED. Content scrolls over it; the surface stays put. The first version had the accent lime glowing from the top right. That went in the second pass, see below.
 
 **Dark glass.** Cards are translucent and blurred, with a light catch along the top edge. That edge is what separates "glass" from "dark rectangle." Three tonal steps, so a card, a stepper, and the nav read as different depths.
 
-**Pills with weight.** Buttons are fully rounded. The primary one carries a lime gradient, a coloured glow beneath it, and an inner highlight along the top, and it presses down when tapped.
+**Pills with weight.** Buttons are fully rounded. The primary one is filled, with an inner highlight along the top, and it presses down when tapped. It started out lime. Today it takes the colour of the training day.
 
-**Colour that stays put.** Each training day has a colour. It used to be a stripe on the left edge; now it tints the whole card and glows from its top edge, and it looks identical in the overview and the plan editor.
+**Colour that stays put.** Each training day has a colour, and it looks identical wherever the day shows up. How it shows up changed twice: first a stripe on the left edge, then a tint over the whole card, now a thin rail again. The second pass is why.
 
 **A floating tab bar.** Four destinations (Start, Days, Stats, Plan) in a glass pill at thumb height. It replaced two icons that used to sit in the top right corner, out of thumb reach. It disappears during a workout, day preview, and the finish screen: a running workout is a flow, not a place, and a mis-tap shouldn't drop me out of it.
 
 **A typeface with a face.** Inter out, [Archivo](https://fonts.google.com/specimen/Archivo) in. Inter is the default UI font of the last decade, competent and completely anonymous, which was a large part of why the app looked generic. Archivo has a width axis, and the display runs at 116% width and weight 900. The result is unmistakably athletic in a way no weight of Inter gets to.
+
+### The second pass: colour belongs to the day
+
+Later the app stopped reading as one. The screens had been designed at different times, and each one used colour its own way. The overview and the stats differed the most.
+
+The second pass set one rule for colour. I held every screen against one sentence: the design supports and gives, it doesn't pull attention to itself.
+
+**Colour belongs to the training day.** It shows up in exactly three forms, and each form means one thing. A thin rail on the left edge: this belongs to that day. A cell: trained on that date. A filled area: this is the thing to do now, and there is at most one of those per screen.
+
+**Everything else is neutral.** The background lost its lime glow. Active states (the selected tab, a filter, a focused field) are light, never coloured. Green and red only say whether a number went up or down, and the same red means attention: the rest is over, something gets deleted.
+
+**One meaning per sign.** Dashed means not logged, nothing else. A superset is a bracket, in every list and in the workout. Adding is a row with a plus and a word. No icons on buttons, no emojis.
+
+Two colours in the pool changed their tone on the way. They sat too close to the red for attention. A day stores its place in the pool, not the tone, so no data had to change.
+
+The criterion for done was one sentence: one design language, consistent on every screen.
 
 ### How it was implemented
 
@@ -171,11 +208,15 @@ Functionally rougher than execution mode, and deliberately so. I open it rarely,
 
 Supersets live here too. Long-press the drag handle of an exercise, check the ones that belong with it, done. If their sets or rest times differ, the app asks once which to use. A superset is its own module: reusable across days, and it keeps its own history. Curls in a superset put out less than curls on their own, so the numbers stay separate.
 
+**Editing an exercise.** A tap opens its sheet: sets, target reps, weight step and rest. Removing an exercise from a day keeps its history and can be undone right away. If the exercise sits in several days, the sheet says so, and a change asks once: everywhere, or its own exercise here. A rename always applies everywhere.
+
+**Days move, and there are at most seven.** Press and hold a day to drag it to another place in the plan. The suggested next day and the stats follow the new order at once. A plan holds at most seven days, because a week is one cycle.
+
 **Duplicating a day.** When a new day resembles one I already have, I duplicate it instead of re-entering everything. *Duplizieren* sits in the day's edit sheet, and the copy lands at the end of the plan with a numbered name I can change first. Its exercises are the same modules, so they keep their history. Day names are unique within a plan.
 
 It did inherit the full visual treatment, though. That fell out of doing the design work at the token layer instead of screen by screen.
 
-<img src="docs/plan.png" width="270" alt="Plan mode: the training days of the active plan, one day expanded with its exercises, each with edit and remove">
+<img src="docs/plan.png" width="270" alt="Plan mode: the training days of the active plan, one day expanded with its exercises">
 
 
 **Plans.** I can keep several plans, but exactly one is active. Home, history and stats only show that one, because a plan follows one goal and tracking two at once splits the focus. The exception is the progression chart, which follows a module across plans. Switching is one tap on the plan name. A new plan starts empty or as a copy and doesn't activate itself, the app asks at the end. Exercises stay modules across plans, so a copy keeps their history and PRs. Periodization across plans isn't a feature of its own, see [working hypotheses](#working-hypotheses).
@@ -210,7 +251,7 @@ Stated plainly, because a tool you use daily has real edges:
 flowchart LR
   subgraph Client["🖥️  Client (Browser / installed PWA)"]
     direction TB
-    HTML["Single HTML file<br/>~4,200 lines<br/>inline CSS + vanilla JS<br/>Archivo variable font as base64"]
+    HTML["Single HTML file<br/>~5,200 lines<br/>inline CSS + vanilla JS<br/>Archivo variable font as base64"]
     LS[("localStorage<br/>key: tvrd_db<br/>versioned schema")]
     APIs["Platform APIs<br/>Wake Lock · Vibration<br/>PWA install"]
     HTML <--> LS
@@ -232,9 +273,10 @@ flowchart LR
   Client -.-> Auth
 ```
 
-- **One HTML file.** ~4,200 lines, HTML + CSS + JS inline. No framework, no build step, no dependencies. The Archivo variable font is embedded as base64, subset to Latin + umlauts + digits, with axes trimmed to what's used (weight 400-900, width 100-125%). No network request for it.
+- **One HTML file.** ~5,200 lines, HTML + CSS + JS inline. No framework, no build step, no dependencies. The Archivo variable font is embedded as base64, subset to Latin + umlauts + digits, with axes trimmed to what's used (weight 400-900, width 100-125%). No network request for it.
 - **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v4: v2 turned exercises into shared modules, v3 added plans, v4 stores each day's colour on the day). Backup and restore via JSON file (manual).
 - **Charts:** hand-rolled inline SVG, no charting library.
 - **Platform APIs:** Wake Lock (screen stays on mid-workout), Vibration (rest-timer alert), installable PWA (standalone, custom home-screen icon).
+- **Offline:** a service worker serves the last cached version when there is no network. Online, the page always loads fresh.
 - **Deploy:** GitHub Pages with a custom domain via `CNAME`. Every merge to `main` deploys. Changes reach `main` through a pull request that has to pass a check.
 - **No backend, no auth, no analytics.** By design. See above.

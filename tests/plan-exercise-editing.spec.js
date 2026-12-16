@@ -210,6 +210,12 @@ test.describe('Target reps are numbers, and the upper value is greater than the 
     await h.openPlanDay(page, h.makeDb(xyz));
     await newExercise(page);
     const [lower] = h.repsFields(page);
+    // The field selects its content in a timer right after the focus. Typing at once can
+    // overtake that timer on a busy machine: the selection then lands on the first digit and
+    // the next key replaces it ("2" instead of "12"). So: tap, let that timer run, then type.
+    // A timer set now runs after the one the focus has set.
+    await lower.tap();
+    await page.evaluate(() => new Promise(done => setTimeout(done, 0)));
     await lower.pressSequentially('1a-2');
     await expect(lower).toHaveValue('12');
   });

@@ -855,9 +855,15 @@
   .strip .cell .ico { width: 12px; height: 12px; }
   .strip .today { color: var(--text); font-weight: var(--w-label); }
   .home > .card { text-align: left; margin-bottom: 0; }
-  /* A list longer than the screen scrolls inside its card, the button stays. */
-  .home > .card.list { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-  .home > .card.list::-webkit-scrollbar { display: none; }
+  /* A list longer than the screen scrolls inside its card, the button stays.
+     The rows scroll, the card does not, so the rail of the card stands beside
+     every exercise that is visible. With the card itself scrolling, the rail
+     was only as tall as the visible part and scrolled away with the rows: the
+     last exercises of a long day had none (LL-98, product owner 2026-12-16:
+     "im homescreen geht die farbleiste nicht über alle übungen"). */
+  .home > .card.list { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .home > .card.list > .rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .home > .card.list > .rows::-webkit-scrollbar { display: none; }
   .hfoot { position: absolute; left: 16px; right: 16px; bottom: calc(90px + var(--safe-b)); z-index: 4; }
   .hfoot:empty { display: none; }
   .hfoot .sub { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; font-size: var(--fs-sm); color: var(--text-dim); }

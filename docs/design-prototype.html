@@ -778,6 +778,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .sheet-t.nav { display: flex; align-items: center; gap: 2px; margin-left: -14px; }
 .sheet-s { font-size: var(--fs-sm); color: var(--text-dim); margin: -10px 0 16px; }
 .sheet-hint { font-size: var(--fs-sm); color: var(--text-muted); margin: -2px 0 9px; }
+/* LL-97: the line below a field that says why the main action waits */
+.sheet-hint.below { margin: -6px 0 12px; }
 .sheet-note { font-size: var(--fs-sm); color: var(--text-muted); margin: -4px 0 14px; }
 .fld { margin-bottom: 13px; flex: 1; min-width: 0; }
 .fld > .eb { display: block; margin-bottom: 6px; color: var(--text-muted); }
@@ -1964,6 +1966,39 @@ function openExNew(box) {
   focusSoon(name);
 }
 
+// ── Day names (LL-97) ──
+// Within a plan every day name is unique (product owner 2026-12-16: "wenn
+// dann soll die regel generell sein: innerhalb eines planes muss jeder
+// tagesname unique sein"). It holds for "Neuer Tag", "Tag bearbeiten" and
+// "Tag duplizieren". Upper and lower case make no new name, spaces around a
+// name do not count. `own` is the name the edited day has: a day is not in
+// its own way.
+const NAME_TAKEN = 'Diesen Namen gibt es im Plan schon.';
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const dayNames = () => [...$('pday-list').querySelectorAll('.pday-n')].map(n => n.textContent);
+const nameTaken = (name, own) => !!name.trim() && !(own && sameName(name, own)) && dayNames().some(n => sameName(n, name));
+// The main action waits for a name that is free. An empty field explains
+// itself, a typed name that does nothing would not: the line below the field
+// says why, and only while the name is taken (product owner 2026-12-16,
+// variant 3b).
+function wireDayName(inp, ok, hint, own) {
+  const check = () => {
+    const taken = nameTaken(inp.value, own);
+    hint.hidden = !taken;
+    ok.disabled = !inp.value.trim() || taken;
+  };
+  inp.oninput = check;
+  check();
+}
+// The name a copy is offered: the name of its source with a number at the
+// end, the smallest free one from 2 up. A number the source already carries,
+// set off by a space, is counted on and not doubled: "Push 2" gives "Push 3"
+// (product owner 2026-12-16: "ja das passt").
+function copyName(src) {
+  const base = src.trim().replace(/ \d+$/, '');
+  for (let n = 2; ; n++) if (!nameTaken(`${base} ${n}`)) return `${base} ${n}`;
+}
+
 // ── Neuer Tag ──
 // The day does not exist yet, so it has no colour: the sheet carries no rail
 // and its main action is neutral. The colour comes with the day, a free one
@@ -1971,9 +2006,10 @@ function openExNew(box) {
 function openDayNew() {
   setSheet(`<div class="sheet-t">Neuer Tag</div>
     <div class="fld"><label class="eb" for="dn-name">Name des Tages</label><input class="inp" id="dn-name" placeholder="z.B. Brust &amp; Bizeps" autocomplete="off"></div>
+    <div class="sheet-hint below" id="dn-hint" hidden>${NAME_TAKEN}</div>
     <div class="sheet-btns"><button class="btn-p" id="dn-ok" disabled>Hinzufügen</button></div>`);
   const name = $('dn-name'), ok = $('dn-ok');
-  name.oninput = () => { ok.disabled = !name.value.trim(); };
+  wireDayName(name, ok, $('dn-hint'));
   ok.onclick = () => {
     const list = $('pday-list');
     const used = [...list.querySelectorAll('.pday')].map(c => c.style.getPropertyValue('--tint'));
@@ -2009,13 +2045,19 @@ function removeEx(row) {
 // gone, so this one asks (wording of the app).
 function openDayEdit() {
   const cur = $('pday-n').textContent;
+  // LL-97: "Duplizieren" sits between "Tag löschen" and "Speichern". In a
+  // plan with seven days it is gone, like the row "Tag" (product owner
+  // 2026-12-16, variant 2a): what cannot be done is not offered.
+  const full = $('pday-list').querySelectorAll('.pday').length >= 7;
   setSheet(`<div class="sheet-t">Tag bearbeiten</div>
     <div class="fld"><label class="eb" for="de-name">Name des Tages</label><input class="inp" id="de-name" value="${esc(cur)}" autocomplete="off"></div>
-    <div class="sheet-btns"><button class="btn-t alert" id="de-del">Tag löschen</button><button class="btn-p" id="de-ok">Speichern</button></div>`, PDAY_C);
+    <div class="sheet-hint below" id="de-hint" hidden>${NAME_TAKEN}</div>
+    <div class="sheet-btns"><button class="btn-t alert" id="de-del">Tag löschen</button>${full ? '' : '<button class="btn-t" id="de-dup">Duplizieren</button>'}<button class="btn-p" id="de-ok">Speichern</button></div>`, PDAY_C);
   $('de-del').onclick = () => ask({ t: 'Tag löschen?', p: `„${esc(cur)}" und alle zugehörigen Übungen werden entfernt.`, no: 'Abbrechen', yes: 'Löschen',
     onYes: () => { closeSheet(); toast('Demo: der Tag bleibt stehen'); } });
-  // As in "Neuer Tag": saving waits for a name.
-  $('de-name').oninput = () => { $('de-ok').disabled = !$('de-name').value.trim(); };
+  if (!full) $('de-dup').onclick = () => openDayDup(cur);
+  // As in "Neuer Tag": saving waits for a name, and for one that is free.
+  wireDayName($('de-name'), $('de-ok'), $('de-hint'), cur);
   $('de-ok').onclick = () => {
     const name = $('de-name').value.trim();
     if (!name) return;
@@ -2024,6 +2066,34 @@ function openDayEdit() {
     toast('Gespeichert');
   };
   openSheet();
+}
+
+// ── Tag duplizieren (LL-97) ──
+// A second sheet with the name filled in, changeable before the copy exists
+// (product owner 2026-12-16, variant B). The copy is a day of its own: the
+// sheet already carries the colour the copy gets, a free one of the pool
+// ("die nächste freie farbe einfach"), and the copy lands at the end of the
+// list like a new day. The word is "Duplizieren", not "Kopieren": on the
+// iPhone copying is followed by pasting, duplicating puts a second one next
+// to the first at once.
+function openDayDup(src) {
+  const list = $('pday-list');
+  const used = [...list.querySelectorAll('.pday')].map(c => c.style.getPropertyValue('--tint'));
+  const free = [1, 2, 3, 4, 5, 6, 7].map(i => `var(--d-${i})`).find(c => !used.includes(c));
+  setSheet(`<div class="sheet-t">Tag duplizieren</div>
+    <div class="fld"><label class="eb" for="dd-name">Name des Tages</label><input class="inp" id="dd-name" value="${esc(copyName(src))}" autocomplete="off"></div>
+    <div class="sheet-hint below" id="dd-hint" hidden>${NAME_TAKEN}</div>
+    <div class="sheet-btns"><button class="btn-p" id="dd-ok">Duplizieren</button></div>`, free);
+  const name = $('dd-name'), ok = $('dd-ok');
+  wireDayName(name, ok, $('dd-hint'));
+  ok.onclick = () => {
+    list.insertAdjacentHTML('beforeend', `<div class="card pday" style="--tint:${free}"><i class="dr"></i><div class="pday-h"><div>` +
+      `<div class="pday-n">${esc(name.value.trim())}</div><div class="pday-m">${esc($('pday-m').textContent)}</div></div><span class="ibtn">${I.down}</span></div></div>`);
+    $('add-day').hidden = list.querySelectorAll('.pday').length >= 7;
+    paintDayMeta();
+    closeSheet();
+    toast('Tag dupliziert');
+  };
 }
 
 // ── Plan: Tage umsortieren (LL-20) ──

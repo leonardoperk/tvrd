@@ -171,6 +171,8 @@ Functionally rougher than execution mode, and deliberately so. I open it rarely,
 
 Supersets live here too. Long-press the drag handle of an exercise, check the ones that belong with it, done. If their sets or rest times differ, the app asks once which to use. A superset is its own module: reusable across days, and it keeps its own history. Curls in a superset put out less than curls on their own, so the numbers stay separate.
 
+**Duplicating a day.** When a new day resembles one I already have, I duplicate it instead of re-entering everything. *Duplizieren* sits in the day's edit sheet, and the copy lands at the end of the plan with a numbered name I can change first. Its exercises are the same modules, so they keep their history. Day names are unique within a plan.
+
 It did inherit the full visual treatment, though. That fell out of doing the design work at the token layer instead of screen by screen.
 
 <img src="docs/plan.png" width="270" alt="Plan mode: the training days of the active plan, one day expanded with its exercises, each with edit and remove">
@@ -231,7 +233,7 @@ flowchart LR
 ```
 
 - **One HTML file.** ~4,200 lines, HTML + CSS + JS inline. No framework, no build step, no dependencies. The Archivo variable font is embedded as base64, subset to Latin + umlauts + digits, with axes trimmed to what's used (weight 400-900, width 100-125%). No network request for it.
-- **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v3: v2 turned exercises into shared modules, v3 added plans). Backup and restore via JSON file (manual).
+- **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v4: v2 turned exercises into shared modules, v3 added plans, v4 stores each day's colour on the day). Backup and restore via JSON file (manual).
 - **Charts:** hand-rolled inline SVG, no charting library.
 - **Platform APIs:** Wake Lock (screen stays on mid-workout), Vibration (rest-timer alert), installable PWA (standalone, custom home-screen icon).
 - **Deploy:** GitHub Pages with a custom domain via `CNAME`. Every merge to `main` deploys. Changes reach `main` through a pull request that has to pass a check.

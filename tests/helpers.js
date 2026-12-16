@@ -8,8 +8,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * An exercise of the catalogue. `reps` is the target ("8-10" or "10"), `rest` the pause in seconds.
  * @typedef {string | {ss: string[], sets?: number, rest?: number}} DayItem
  * An entry of a day: the key of an exercise, or a superset of several keys.
- * @typedef {string | {name: string, color?: number, exercises?: DayItem[]}} DaySpec
+ * @typedef {string | {name: string, id?: string, color?: number, exercises?: DayItem[]}} DaySpec
  * A day: its name, or an object. Without `exercises` the day gets one exercise "Übung <name>".
+ * `id` gives the day a key of its own: for a name with a space, or for two days with the same name.
  */
 
 const exId = key => `ex-${key}`;
@@ -28,10 +29,11 @@ function makePlan(id, name, days, version) {
     id, name, createdAt: Date.now() - 100 * DAY_MS,
     days: days.map((d, i) => {
       const day = typeof d === 'string' ? { name: d } : d;
+      const key = day.id || day.name;
       const exercises = day.exercises
         ? day.exercises.map(x => typeof x === 'string' ? exId(x) : ssId(x.ss))
-        : [`${id}-e${day.name}`];
-      const out = { id: `${id}-d${day.name}`, name: day.name, exercises };
+        : [`${id}-e${key}`];
+      const out = { id: `${id}-d${key}`, name: day.name, exercises };
       // Version 3 is the shape before the colour moved onto the day.
       if (version >= 4) out.color = day.color === undefined ? i : day.color;
       return out;
@@ -347,6 +349,65 @@ async function addDay(page, name) {
 async function editDay(page, name) {
   await dayCard(page, name).getByLabel('Tag bearbeiten').tap();
   await expect(sheet(page)).toContainText('Tag bearbeiten');
+}
+
+/** The field "Name des Tages" of the open sheet. @param {import('@playwright/test').Page} page */
+function dayNameField(page) {
+  return sheet(page).getByLabel('Name des Tages');
+}
+
+/** The line that says a day name is taken. @param {import('@playwright/test').Page} page */
+function nameTakenLine(page) {
+  return sheet(page).getByText('Diesen Namen gibt es im Plan schon.', { exact: true });
+}
+
+/**
+ * Whether the line that says a day name is taken shows below the field.
+ * @param {import('@playwright/test').Page} page
+ */
+async function nameTakenLineIsBelowField(page) {
+  // Both are measured once the sheet has come up: two readings while it
+  // still moves would compare two different moments.
+  await settled(sheet(page));
+  const field = await dayNameField(page).boundingBox();
+  const line = await nameTakenLine(page).boundingBox();
+  return !!field && !!line && line.y >= field.y + field.height;
+}
+
+/**
+ * A button the open sheet offers, by its word. Buttons the sheet does not
+ * offer in its current state are left out.
+ * @param {import('@playwright/test').Page} page @param {string} word
+ */
+function offered(page, word) {
+  return sheet(page).getByRole('button', { name: word, exact: true });
+}
+
+/** The words of the buttons the open sheet offers, in order. @param {import('@playwright/test').Page} page */
+function offeredActions(page) {
+  return sheet(page).locator('.sheet-btns button:visible').allTextContents();
+}
+
+/**
+ * Opens the sheet "Tag duplizieren": pencil of the day, then "Duplizieren".
+ * @param {import('@playwright/test').Page} page @param {string} name
+ */
+async function openDuplicate(page, name) {
+  await editDay(page, name);
+  await offered(page, 'Duplizieren').tap();
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Tag duplizieren');
+}
+
+/**
+ * Duplicates a day under the offered name, which the test names in `as`.
+ * @param {import('@playwright/test').Page} page @param {string} name @param {string} as
+ */
+async function duplicateDay(page, name, as) {
+  await openDuplicate(page, name);
+  await expect(dayNameField(page)).toHaveValue(as);
+  await offered(page, 'Duplizieren').tap();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(dayCard(page, as)).toHaveCount(1);
 }
 
 /**
@@ -785,6 +846,7 @@ module.exports = {
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
   resumeTraining, question, settled, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
   addDay, editDay, deleteDay, openPlanList, planRow,
+  dayNameField, nameTakenLine, nameTakenLineIsBelowField, offered, offeredActions, openDuplicate, duplicateDay,
   LAST_SATURDAY, dateTexts, stripCell, stripCellEmpty, restColour, openBacklog, konsCell, konsRestColour,
   openDay, openPlanDay, exRows, exRow, exList, exNames, editExercise, openAddExercise, pickRows, openNewExercise,
   field, repsFields, action, closeSheet, holdGrip, supersetBlock, editSuperset, bracketOf,

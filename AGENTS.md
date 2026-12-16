@@ -56,9 +56,9 @@ Never choose between two readings of a criterion. Put the question to the produc
 - Safari specifics are not covered. They stay with the manual test on the iPhone.
 - After `git clone`: `npm install`, then `npx playwright install chromium`.
 
-## Story map
+## README and story map
 
-`docs/story-map.html`, `story-map.md` and `docs/story-map.png` are the public overview of what the app does. With every change to the app, check whether a card is affected and update the story map in the same pull request.
+`README.md`, `docs/story-map.html`, `story-map.md` and `docs/story-map.png` always show the current state of the app. With every change to the app, check which README passages and which cards are affected and update them in the same pull request. README wording is put to the product owner before it is written.
 
 ## Branches, pull requests, going live
 

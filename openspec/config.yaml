@@ -56,7 +56,7 @@ rules:
   tasks:
     - "Add one Playwright test per scenario in tests/<capability>.spec.js, named exactly like the scenario and grouped under its requirement."
     - "Run the tests with npm test before a task is checked off."
-    - "Add a task that checks the story map (docs/story-map.html and story-map.md) and updates it in the same change if a card is affected."
+    - "Add a task that checks the story map (docs/story-map.html and story-map.md) and the README, and updates them in the same change if a card or a passage is affected."
     - "Add a task that verifies the result by screenshot at 375 px width."
 
 # Advisory guidance for the apply and archive operations.

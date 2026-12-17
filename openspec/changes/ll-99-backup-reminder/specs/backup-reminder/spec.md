@@ -193,3 +193,12 @@ The reminder SHALL count as shown once it stood for its 3 seconds or was tapped.
 - **GIVEN** the user finished the first training on 1 March and saw the reminder for the first time on 20 April
 - **WHEN** the user opens the app on 1 May
 - **THEN** Start shows no reminder
+
+### Requirement: The reminder does not replace another message
+While another message shows, the reminder SHALL NOT take its place: that message SHALL stay for its time, with its way back if it has one. The reminder SHALL show once that message has gone, if Start is still in view and a backup is still due.
+
+#### Scenario: Reminder waits until another message has gone
+- **GIVEN** a backup is due, the Plan tab is in view and the message "Übung entfernt" with "Rückgängig" shows
+- **WHEN** the user taps the tab "Start"
+- **THEN** Start shows the message "Übung entfernt" with "Rückgängig"
+- **AND** once that message has gone, Start shows the message "Backup fällig"

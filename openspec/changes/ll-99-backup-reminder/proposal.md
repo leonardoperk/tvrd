@@ -14,6 +14,7 @@ LL-99 "Backup-Hinweis nach N Trainings": all data of tvrd lives on one phone, an
 - It is the message at its usual place, with two signs: a dot before the text, because nobody asked for this message, and an arrow after it, because a tap leads somewhere. The arrow moves twice. The whole message is the tap.
 - A tap on the reminder opens the Plan tab with "Erweitert" unfolded and "Backup sichern" in view. The tap itself saves nothing.
 - The reminder counts as shown once it stood for its 3 seconds or was tapped. From then on it comes again after 30 days at the earliest, whether a backup was made or not. A reminder that was cut short, for example because the user started a training at once, comes again on the next visit to Start.
+- The reminder never takes the place of another message, for example "Training verworfen" or one with "Rückgängig". It shows once that message has gone.
 - The rule of the design language that texts carry no decoration is rewritten for messages: a message carries a sign only where the sign says something the words do not.
 - Data saved before this change knows no backup date. For it the 30 days count from the first training, so the first reminder shows on the first visit to Start once that training lies 30 days back.
 - Stored data gets two dates: the last backup and the last reminder. Data version 5, with a migration.

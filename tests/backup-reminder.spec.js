@@ -426,3 +426,23 @@ test.describe('Once shown, the reminder comes again after 30 days', () => {
     await h.expectNoReminder(page);
   });
 });
+
+test.describe('The reminder does not replace another message', () => {
+  test('Reminder waits until another message has gone', async ({ page }) => {
+    await openDue(page, { days: [{ name: 'A', exercises: ['X', 'Y'] }, 'B', 'C'] });
+    // To the Plan tab: the reminder is cut short and still due.
+    await h.openTab(page, 'screen-plan');
+    await h.openDay(page, 'A');
+    await h.editExercise(page, 'A', 'X');
+    await h.action(page, 'Entfernen').tap();
+    await expect(h.message(page)).toContainText('Übung entfernt');
+    await page.locator('#tabbar .tab', { hasText: 'Start' }).tap();
+    await expect(home(page)).toHaveClass(/active/);
+    // The message stays, with its way back, and it is not the reminder.
+    expect(await h.message(page).count()).toBe(1);
+    expect((await h.message(page).innerText()).replace(/\s+/g, ' ').trim()).toBe('Übung entfernt Rückgängig');
+    await h.expectNoReminder(page);
+    // Once it has gone, after its 5 seconds, the reminder shows.
+    await expect(h.reminder(page)).toBeVisible({ timeout: 8000 });
+  });
+});

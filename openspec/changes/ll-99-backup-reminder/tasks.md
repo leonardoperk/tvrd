@@ -13,6 +13,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 - [x] 2.2 Port the reminder form of the message from the prototype into the block `DESIGN-EBENE 2026`: the modifier with the dot before the text and the arrow after it, the arrow that moves twice, no movement with reduced motion. The text is "Backup fällig", it stays 3 seconds, and `showToast` removes the modifier so the next message is a plain one. Record the product owner's words on the form from design.md as a code comment. Verified by the tests of 2.4 and 5.1.
 - [x] 2.3 Show the reminder when Start comes into view while a backup is due: when the app loads, in `showScreen` for Start, and in the `visibilitychange` listener. Show nothing while a training is open or paused. Take the reminder away when the user leaves Start or a training opens. Record the product owner's words from design.md (only on Start, a paused training counts as a training) as code comments. Verified by the tests of 2.4.
 - [x] 2.4 Add to `tests/backup-reminder.spec.js` the 3 tests of "A backup is due 30 calendar days after the first training", the 7 tests of "The reminder shows only on Start", the 3 tests of "The reminder stays 3 seconds and blocks nothing", the 3 tests of "The reminder is a message with a dot and an arrow", and the 2 remaining tests of "Data from before this change counts from its first training". Verify that all 18 pass.
+- [x] 2.5 Let the reminder hold back while another message shows, and let it show a moment after that message has gone, if Start is still in view and a backup is still due. Record the reason from design.md as a code comment. Verify with the test of "The reminder does not replace another message".
 
 ## 3. Counting as shown
 
@@ -36,7 +37,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 
 - [x] 7.1 Run `npm test` and `openspec validate --all --strict`. Both pass.
 - [x] 7.2 Verify the result by screenshot at 375 px width: the reminder on Start in the ready state, the reminder on Start after a training today, the Plan tab after the tap with "Erweitert" unfolded and "Backup sichern" in view, and Start with a paused training and no reminder.
-- [ ] 7.3 Owner task before the merge: the stored shape changes, so the product owner saves a backup on the iPhone with "Backup sichern" before the change goes live. Verified by his word, recorded in the ticket.
+- [x] 7.3 Owner task before the merge: the stored shape changes, so the product owner saves a backup on the iPhone with "Backup sichern" before the change goes live. Verified by his word, recorded in the ticket.
 
 ## Workflow follow-up
 

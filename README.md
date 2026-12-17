@@ -232,7 +232,7 @@ At n=1, knowing what to leave out is most of the work.
 - **Running several plans in parallel.** I can keep several, but only one is active at a time. See above.
 - **User management / accounts.** I'm the only user. Would add if a friend wants to try it.
 - **RPE (Rate of Perceived Exertion).** Standard in strength apps, where the user tags each set with how hard it felt. Useful for programming, not for how I currently train, and it costs a tap per set. Pain 2 right now.
-- **Reminders / notifications.** The app doesn't nag. I open it when I train.
+- **Training reminders / notifications.** The app doesn't nag. I open it when I train.
 - **Per-muscle-group analytics.** Interesting, not needed for how I actually use it.
 
 ---
@@ -241,7 +241,7 @@ At n=1, knowing what to leave out is most of the work.
 
 Stated plainly, because a tool you use daily has real edges:
 
-- **Data is device-bound.** `localStorage` lives in one browser on one device. The custom domain fixed the "bookmark change looks like data loss" problem, but it does **not** sync across devices. Backup and restore are manual JSON export/import.
+- **Data is device-bound.** `localStorage` lives in one browser on one device. The custom domain fixed the "bookmark change looks like data loss" problem, but it does **not** sync across devices. Backup and restore are manual JSON export/import. Every 30 days without a backup, the app says so once on Start.
 
 ---
 
@@ -251,7 +251,7 @@ Stated plainly, because a tool you use daily has real edges:
 flowchart LR
   subgraph Client["🖥️  Client (Browser / installed PWA)"]
     direction TB
-    HTML["Single HTML file<br/>~5,200 lines<br/>inline CSS + vanilla JS<br/>Archivo variable font as base64"]
+    HTML["Single HTML file<br/>~5,300 lines<br/>inline CSS + vanilla JS<br/>Archivo variable font as base64"]
     LS[("localStorage<br/>key: tvrd_db<br/>versioned schema")]
     APIs["Platform APIs<br/>Wake Lock · Vibration<br/>PWA install"]
     HTML <--> LS
@@ -273,8 +273,8 @@ flowchart LR
   Client -.-> Auth
 ```
 
-- **One HTML file.** ~5,200 lines, HTML + CSS + JS inline. No framework, no build step, no dependencies. The Archivo variable font is embedded as base64, subset to Latin + umlauts + digits, with axes trimmed to what's used (weight 400-900, width 100-125%). No network request for it.
-- **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v4: v2 turned exercises into shared modules, v3 added plans, v4 stores each day's colour on the day). Backup and restore via JSON file (manual).
+- **One HTML file.** ~5,300 lines, HTML + CSS + JS inline. No framework, no build step, no dependencies. The Archivo variable font is embedded as base64, subset to Latin + umlauts + digits, with axes trimmed to what's used (weight 400-900, width 100-125%). No network request for it.
+- **Persistence:** `localStorage`, versioned schema with sequential migrations (currently v5: v2 turned exercises into shared modules, v3 added plans, v4 stores each day's colour on the day, v5 stores when the last backup was saved and when the app last reminded of one). Backup and restore via JSON file (manual).
 - **Charts:** hand-rolled inline SVG, no charting library.
 - **Platform APIs:** Wake Lock (screen stays on mid-workout), Vibration (rest-timer alert), installable PWA (standalone, custom home-screen icon).
 - **Offline:** a service worker serves the last cached version when there is no network. Online, the page always loads fresh.

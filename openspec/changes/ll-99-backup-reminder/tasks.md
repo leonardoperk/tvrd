@@ -30,7 +30,7 @@ Every test is named exactly like its scenario and grouped under its requirement 
 ## 6. Story map and README
 
 - [x] 6.1 Check `docs/story-map.html` and `story-map.md`: the card "Auto-backup reminder after N sessions" moves from idea to done, its wording changes to 30 days, and the line "By pain" changes with it. Update both in this change and regenerate `docs/story-map.png`, because the content changes. Verify by opening the story map and reading the card.
-- [ ] 6.2 Check which passages of `README.md` speak of the backup or of what Start shows. If a text needs a change or the reminder needs a passage of its own, put the wording to the product owner and write it only after his go-ahead. Verify by naming the checked passages in the pull request.
+- [x] 6.2 Check which passages of `README.md` speak of the backup or of what Start shows. If a text needs a change or the reminder needs a passage of its own, put the wording to the product owner and write it only after his go-ahead. Verify by naming the checked passages in the pull request.
 
 ## 7. Integration
 

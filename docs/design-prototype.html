@@ -832,6 +832,13 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .pday.locked .pday-b { opacity: .55; pointer-events: none; }
 .pday.locked .pday-h button.ibtn { display: none; }   /* no "Tag bearbeiten" either, as in the app */
 .addrow[hidden] { display: none; }
+/* Backup: a matter of once a year, folded in below the days (as in the app). */
+.padv { padding: 14px var(--pad) 0; }
+.padv .more .ico { transition: transform .2s var(--ease); }
+.padv.open .more .ico { transform: rotate(180deg); }
+.padv-b { display: none; padding-top: 8px; }
+.padv.open .padv-b { display: block; }
+.padv-b p { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--text-muted); }
 /* Nachtragen: no pause, so no rail. The right edge equals the left (as in the app). */
 #s-workout.backlog .rail, #s-workout.backlog .sl-p { display: none; }
 #s-workout.backlog .slabels { padding-right: 6px; }
@@ -865,9 +872,18 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 }
 .toast-p.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .toast-p .btn-t { color: var(--text); margin-right: -12px; }
+/* LL-99: the backup reminder is the message, but nobody asked for it. A dot
+   says "new", the arrow moves twice and says "this leads somewhere". The
+   whole area is the tap. Product owner (2026-12-17): "will eine elegante
+   lösung. wir machen auf etwas aufmerksam, mehr nicht." */
+.toast-p.remind { cursor: pointer; }
+.toast-p.remind::before { content: ""; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--text); flex-shrink: 0; }
+.toast-p.remind .ico { margin-left: 6px; color: var(--text-dim); }
+.toast-p.remind.on .ico { animation: remind-nudge .45s ease-in-out .4s 2; }
+@keyframes remind-nudge { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sel.pop, .rest-chip { animation: none; }
+  .sel.pop, .rest-chip, .toast-p.remind.on .ico { animation: none; }
   .rail-v, .rail-fill, .sheet, .dialog, .pex::after { transition: none; }
   /* Die Markierung bleibt, nur das Ausblenden entfällt: der Ring steht gleich
      lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
@@ -953,6 +969,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
   <span class="dev-sep"></span>
   <button onclick="demoFast = !demoFast; this.classList.toggle('on', demoFast)">Pause 5 s</button>
   <button onclick="toggleEmpty(this)">Ohne Plan</button>
+  <button onclick="backupReminder()" title="Backup-Erinnerung abspielen (LL-99)">Backup</button>
 </div>
 
 <div class="stage">
@@ -1123,6 +1140,18 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
       </div>
       <!-- At seven days this row is gone (LL-20: at most seven days per plan) -->
       <button class="addrow" id="add-day" onclick="openDayNew()"><span class="slot"><i data-i="plus"></i></span>Tag</button>
+      <!-- Backup lives here, folded in (as in the app). LL-99: the backup
+           reminder leads here, with the block open. -->
+      <div class="padv" id="plan-adv">
+        <button class="more" onclick="$('plan-adv').classList.toggle('open')">Erweitert<i data-i="down"></i></button>
+        <div class="padv-b">
+          <p>Backup sichert Plan und komplette History als Datei. Import überschreibt alle vorhandenen Daten.</p>
+          <div class="sheet-btns">
+            <button class="btn-s" onclick="toast('Backup exportiert')">Backup sichern</button>
+            <button class="btn-s" onclick="toast('Demo: hier wird nichts geladen')">Backup laden</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="fade"></div>
   </section>
@@ -1243,6 +1272,7 @@ document.querySelectorAll('[data-i]').forEach(el => { el.outerHTML = I[el.datase
 // Nur der Umschalter für die Vorschau. Das Training ist kein Screen mehr,
 // sondern ein Sheet über allem (die Tab-Bar liegt darunter).
 function go(name, devBtn, tabBtn) {
+  if (name !== 'home') hideReminder();
   if (name === 'workout') { if (devBtn) mark('screen', devBtn); openWorkout(); return; }
   if (wsheet.classList.contains('open')) minimize();
   if (devBtn) mark('screen', devBtn);
@@ -1283,10 +1313,45 @@ function mark(group, btn) {
 // what works at once must be easy to take back.
 function toast(msg, undo) {
   const t = $('toast');
+  t.classList.remove('remind');
   t.innerHTML = esc(msg) + (undo ? '<button class="btn-t">Rückgängig</button>' : '');
   t.onclick = undo ? e => { if (e.target.closest('button')) { undo(); t.classList.remove('on'); } } : null;
   t.classList.add('on');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 2000);
+}
+
+// LL-99: the backup reminder. In the app it comes when the app is opened and
+// 30 calendar days have passed since the latest of: the first training, the
+// last tap on "Backup sichern", the last reminder. Here the switcher plays
+// it. It stays 3 seconds and blocks nothing. A tap leads to the Plan tab with
+// "Erweitert" open. Product owner (2026-12-17): "wir führen den user direkt
+// dort hin wo er hin muss und alles ist vorbereitet".
+function backupReminder() {
+  // Only on Start, never over a training. Product owner (2026-12-17): "so
+  // stören wir kein training durch eine mitteilung die nichts erzwingt". A
+  // paused training is a training too: the reminder waits until it is
+  // finished or discarded.
+  if (!$('s-home').classList.contains('on') || wsheet.classList.contains('open') || phone.classList.contains('has-min')) {
+    toast('Demo: nur auf Start, ohne Training'); return;
+  }
+  const t = $('toast');
+  t.innerHTML = 'Backup fällig' + I.right;
+  t.classList.add('remind');
+  t.onclick = () => { t.classList.remove('on'); openBackup(); };
+  t.classList.remove('on'); void t.offsetWidth;   // played twice, the arrow moves again
+  t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3000);
+}
+// Leaving Start takes the reminder away at once.
+function hideReminder() {
+  const t = $('toast');
+  if (t.classList.contains('remind')) t.classList.remove('on');
+}
+function openBackup() {
+  go('plan', document.querySelector('.dev button[onclick^="go(\'plan\'"]'));
+  $('plan-adv').classList.add('open');
+  const b = $('s-plan').querySelector('.body');
+  b.scrollTop = b.scrollHeight;
 }
 
 /* ═══ Sheet and question (only prototype) ═══ */
@@ -1484,6 +1549,7 @@ function paintClock() {
 }
 
 function openWorkout() {
+  hideReminder();
   wsheet.style.transform = '';
   wsheet.classList.add('open');
   phone.classList.remove('has-min');

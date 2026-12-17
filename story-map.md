@@ -7,7 +7,7 @@ Legend: ✅ solved · ⚠️ partially solved / bug · 💡 not yet · 🚫 by d
 
 **Pain 0–5:** how much a missing piece hurts right now. Everything has to earn its place: whether it gets built is a separate call, but at 4 or 5 it usually does. **Needs** names what has to exist first.
 
-**By pain:** Cloud sync 2–3 · Notes 2 · RPE 2 · Auto-backup reminder 1 · Reminders 0 · Share summary 0
+**By pain:** Cloud sync 2–3 · Notes 2 · RPE 2 · Reminders 0 · Share summary 0
 
 ---
 
@@ -153,14 +153,14 @@ As a user, I want my **training history to always be there** in order to never l
 
 **"I want the app to save everything automatically. I shouldn't have to think about it."**
 - ✅ Auto-save to localStorage on every change (stable key: `tvrd_db`, never changes)
-- ✅ Versioned schema with sequential migrations, currently v4: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day. Old backups get migrated on import
+- ✅ Versioned schema with sequential migrations, currently v5: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day, v5 adds the dates of the last backup and the last backup reminder. Old backups get migrated on import
 - ✅ Custom domain `tvrd.app`: bookmark / URL changes no longer look like data loss
 - ✅ Works offline (service worker: fresh page when online, last cached version when not)
 
 **"I want to back up my data and restore it if something goes wrong."**
 - ✅ JSON export (dated backup file), tucked away under Plan → Erweitert
 - ✅ JSON import with validation + migration
-- 💡 Auto-backup reminder after N sessions · Pain 1
+- ✅ Backup reminder: every 30 days without a backup, a short message on Start leads to the backup. It shows for 3 seconds, never over a training, and saves nothing by itself
 
 **"I want my data to follow me if I get a new phone."**
 - 💡 Cloud sync: data tied to account, not device (e.g. Supabase) · Pain 2–3 · Needs: user accounts

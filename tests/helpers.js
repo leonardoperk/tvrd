@@ -55,19 +55,30 @@ function makePlan(id, name, days, version) {
  *   {day: 'A', daysAgo: 3, minutes: 77}                       with a duration
  *   {rest: true, daysAgo: 2}                                  "Aktive Erholung"
  *   {plan: 'p2', day: 'Q1', daysAgo: 35}                      a training of another plan
+ *   {day: 'A', at: vienna('2026-03-01 20:00')}                at a moment instead of days ago
+ *
+ * Backup reminder: by default the data counts as backed up at `now`, so the
+ * reminder stays out of every test that is not about it. A test about it
+ * names `lastBackupAt` and `lastBackupReminderAt` itself (null: never), and
+ * `now`, the moment the phone shows, when it sets the date of the page.
+ * Version 4 is the shape before the two dates existed.
  *
  * @param {{
  *   days?: DaySpec[],
  *   exercises?: Record<string, ExSpec>,
  *   version?: number,
- *   history?: {day?: string, daysAgo: number, rest?: boolean, plan?: string, minutes?: number, sets?: Record<string, number[][]>}[],
+ *   history?: {day?: string, daysAgo?: number, at?: number, rest?: boolean, plan?: string, minutes?: number, sets?: Record<string, number[][]>}[],
  *   otherPlans?: {id: string, name: string, days: DaySpec[]}[],
+ *   now?: number,
+ *   lastBackupAt?: number | null,
+ *   lastBackupReminderAt?: number | null,
  *   pausedDay?: string,
+ *   openDay?: string,
  *   pausedAtSeconds?: number,
  *   pausedSets?: Record<string, number[][]>,
  * }} [opts]
  */
-function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4, history = [], otherPlans = [], pausedDay, pausedAtSeconds = 600, pausedSets } = {}) {
+function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 5, history = [], otherPlans = [], now = Date.now(), lastBackupAt = now, lastBackupReminderAt = null, pausedDay, openDay, pausedAtSeconds = 600, pausedSets } = {}) {
   const specs = [{ id: 'p1', name: 'P', days }, ...otherPlans];
   const plans = specs.map(p => makePlan(p.id, p.name, p.days, version));
   const exercises = {};
@@ -106,8 +117,8 @@ function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4
     plans: Object.fromEntries(plans.map(p => [p.id, p])),
     activePlanId: active.id,
     // newest first, as the app stores it
-    history: [...history].sort((a, b) => a.daysAgo - b.daysAgo).map((h, i) => {
-      const date = Date.now() - h.daysAgo * DAY_MS;
+    history: history.map(h => ({ ...h, date: h.at === undefined ? now - h.daysAgo * DAY_MS : h.at })).sort((a, b) => b.date - a.date).map((h, i) => {
+      const date = h.date;
       if (h.rest) return { id: `h${i}`, planId: active.id, dayId: null, dayName: 'Aktive Erholung', date, duration: 0, type: 'activeRest', exercises: [] };
       const plan = planOf(h.plan);
       const day = plan.days.find(d => d.name === h.day);
@@ -127,11 +138,15 @@ function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4
     draftWorkout: null,
   };
   if (Object.keys(supersets).length) db.supersets = supersets;
-  if (pausedDay) {
-    const day = active.days.find(d => d.name === pausedDay);
+  // Version 5 added the two dates of the backup reminder.
+  if (version >= 5) { db.lastBackupAt = lastBackupAt; db.lastBackupReminderAt = lastBackupReminderAt; }
+  // A training in progress: paused by the user (pausedDay), or still open
+  // when the app was closed (openDay), which the app opens again at once.
+  if (pausedDay || openDay) {
+    const day = active.days.find(d => d.name === (pausedDay || openDay));
     db.draftWorkout = {
       workoutState: {
-        dayId: day.id, dayName: day.name, startTime: Date.now() - pausedAtSeconds * 1000, backlogDate: null,
+        dayId: day.id, dayName: day.name, startTime: now - pausedAtSeconds * 1000, backlogDate: null,
         exercises: flat(day).map((x, i) => ({
           exId: x.histId, ...(x.ss ? { ss: x.ss } : {}), name: x.d.name,
           targetReps: x.d.targetReps, weightStep: x.d.weightStep || 2.5, restSeconds: x.rest || 90,
@@ -152,7 +167,7 @@ function makeDb({ days = ['A', 'B', 'C'], exercises: catalogue = {}, version = 4
           lastSets: [],
         })),
       },
-      timerSeconds: pausedAtSeconds, savedAt: Date.now(), paused: true, rest: null,
+      timerSeconds: pausedAtSeconds, savedAt: now, paused: !!pausedDay, rest: null,
     };
   }
   return db;
@@ -231,6 +246,108 @@ function sheet(page) {
 /** The message at the bottom. @param {import('@playwright/test').Page} page */
 function message(page) {
   return page.locator('#toast.on:visible');
+}
+
+// ─── Backup reminder ─────────────────────────────────────────────────────────
+
+/**
+ * A moment in the time of the phone, which the config sets to Europe/Vienna:
+ * vienna('2026-03-31 07:00'). Independent of the time zone the tests run in.
+ * @param {string} s "YYYY-MM-DD HH:MM"
+ */
+function vienna(s) {
+  for (const offset of ['+01:00', '+02:00']) {
+    const d = new Date(`${s.replace(' ', 'T')}:00${offset}`);
+    if (d.toLocaleString('sv-SE', { timeZone: 'Europe/Vienna' }).startsWith(s)) return d.getTime();
+  }
+  throw new Error(`no such moment in Vienna: ${s}`);
+}
+
+/**
+ * Sets the date and time the phone shows. The clock stands still at that
+ * moment, timers keep running. Holds for the page as it is and after a reload.
+ * @param {import('@playwright/test').Page} page @param {string} s "YYYY-MM-DD HH:MM"
+ */
+async function setDate(page, s) {
+  await page.clock.setFixedTime(vienna(s));
+}
+
+/** The backup reminder, while it shows. @param {import('@playwright/test').Page} page */
+function reminder(page) {
+  return message(page).filter({ hasText: 'Backup fällig' });
+}
+
+/**
+ * Checks that no backup reminder shows at this moment. It does not wait: the
+ * reminder goes away by itself after 3 seconds, so a check that waits for
+ * "none" would also pass for a reminder that showed where it must not.
+ * @param {import('@playwright/test').Page} page
+ */
+async function expectNoReminder(page) {
+  expect(await reminder(page).count()).toBe(0);
+}
+
+/** Checks that no message shows at this moment, without waiting. @param {import('@playwright/test').Page} page */
+async function expectNoMessage(page) {
+  expect(await message(page).count()).toBe(0);
+}
+
+/**
+ * Closes the app and opens it again: a reload. The data stays as the app saved it.
+ * @param {import('@playwright/test').Page} page
+ */
+async function reopen(page) {
+  await page.reload();
+  await expect(page.locator('body')).not.toHaveClass(/boot/);
+}
+
+/**
+ * Sends the app to the background and brings it back.
+ * @param {import('@playwright/test').Page} page
+ */
+async function comeBack(page) {
+  await page.evaluate(() => {
+    const set = state => {
+      Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    set('hidden');
+    set('visible');
+  });
+}
+
+/** "Backup sichern" in the Plan tab. @param {import('@playwright/test').Page} page */
+function backupButton(page) {
+  return page.locator('#screen-plan').getByText('Backup sichern', { exact: true });
+}
+
+/**
+ * Saves a backup: Plan tab, "Erweitert", "Backup sichern". Returns the path of
+ * the saved file.
+ * @param {import('@playwright/test').Page} page
+ */
+async function saveBackup(page) {
+  await openTab(page, 'screen-plan');
+  await page.locator('#screen-plan').getByText('Erweitert', { exact: true }).tap();
+  const saved = page.waitForEvent('download');
+  await backupButton(page).tap();
+  const file = await (await saved).path();
+  await expect(message(page)).toHaveText('Backup exportiert');
+  return file;
+}
+
+/**
+ * Loads a backup through "Backup laden" in the Plan tab and waits until the
+ * app has opened again with the loaded data.
+ * @param {import('@playwright/test').Page} page
+ * @param {string | {name: string, mimeType: string, buffer: Buffer}} file
+ */
+async function loadBackup(page, file) {
+  await openTab(page, 'screen-plan');
+  const loaded = page.waitForEvent('load');
+  await page.locator('#screen-plan input[type="file"]').setInputFiles(file);
+  await loaded;
+  await expect(page.locator('body')).not.toHaveClass(/boot/);
 }
 
 /**
@@ -845,6 +962,7 @@ module.exports = {
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
   resumeTraining, question, settled, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
+  vienna, setDate, reminder, expectNoReminder, expectNoMessage, reopen, comeBack, backupButton, saveBackup, loadBackup,
   addDay, editDay, deleteDay, openPlanList, planRow,
   dayNameField, nameTakenLine, nameTakenLineIsBelowField, offered, offeredActions, openDuplicate, duplicateDay,
   LAST_SATURDAY, dateTexts, stripCell, stripCellEmpty, restColour, openBacklog, konsCell, konsRestColour,

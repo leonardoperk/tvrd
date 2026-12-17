@@ -820,9 +820,23 @@
   .toast-p .btn-t { color: var(--text); margin-right: -12px; }
   /* Above the bar of a paused training, otherwise it lies on it */
   body.has-min .toast-p { bottom: calc(168px + var(--safe-b)); }
+  /* LL-99: the backup reminder is the message, but nobody asked for it. A dot
+     says it is new, an arrow says a tap leads somewhere. Product owner
+     (2026-12-17): "mir gefällt variante B, allerdings muss der user klar
+     erkennen, dass da eine neue notiifcation ist", and of the steps shown
+     "2 mit punkt bitte". The aim: "will eine elegante lösung. wir machen auf
+     etwas aufmerksam, mehr nicht." The whole message is the tap, it carries
+     no button. */
+  .toast-p.remind { cursor: pointer; }
+  .toast-p.remind::before { content: ""; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--text); flex-shrink: 0; }
+  .toast-p.remind .ico { margin-left: 6px; color: var(--text-dim); }
+  .toast-p.remind.on .ico { animation: remind-nudge .45s ease-in-out .4s 2; }
+  @keyframes remind-nudge { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(6px); } }
 
   @media (prefers-reduced-motion: reduce) {
     .sheet, .dialog { transition: none; }
+    /* The dot stays, so the message still says "new". */
+    .toast-p.remind.on .ico { animation: none; }
   }
   /* ─── "More": the quiet way into a detail ─── */
   .more { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; font-size: var(--fs-sm); font-weight: var(--w-ui); color: var(--text-dim); }
@@ -1584,7 +1598,7 @@
 // ─── STATE ────────────────────────────────────────────────────────────────────
 
 const DB_KEY = 'tvrd_db';         // stable forever — never change this key
-const CURRENT_VERSION = 4;        // bump when schema changes, add migration below
+const CURRENT_VERSION = 5;        // bump when schema changes, add migration below
 
 // A plan holds at most 7 training days. Product owner (2026-12-11): a week is
 // one cycle, so there is no eighth day and no eighth colour. The colour pool
@@ -1649,6 +1663,18 @@ function migrateDB(db) {
       if (!Number.isInteger(d.color)) d.color = i % MAX_PLAN_DAYS;
     }));
     db.version = 4;
+  }
+
+  // v5: the two dates of the backup reminder (LL-99). Data from before knows
+  // neither a backup nor a reminder, so both start empty and its 30 days count
+  // from its first training. Product owner (2026-12-17), asked whether such
+  // data gets the first reminder at once: "ja korrekt, falls kein backup in
+  // der zeit gemacht wurde." Nothing else is touched. Idempotent: a date that
+  // is already there is left alone.
+  if (db.version < 5) {
+    if (db.lastBackupAt === undefined) db.lastBackupAt = null;
+    if (db.lastBackupReminderAt === undefined) db.lastBackupReminderAt = null;
+    db.version = 5;
   }
 
   return db;
@@ -1965,7 +1991,8 @@ function showScreen(id, fromBack) {
   }
 
   updateMiniBar(id);
-  if (id === 'screen-home') renderFocusHome();
+  if (id !== 'screen-home') hideBackupReminder();
+  if (id === 'screen-home') { renderFocusHome(); checkBackupReminder(); }
   if (id === 'screen-overview') renderOverview();
   if (id === 'screen-plan') { planSel = null; renderPlan(); }
   if (id === 'screen-history') renderHistory('all');
@@ -2472,6 +2499,7 @@ function openWorkoutSheet() {
   // pause is the one area in that day's colour.
   if (workoutState) sheet.style.setProperty('--day', getDayColor(workoutState.dayId));
   sheet.classList.add('open');
+  hideBackupReminder();
   updateMiniBar();
 }
 
@@ -2702,6 +2730,7 @@ document.addEventListener('visibilitychange', () => {
   // Datumswechsel abfangen: liegt die App über Mitternacht im Hintergrund,
   // muss der Startscreen neu bewerten, ob heute schon etwas geloggt ist.
   if (document.getElementById('screen-home').classList.contains('active')) renderFocusHome();
+  checkBackupReminder();
 });
 
 function renderWorkout() {
@@ -4617,6 +4646,16 @@ function showConfirm(title, body, onOk, opts = {}) {
 // ─── EXPORT / IMPORT ──────────────────────────────────────────────────────────
 
 function exportData() {
+  // LL-99: a backup starts the 30 days of the reminder anew. Product owner
+  // (2026-12-17): "doch natürlich. manuell ausgelöstet backup ändert den
+  // zyklus logisch." The date is set and saved before the file is built, so
+  // the file carries its own date: a phone restored from it counts its 30
+  // days from this backup and does not remind at once.
+  // importData sets no date. Product owner (2026-12-17): "nein das ist ja ein
+  // import und kein export". The loaded file replaces all data, the two dates
+  // of the reminder included, as the Plan tab says.
+  db.lastBackupAt = Date.now();
+  saveDB();
   const json = JSON.stringify(db, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -4662,19 +4701,130 @@ let toastTimer;
 let planUndoToast = false;   // the message shows the way back of a removed exercise
 function hideToast() {
   const el = document.getElementById('toast');
+  const plain = el.classList.contains('on') && !el.classList.contains('remind');
   clearTimeout(toastTimer);
   el.classList.remove('on');
   el.onclick = null;
   planUndoToast = false;
+  // A message has gone: a backup reminder that had to wait for it may show.
+  if (plain) queueBackupReminder();
 }
 function showToast(msg, undo) {
   const el = document.getElementById('toast');
   planUndoToast = false;
+  // The next message is a plain one: no dot, no arrow (LL-99).
+  el.classList.remove('remind');
+  clearTimeout(backupReminderWait);
   el.innerHTML = escHTML(msg) + (undo ? '<button class="btn-t">Rückgängig</button>' : '');
   el.onclick = undo ? e => { if (e.target.closest('button')) { hideToast(); undo(); } } : null;
   el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, undo ? 5000 : 2200);
+}
+
+// ─── BACKUP REMINDER (LL-99) ──────────────────────────────────────────────────
+
+// A backup is due 30 calendar days after the latest of three days: the first
+// training, the last tap on "Backup sichern", the last reminder that was
+// shown. Product owner (2026-12-17): "hätte gesagt wir haben eine einfache
+// logik: erster training startet den zyklus und dann immer alle 30
+// kalendertage." A backup starts the days anew ("manuell ausgelöstet backup
+// ändert den zyklus logisch"), and so does a shown reminder: without a backup
+// it comes "erst wieder nach 30 tagen". The 30 days hold whether the app was
+// used in between or not.
+const BACKUP_REMINDER_DAYS = 30;
+const BACKUP_REMINDER_MS = 3000;   // criterion: "reminder stays for 3 seconds"
+
+// Calendar days from one moment to another, in the time of the phone. Not
+// hours: a training in the evening must not move the reminder past a visit in
+// the morning 30 days later. Rounded, because a day with a clock change has
+// 23 or 25 hours.
+function calendarDaysBetween(from, to) {
+  const day = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  return Math.round((day(to) - day(from)) / 86400000);
+}
+
+function backupDue() {
+  // The first training: the earliest entry with a day, over all plans. A rest
+  // day ("Aktive Erholung") has none and is no training. Read from the history
+  // each time, a stored copy could drift from it.
+  const trainings = db.history.filter(h => h.dayId);
+  if (!trainings.length) return false;
+  const first = Math.min(...trainings.map(h => h.date));
+  const since = Math.max(first, db.lastBackupAt || 0, db.lastBackupReminderAt || 0);
+  return calendarDaysBetween(since, Date.now()) >= BACKUP_REMINDER_DAYS;
+}
+
+function backupReminderShows() {
+  const el = document.getElementById('toast');
+  return el.classList.contains('on') && el.classList.contains('remind');
+}
+
+// Called whenever Start comes into view: when the app loads, when the user
+// comes to Start, when the app comes back from the background. Not called
+// from renderFocusHome: Start is redrawn for many reasons that are not "came
+// into view".
+// Only on Start, never over a training. Product owner (2026-12-17): "lass es
+// uns so machen, dass die meldung nur im home screen kommt. wenn derzeit
+// etwas laufend ist (training) kommt die meldung erst dann, wenn der user
+// 'auf natürlichem wege' wieder zum home screen kam. so stören wir kein
+// training durch eine mitteilung die nichts erzwingt." A paused training is
+// a training too: the reminder waits until it is finished or discarded
+// (confirmed 2026-12-17: "ganz genau, hast du richtig verstanden").
+let backupReminderWait;
+function checkBackupReminder() {
+  const el = document.getElementById('toast');
+  if (document.body.classList.contains('boot')) return;   // Start is not visible yet
+  if (workoutState || db.draftWorkout) return;
+  if (!document.getElementById('screen-home').classList.contains('active')) return;
+  if (backupReminderShows() || !backupDue()) return;
+  // Another message shows, for example "Training verworfen" or one with
+  // "Rückgängig": the reminder does not replace it. It comes when that
+  // message has gone (hideToast).
+  if (el.classList.contains('on')) return;
+
+  planUndoToast = false;
+  el.innerHTML = 'Backup fällig' + I.right;
+  el.classList.add('remind', 'on');
+  // The whole message is the tap. It leads to the backup and saves nothing:
+  // no backup without a clear input of the user (non-goal of LL-99).
+  el.onclick = () => { backupReminderShown(); hideToast(); openBackup(); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { backupReminderShown(); hideToast(); }, BACKUP_REMINDER_MS);
+}
+
+// The reminder counts as shown once it stood for its 3 seconds or was tapped,
+// not when it appears. Product owner (2026-12-17), on the proposal to let a
+// reminder that was cut short come again: "bin bei dir, so machen wir es."
+// The reason: the app is mostly opened to train at once, and the reminder
+// would otherwise be gone for 30 days before it was read.
+function backupReminderShown() {
+  db.lastBackupReminderAt = Date.now();
+  saveDB();
+}
+
+// Leaving Start or opening a training takes the reminder away at once. It was
+// cut short, so it does not count as shown.
+function hideBackupReminder() {
+  clearTimeout(backupReminderWait);
+  if (backupReminderShows()) hideToast();
+}
+
+// After another message: let it fade out first, then look again.
+function queueBackupReminder() {
+  clearTimeout(backupReminderWait);
+  backupReminderWait = setTimeout(checkBackupReminder, 300);
+}
+
+// The tap on the reminder: the Plan tab with "Erweitert" unfolded and "Backup
+// sichern" in view. Product owner (2026-12-17): "aufgeklappt - wir führen den
+// user direkt dort hin wo er hin muss und alles ist vorbereitet".
+function openBackup() {
+  showScreen('screen-plan');
+  const block = document.getElementById('plan-advanced');
+  block.classList.add('open');
+  const body = document.querySelector('#screen-plan .body');
+  body.scrollTop = body.scrollHeight;
 }
 
 // ─── PR SYSTEM ────────────────────────────────────────────────────────────────
@@ -5126,6 +5276,9 @@ document.body.classList.add('boot');
     if (shown) return;
     shown = true;
     document.body.classList.remove('boot');
+    // Start is in view now. An open training is resumed below and keeps the
+    // reminder away (LL-99).
+    checkBackupReminder();
   };
   const fontsLoaded = document.fonts
     ? Promise.all([document.fonts.load('400 15px Archivo'), document.fonts.load('900 15px Archivo')])

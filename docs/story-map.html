@@ -413,7 +413,7 @@
     <div class="sub-block">
       <div class="sub-story-text">"I want the app to save everything automatically. I shouldn't have to think about it."</div>
       <div class="fc built">Auto-save to localStorage on every change (stable key: <code>tvrd_db</code>, never changes)</div>
-      <div class="fc built">Versioned schema with sequential migrations, currently v4: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day. Old backups get migrated on import</div>
+      <div class="fc built">Versioned schema with sequential migrations, currently v5: v2 moved exercises into a shared module catalog, v3 added plans, v4 stores each day's colour on the day, v5 adds the dates of the last backup and the last backup reminder. Old backups get migrated on import</div>
       <div class="fc built">Custom domain <code>tvrd.app</code>: bookmark / URL changes no longer look like data loss</div>
       <div class="fc built">Works offline (service worker: fresh page when online, last cached version when not)</div>
     </div>
@@ -422,7 +422,7 @@
       <div class="sub-story-text">"I want to back up my data and restore it if something goes wrong."</div>
       <div class="fc built">JSON export (dated backup file), tucked away under Plan → Erweitert</div>
       <div class="fc built">JSON import with validation + migration</div>
-      <div class="fc gap" data-pain="1" data-short="Auto-backup reminder"><span class="tag">Not yet</span>Auto-backup reminder after N sessions</div>
+      <div class="fc built">Backup reminder: every 30 days without a backup, a short message on Start leads to the backup. It shows for 3 seconds, never over a training, and saves nothing by itself</div>
     </div>
 
     <div class="sub-block">

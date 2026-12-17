@@ -365,6 +365,28 @@ test.describe('Texts carry no emojis and no decoration', () => {
     expect(text).not.toMatch(/[✓✔☑✅]|\p{Extended_Pictographic}/u);
     await expect(h.message(page).locator('svg, img')).toHaveCount(0);
   });
+
+  test('Message after the backup reminder carries no dot and no arrow', async ({ page }) => {
+    // A first training on 1 March, no backup: on 15 April a backup is due.
+    const now = h.vienna('2026-04-15 18:00');
+    await h.setDate(page, '2026-04-15 18:00');
+    await h.openWith(page, h.makeDb({
+      days: ['A', 'B', 'C'], now, lastBackupAt: null,
+      history: [{ day: 'A', at: h.vienna('2026-03-01 20:00') }],
+    }));
+    // the reminder stands for its 3 seconds and goes
+    await expect(h.reminder(page)).toBeVisible();
+    await expect(h.reminder(page)).toHaveCount(0, { timeout: 6000 });
+
+    await page.locator('#screen-home').getByText('Aktive Erholung', { exact: true }).tap();
+    await expect(h.message(page)).toContainText('Aktive Erholung geloggt');
+    const text = await h.message(page).innerText();
+    expect(text.replace(/\s+/g, ' ').trim()).toBe('Aktive Erholung geloggt Rückgängig');
+    // no dot: nothing is painted before the text
+    expect(await h.message(page).evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+    // no arrow
+    await expect(h.message(page).locator('svg, img')).toHaveCount(0);
+  });
 });
 
 test.describe('Active states are neutral', () => {

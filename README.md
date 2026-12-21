@@ -14,7 +14,7 @@ https://github.com/user-attachments/assets/25fa3d3f-95b8-4566-9979-d6ca490d1ada
 
 <p>
   <img src="docs/home.png" width="200" alt="Home: the next suggested training day, a rolling 7-day activity strip, and the day's exercises">
-  <img src="docs/overview.png" width="200" alt="Overview: all training days, each with its colour and when it was last trained, the suggested one marked">
+  <img src="docs/overview.png" width="200" alt="Overview: all training days, each with its colour, when it was last trained and a 14-day timeline, the suggested one marked">
   <img src="docs/day-preview.png" width="200" alt="Day preview: the last session of a training day with sets, duration, total volume and each exercise's top weight">
   <img src="docs/workout.png" width="200" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
 </p>
@@ -76,7 +76,7 @@ Every decision below exists to reduce something specific I noticed getting in my
 
 **The suggestion heals itself.** The app rotates through the plan, but it recomputes from whichever day I actually trained last. Skip a day, train out of order, come back after a week, and it picks up from wherever I am. No manual reset.
 
-**Another day is one tap away.** The *Tage* tab lists every day of the plan with when I last trained it, and marks the suggested one. Tapping a day shows its last session, and I can start it from there.
+**Another day is one tap away.** The *Tage* tab lists every day of the plan with when I last trained it, a 14-day timeline of its completed trainings, and marks the suggested one. Tapping a day shows its last session, and I can start it from there.
 
 **Inputs are pre-filled with the last session's values.** Reps and weight are already in the field when the workout starts. Same weight? One tap and done. Small change? Tap `+` twice. That's usually the whole interaction.
 

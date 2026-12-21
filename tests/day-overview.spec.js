@@ -108,13 +108,37 @@ test.describe('A day card shows a 14-day timeline of its trainings', () => {
       }
     }
 
-    // All 14 weekday header labels align horizontally with the 14 cells below.
-    const maxDiff = await page.evaluate(() => {
-      const hRects = [...document.querySelectorAll('#days-tl-head div')].map(el => el.getBoundingClientRect().left);
-      const cRects = [...document.querySelectorAll('#screen-overview .day')[0].querySelectorAll('.tl-cells .cell')].map(el => el.getBoundingClientRect().left);
-      return Math.max(...hRects.map((x, i) => Math.abs(x - cRects[i])));
+    // All 14 weekday header labels match local calendar days ending today,
+    // highlight today, split into two 7-day windows, and align with the cells.
+    const expectedLabels = await page.evaluate(() => {
+      const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const out = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        out.push(wd[d.getDay()]);
+      }
+      return out;
     });
-    expect(maxDiff).toBeLessThanOrEqual(0.5);
+    expect(await headLabels.allTextContents()).toEqual(expectedLabels);
+    await expect(headLabels.nth(13)).toHaveClass(/\btoday\b/);
+    await expect(tlHead(page).locator('.today')).toHaveCount(1);
+
+    const alignment = await page.evaluate(() => {
+      const hRects = [...document.querySelectorAll('#days-tl-head div')].map(el => el.getBoundingClientRect());
+      const cRects = [...document.querySelectorAll('#screen-overview .day')[0].querySelectorAll('.tl-cells .cell')].map(el => el.getBoundingClientRect());
+      return {
+        maxDiff: Math.max(...hRects.map((r, i) => Math.abs(r.left - cRects[i].left))),
+        headGapNormal: hRects[1].left - hRects[0].right,
+        headGapMid: hRects[7].left - hRects[6].right,
+        cellGapNormal: cRects[1].left - cRects[0].right,
+        cellGapMid: cRects[7].left - cRects[6].right,
+      };
+    });
+    expect(alignment.maxDiff).toBeLessThanOrEqual(0.5);
+    expect(alignment.headGapMid).toBeGreaterThan(alignment.headGapNormal + 2);
+    expect(alignment.cellGapMid).toBeGreaterThan(alignment.cellGapNormal + 2);
   });
 
   test('Trainings older than 14 days do not fill a cell', async ({ page }) => {
@@ -207,14 +231,21 @@ test.describe('A day card shows a 14-day timeline of its trainings', () => {
       days: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
     }));
     await expect(tlHead(page)).toBeVisible();
-    await row(page, 'G').scrollIntoViewIfNeeded();
+    // Scroll #day-list all the way down so day G clears the floating tab bar.
+    await page.locator('#day-list').evaluate(el => { el.scrollTop = el.scrollHeight; });
     await expect(row(page, 'G')).toBeVisible();
     await expect(tlHead(page)).toBeVisible();
 
+    const scrollTop = await page.locator('#day-list').evaluate(el => el.scrollTop);
+    expect(scrollTop).toBeGreaterThan(0);
+
     const headBox = await tlHead(page).boundingBox();
     const listBox = await page.locator('#day-list').boundingBox();
+    const boxA = await row(page, 'A').boundingBox();
     expect(headBox).not.toBeNull();
     expect(listBox).not.toBeNull();
+    expect(boxA).not.toBeNull();
+    expect(boxA.y).toBeLessThan(listBox.y);
     expect(headBox.y).toBeGreaterThanOrEqual(0);
     expect(headBox.y + headBox.height).toBeLessThanOrEqual(listBox.y + 1);
   });

@@ -65,3 +65,164 @@ test.describe('The day to train next is marked', () => {
     await expect(row(page, 'C')).not.toContainText('Empfohlen');
   });
 });
+
+const tlCells = (page, name) => row(page, name).locator('.tl-cells .cell');
+const tlHead = page => page.locator('#days-tl-head');
+
+test.describe('A day card shows a 14-day timeline of its trainings', () => {
+  test("Completed trainings of the last 14 days fill the day's cells", async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      history: [
+        { day: 'A', daysAgo: 10 },
+        { day: 'A', daysAgo: 2 },
+        { day: 'B', daysAgo: 0 },
+      ],
+    }));
+
+    const headLabels = tlHead(page).locator('div');
+    await expect(tlHead(page)).toBeVisible();
+    await expect(headLabels).toHaveCount(14);
+
+    const colA = await h.dayColour(page, 'A');
+    const colB = await h.dayColour(page, 'B');
+    const cellsA = tlCells(page, 'A');
+    const cellsB = tlCells(page, 'B');
+    await expect(cellsA).toHaveCount(14);
+    await expect(cellsB).toHaveCount(14);
+
+    for (let i = 0; i < 14; i++) {
+      if (i === 3 || i === 11) {
+        await expect(cellsA.nth(i)).not.toHaveClass(/\be\b/);
+        expect(await h.cellColour(cellsA.nth(i))).toBe(colA);
+      } else {
+        await expect(cellsA.nth(i)).toHaveClass(/\be\b/);
+        expect(await h.cellColour(cellsA.nth(i))).not.toBe(colA);
+      }
+      if (i === 13) {
+        await expect(cellsB.nth(i)).not.toHaveClass(/\be\b/);
+        expect(await h.cellColour(cellsB.nth(i))).toBe(colB);
+      } else {
+        await expect(cellsB.nth(i)).toHaveClass(/\be\b/);
+        expect(await h.cellColour(cellsB.nth(i))).not.toBe(colB);
+      }
+    }
+
+    // All 14 weekday header labels align horizontally with the 14 cells below.
+    const maxDiff = await page.evaluate(() => {
+      const hRects = [...document.querySelectorAll('#days-tl-head div')].map(el => el.getBoundingClientRect().left);
+      const cRects = [...document.querySelectorAll('#screen-overview .day')[0].querySelectorAll('.tl-cells .cell')].map(el => el.getBoundingClientRect().left);
+      return Math.max(...hRects.map((x, i) => Math.abs(x - cRects[i])));
+    });
+    expect(maxDiff).toBeLessThanOrEqual(0.5);
+  });
+
+  test('Trainings older than 14 days do not fill a cell', async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      history: [{ day: 'A', daysAgo: 14 }],
+    }));
+    await expect(row(page, 'A')).toContainText('vor 14 Tagen');
+    const cellsA = tlCells(page, 'A');
+    await expect(cellsA).toHaveCount(14);
+    await expect(row(page, 'A').locator('.tl-cells .cell:not(.e)')).toHaveCount(0);
+  });
+
+  test('Untrained day shows 14 empty cells', async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      history: [{ day: 'A', daysAgo: 2 }],
+    }));
+    await expect(row(page, 'C')).toContainText('Noch kein Training');
+    await expect(tlCells(page, 'C')).toHaveCount(14);
+    await expect(row(page, 'C').locator('.tl-cells .cell:not(.e)')).toHaveCount(0);
+  });
+
+  test('Backlogged training fills its date cell', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ days: ['A', 'B', 'C'], history: [] }));
+    await h.openBacklog(page, 3);
+    await h.sheet(page).locator('.rows .r').filter({ hasText: /^A$/ }).tap();
+    await expect(h.training(page)).toBeVisible();
+    await h.finishTraining(page);
+    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
+    await h.openTab(page, 'screen-overview');
+
+    const cellsA = tlCells(page, 'A');
+    await expect(cellsA).toHaveCount(14);
+    const colA = await h.dayColour(page, 'A');
+    await expect(cellsA.nth(10)).not.toHaveClass(/\be\b/);
+    expect(await h.cellColour(cellsA.nth(10))).toBe(colA);
+    await expect(row(page, 'A').locator('.tl-cells .cell:not(.e)')).toHaveCount(1);
+  });
+
+  test('Active recovery and trainings of other plans do not fill a cell', async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B'],
+      otherPlans: [{ id: 'p2', name: 'Q', days: ['Q1'] }],
+      history: [
+        { rest: true, daysAgo: 1 },
+        { plan: 'p2', day: 'Q1', daysAgo: 2 },
+      ],
+    }));
+    for (const d of ['A', 'B']) {
+      await expect(tlCells(page, d)).toHaveCount(14);
+      await expect(tlCells(page, d).nth(12)).toHaveClass(/\be\b/);
+      await expect(tlCells(page, d).nth(11)).toHaveClass(/\be\b/);
+      await expect(row(page, d).locator('.tl-cells .cell:not(.e)')).toHaveCount(0);
+    }
+  });
+
+  test("Paused training does not fill today's cell", async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      pausedDay: 'A',
+    }));
+    const cellsA = tlCells(page, 'A');
+    await expect(cellsA).toHaveCount(14);
+    await expect(cellsA.nth(13)).toHaveClass(/\be\b/);
+    await expect(row(page, 'A').locator('.tl-cells .cell:not(.e)')).toHaveCount(0);
+  });
+
+  test('Tapping a cell opens the day detail', async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C'],
+      history: [{ day: 'A', daysAgo: 2 }],
+    }));
+    // Filled cell (2 days ago -> index 11)
+    await expect(tlCells(page, 'A')).toHaveCount(14);
+    await tlCells(page, 'A').nth(11).tap();
+    await expect(page.locator('#screen-day-preview')).toHaveClass(/active/);
+    await expect(page.locator('#preview-title')).toHaveText('A');
+
+    // Back to Tage, then empty cell (13 days ago -> index 0)
+    await page.locator('#screen-day-preview').getByLabel('Zurück').tap();
+    await expect(page.locator('#screen-overview')).toHaveClass(/active/);
+    await tlCells(page, 'A').nth(0).tap();
+    await expect(page.locator('#screen-day-preview')).toHaveClass(/active/);
+    await expect(page.locator('#preview-title')).toHaveText('A');
+  });
+
+  test('Weekday header stays visible when scrolling seven days', async ({ page }) => {
+    await openTage(page, h.makeDb({
+      days: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+    }));
+    await expect(tlHead(page)).toBeVisible();
+    await row(page, 'G').scrollIntoViewIfNeeded();
+    await expect(row(page, 'G')).toBeVisible();
+    await expect(tlHead(page)).toBeVisible();
+
+    const headBox = await tlHead(page).boundingBox();
+    const listBox = await page.locator('#day-list').boundingBox();
+    expect(headBox).not.toBeNull();
+    expect(listBox).not.toBeNull();
+    expect(headBox.y).toBeGreaterThanOrEqual(0);
+    expect(headBox.y + headBox.height).toBeLessThanOrEqual(listBox.y + 1);
+  });
+
+  test('Empty plan hides the weekday header', async ({ page }) => {
+    await openTage(page, h.makeDb({ days: [] }));
+    await expect(tlHead(page)).toHaveCount(1);
+    await expect(tlHead(page)).toBeHidden();
+    await expect(page.locator('#day-list')).toContainText('Noch kein Plan. Trainingstage legst du im Tab Plan an.');
+  });
+});

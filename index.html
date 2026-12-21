@@ -884,13 +884,32 @@
   .hfoot .sub.act { font-weight: var(--w-ui); }
 
   /* ─── TAGE ───
-     Only what is needed to choose a day: name, how long ago, recommended. */
+     Only what is needed to choose a day: name, how long ago, recommended.
+     LL-101 (2026-12-20 / 2026-12-21): brings back a 14-day timeline per card
+     (variant A "Zeitachse"), reversing LL-95's removal of the week dots on
+     Tage because the space below the five cards was underused ("der platz ist
+     dort viel zu wenig genutz"). The grid shows the rotation rhythm at a
+     glance. Volume, trend and duration stay gone. */
   .day { cursor: pointer; transition: transform .18s var(--ease); }
   .day:active { transform: scale(.985); }
   .day .eb { display: block; margin-bottom: 3px; }
   .day-1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .day-n { min-width: 0; padding-right: 2px; font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .day-v { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-dim); }
+  /* Fixed weekday header sits outside #day-list so scrolled cards pass cleanly
+     underneath without bleeding through (visual fix approved 2026-12-21).
+     Horizontal padding matches card margin + border + padding (16 + 1 + 20 = 37 px). */
+  #screen-overview .body { padding-top: 6px; }
+  .tl-head, .tl-cells { display: grid; grid-template-columns: repeat(7, 1fr) 3px repeat(7, 1fr); gap: 4px; }
+  .tl-head { padding: 8px 37px 8px; flex-shrink: 0; }
+  .tl-head[hidden] { display: none; }
+  .tl-head div { font-size: var(--fs-micro); font-weight: var(--w-ui); color: var(--text-muted); text-align: center; line-height: 1; white-space: nowrap; }
+  .tl-head .today { color: var(--text); font-weight: var(--w-label); }
+  .tl-cells { margin-top: 11px; }
+  .tl-cells .cell { height: 18px; border-radius: 5px; }
+  /* Slightly stronger border contrast for empty cells on dark glass (approved 2026-12-21). */
+  .tl-cells .cell.e { border-color: rgba(255,255,255,.11); }
+  .tl-cells .cell.now { border-color: rgba(255,255,255,.28); }
 
   /* ─── The bar of a paused training, above the tabs ───
      A tap opens the training again. It is a card of its day: rail, name, and
@@ -1306,6 +1325,7 @@
 <!-- OVERVIEW SCREEN -->
 <div class="screen" id="screen-overview">
   <div class="top"><div class="top-t">Tage</div><div class="top-m" id="days-plan"></div></div>
+  <div class="tl-head" id="days-tl-head" aria-hidden="true"></div>
   <div class="body" id="day-list"></div>
   <div class="fade"></div>
 </div>
@@ -2232,31 +2252,68 @@ function startWorkoutForDay(dayId) {
 
 // ─── OVERVIEW ─────────────────────────────────────────────────────────────────
 
-// Only what is needed to choose a day: name, how long ago, recommended.
+// Only what is needed to choose a day: name, how long ago, recommended, and
+// (LL-101, 2026-12-20) a 14-day timeline of completed trainings per day.
 // Always relative ("vor 6 Tagen"), so the rows can be compared. Volume,
-// trend, duration and the four week dots are gone (LL-95): scope lives in
-// Plan, analysis in Statistik.
+// trend and duration stay gone (LL-95): scope lives in Plan, analysis in
+// Statistik. The 14-day grid returns on Tage because the space was underused
+// ("der platz ist dort viel zu wenig genutz") and shows the rotation rhythm.
 function renderOverview() {
+  const head = document.getElementById('days-tl-head');
   const list = document.getElementById('day-list');
   const days = db.plan.days;
   document.getElementById('days-plan').textContent = days.length ? db.plan.name : '';
 
   if (!days.length) {
+    head.hidden = true;
+    head.innerHTML = '';
     list.innerHTML = `<div class="empty-note">Noch kein Plan. Trainingstage legst du im Tab Plan an.</div>`;
     return;
   }
+
+  // Rolling 14 local calendar days ending today, split into two 7-day windows
+  // matching Start and Konsistenz.
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const days14 = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    days14.push(d);
+  }
+  const gap = '<span></span>';
+  head.hidden = false;
+  head.innerHTML = days14.map((d, i) => (i === 7 ? gap : '') + `<div${i === 13 ? ' class="today"' : ''}>${wd[d.getDay()]}</div>`).join('');
+
+  // A cell is filled only for a completed training of that exact day in the
+  // active plan (including backlogged trainings). Active recovery, paused
+  // trainings (kept in db.draftWorkout, not db.history) and other plans do
+  // not fill a cell (product owner 2026-12-21: "ja passt").
+  const byDay = new Map();
+  db.history.forEach(h => {
+    if (!h.dayId || h.planId !== db.activePlanId) return;
+    if (!byDay.has(h.dayId)) byDay.set(h.dayId, new Set());
+    byDay.get(h.dayId).add(startOfDay(h.date));
+  });
 
   // "Empfohlen" marks the day Start shows.
   const draft = db.draftWorkout;
   const nextId = draft ? draft.workoutState.dayId : getSuggestedDayId();
 
+  // Cells are not individually tappable (product owner 2026-12-21: at ~17 px
+  // wide they are too small on iPhone); tapping anywhere on the card opens
+  // the day detail.
   list.innerHTML = days.map(day => {
     const last = getLastSession(day.id);
     const next = day.id === nextId;
+    const trained = byDay.get(day.id) || new Set();
+    const cells = days14.map((d, i) => (i === 7 ? gap : '') +
+      (trained.has(d.getTime()) ? '<i class="cell"></i>' : `<i class="cell e${i === 13 ? ' now' : ''}"></i>`)).join('');
     return `
       <div class="card day${next ? ' hi' : ''}" style="--c:${getDayColor(day.id)}" onclick="previewDay('${day.id}')" role="button"><i class="dr"></i>
         ${next ? '<span class="eb">Empfohlen</span>' : ''}
         <div class="day-1"><div class="day-n">${escHTML(day.name)}</div><div class="day-v">${last ? relDay(last.date) : 'Noch kein Training'}</div></div>
+        <div class="tl-cells" aria-hidden="true">${cells}</div>
       </div>`;
   }).join('');
 }

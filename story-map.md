@@ -56,7 +56,7 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 - ✅ Today's status on home: a quiet line says "trained" or "active rest logged" when applicable
 
 **"If I want to see everything or train something different, that should be one tap away."**
-- ✅ Tage tab: every day with its name and when it was last trained, the suggested one marked "Empfohlen"
+- ✅ Tage tab: every day with its name, when it was last trained, a 14-day timeline of its trainings and "Empfohlen" on the suggested one
 - ✅ Day preview (exercise list + last weights) shown when manually picking a day
 - 🚫 Training reminders / push notifications. The app doesn't nag, I open it when I train · Pain 0
 

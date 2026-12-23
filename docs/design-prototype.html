@@ -675,46 +675,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .ibtn { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-muted); flex-shrink: 0; margin: -4px 0; }
 .pday-b { padding: 0 var(--pad); }
 
-/* Tage umsortieren (LL-20, Variante "Halten und ziehen", Leo 11.12.): Tag-Kopf
-   0,3 s halten, die Karte hebt sich, dann ziehen. Vorbild ist das Verschieben
-   von Apps am iPhone, nur kürzer. Die Farbe gehört zum Tag und wandert mit
-   (Leo 10.12.: These, dass man so intuitiv lernt, welche Farbe welches Training
-   ist). Rückmeldung während der Geste: Karte hebt sich und leuchtet in der
-   Tagesfarbe, die Nachbarn rücken, die gestrichelte Lücke zeigt den Zielplatz.
-   Keine Hinweiszeile über der Liste (Leo 11.12.): Die Interaktion soll intuitiv
-   sein, das macht sie auffindbar. Ein Hinweis für etwas, das intuitiv sein
-   soll, wäre das Anti-Pattern. tvrd soll generell ohne Beschreibung auskommen.
-   LL-95 leaves this feedback as approved. It is the one place where the day
-   colour glows and where a second dashed form appears, both only during the
-   gesture. */
-.pday-list { position: relative; }
-.pday { transition: transform .2s var(--ease), box-shadow .2s, opacity .2s; }
-.pday-h { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.pday.holding { transform: scale(.975); transition: transform .3s linear; }
-/* Beim Anheben klappen alle Tage ein, damit die ganze Reihenfolge ins Bild passt */
-.pday-list.collapsed .pday-b { display: none; }
-.pday-list.collapsed .pday.open .pday-h { border-bottom-color: transparent; }
-.pday.lift {
-  position: absolute; left: 0; right: 0; z-index: 5; margin: 0; cursor: grabbing;
-  transform: scale(1.035);
-  background: var(--sheet);
-  box-shadow:
-    0 20px 44px -10px rgba(0,0,0,.9),
-    0 0 0 1px color-mix(in srgb, var(--tint) 60%, transparent),
-    0 0 36px -6px color-mix(in srgb, var(--tint) 50%, transparent);
-}
-.pday.lift.settle { transform: scale(1); transition: top .18s var(--ease), transform .18s var(--ease), box-shadow .18s; }
-.pday-list.dragging .pday:not(.lift) { opacity: .7; }
-.pday-ph {
-  margin-bottom: var(--gap); border-radius: var(--radius);
-  border: 1.5px dashed color-mix(in srgb, var(--tint) 70%, transparent);
-  background: color-mix(in srgb, var(--tint) 9%, transparent);
-}
-@keyframes pday-landed {
-  0%   { box-shadow: var(--lift-1), 0 0 0 1.5px var(--tint), 0 0 34px -2px color-mix(in srgb, var(--tint) 70%, transparent); }
-  100% { box-shadow: var(--lift-1), 0 0 0 1.5px transparent, 0 0 34px -2px transparent; }
-}
-.pday.landed { animation: pday-landed .9s var(--ease); }
+/* Plan B "Tag für Tag" rules live after .pex / .ss-box-h below so they override their gap and alignment. */
 
 /* A plan row. Tapping it opens "Übung bearbeiten" (product owner 2026-12-13);
    pencil and cross per row are gone, the name has the whole line. */
@@ -766,6 +727,72 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .sel-actions .btn-p { flex: 1; height: 48px; font-size: var(--fs-base); }
 .selecting .add { display: none; }
 .selecting .sel-actions { display: flex; }
+
+/* ── Plan B "Tag für Tag" (LL-102, 2026-12-20 / 2026-12-23) ──
+   One day at a time. The days are a row of segments in plan order, each
+   with the rail of its day and its place in the rotation; the open one is
+   "active", light like every active state. Tap a segment or swipe the card
+   to change the day. Hold a segment to move the day sideways; there is no
+   dashed gap, so dashed stays exclusive to unlogged sets. "+ Tag" is the
+   last item of the segment bar (hidden at seven days). The day shows as a
+   table: name, then Sets, Wdh and Pause in fixed columns. */
+.seg { position: relative; display: flex; gap: 6px; margin: 2px 0 12px; }
+.seg-i {
+  position: relative; flex: 1 1 0; min-width: 0; max-width: 66px; height: 50px;
+  display: grid; place-items: center;
+  border-radius: var(--radius-sm); background: var(--surface2); border: 1px solid var(--border-soft);
+  color: var(--text-dim); font-size: var(--fs-md); font-weight: var(--w-title); letter-spacing: var(--tr-title);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;
+  transition: transform .2s var(--ease), background .15s, border-color .15s, color .15s;
+  padding: 0 0 0 calc(7px + var(--rail-w));   /* the number centres in the space right of the rail, not over the whole box */
+}
+.seg-i > .dr { position: absolute; left: 7px; top: 13px; bottom: 13px; }
+.seg-i.on { color: var(--text); background: var(--on-bg); border-color: var(--on-bd); }
+.seg-i.holding { transform: scale(.95); transition: transform .3s linear; }
+/* "+ Tag" is the last item of the row of days, always in view on top.
+   Product owner 2026-12-20: "das '+' für tag muss wo anders hin eher nach oben".
+   It is not a day: no rail, no ground. Same total horizontal padding as a day
+   segment so it matches its width while staying centred. */
+.seg-add { background: none; border-color: transparent; color: var(--text-dim); font-size: var(--fs-xs); font-weight: var(--w-ui); letter-spacing: 0; gap: 0; align-content: center; padding: 0 calc((7px + var(--rail-w)) / 2); }
+.seg-add .ico { width: 17px; height: 17px; }
+.seg-add span { line-height: 1; margin-top: 3px; }
+.seg.dragging .seg-i:not(.lift) { opacity: .7; }
+.seg-i.lift {
+  z-index: 3; transition: none; background: var(--sheet); color: var(--text);
+  box-shadow: 0 14px 30px -8px rgba(0,0,0,.9), 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent), 0 0 26px -4px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.seg-i.lift.settle { transition: transform .18s var(--ease); }
+@keyframes seg-landed {
+  0%   { box-shadow: 0 0 0 1.5px var(--c), 0 0 24px -2px color-mix(in srgb, var(--c) 70%, transparent); }
+  100% { box-shadow: 0 0 0 1.5px transparent, 0 0 24px -2px transparent; }
+}
+.seg-i.landed { animation: seg-landed .9s var(--ease); }
+
+.pb { touch-action: pan-y; transition: none; }
+.pb-h { display: flex; align-items: flex-start; gap: 6px; padding: 17px 10px 14px var(--pad); border-bottom: 1px solid var(--hair); }
+.pb-h > div { flex: 1; min-width: 0; }
+.pb-h .ibtn { margin: -6px 0 -10px; }
+/* The name wraps and is not cut: in Plan B it stands nowhere else. */
+.pb-n { font-size: var(--fs-xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.12; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pb .pday-m { margin-top: 6px; font-size: var(--fs-sm); color: var(--text-dim); }
+.pb-cols { display: flex; align-items: center; gap: 6px; padding: 12px 0 4px; }
+.pb-cols > span:first-child { flex: 1; }
+.pb-cols .pb-c { font-size: var(--fs-micro); font-weight: var(--w-label); letter-spacing: var(--tr-label); text-transform: uppercase; color: var(--text-muted); }
+.pb-r { gap: 6px; }
+.pb-r .handle, .pb-r .sel { margin-right: 4px; }   /* circle takes the place of the grip, no jump */
+.pb-r .pex-n { white-space: normal; line-height: 1.3; }
+.pb-c { flex: 0 0 36px; text-align: center; font-size: var(--fs-base); font-weight: var(--w-title); letter-spacing: var(--tr-title); white-space: nowrap; }
+.pb-c.w { flex-basis: 46px; }
+.pb-c.p { flex-basis: 44px; text-align: right; }
+.pb-c .unit { margin-left: 3px; }
+.ss-box-h.pb-r .eb { flex: 1; display: flex; align-items: center; gap: 4px; }
+/* Arrow sits directly after "Superset" so the fixed columns stay aligned with the rows below. */
+.ss-box-h.pb-r .eb .ico { width: 12px; height: 12px; color: var(--text-muted); }
+.pb.from-r { animation: pb-in-r .26s var(--ease); }
+.pb.from-l { animation: pb-in-l .26s var(--ease); }
+@keyframes pb-in-r { from { transform: translateX(28px); opacity: .3; } }
+@keyframes pb-in-l { from { transform: translateX(-28px); opacity: .3; } }
+.pb.back { transition: transform .22s var(--ease); }
 
 /* ═══ Sheet, dialog, toast: the same card in three positions ═══ */
 .sheet-ov, .dlg-ov {
@@ -896,11 +923,11 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 @keyframes remind-nudge { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sel.pop, .rest-chip, .toast-p.remind.on .ico { animation: none; }
-  .rail-v, .rail-fill, .sheet, .dialog, .pex::after { transition: none; }
+  .sel.pop, .rest-chip, .toast-p.remind.on .ico, .pb.from-r, .pb.from-l { animation: none; }
+  .rail-v, .rail-fill, .sheet, .dialog, .pex::after, .seg-i, .pb.back { transition: none; }
   /* Die Markierung bleibt, nur das Ausblenden entfällt: der Ring steht gleich
      lang und ist dann weg. Ohne ihn gäbe das Ablegen gar kein Feedback. */
-  .pday.landed { animation-timing-function: steps(1, end); }
+  .seg-i.landed { animation-timing-function: steps(1, end); }
 }
 
 /* ═══ Tab-Bar: schwebende Pille ═══ */
@@ -1118,42 +1145,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
         <span id="plan-sub"></span>
       </div>
     </div>
-    <div class="body">
-      <div class="pday-list" id="pday-list">
-      <div class="card pday open of-day" id="pday" style="--tint:var(--d-3)"><i class="dr"></i>
-        <div class="pday-h">
-          <div><div class="pday-n" id="pday-n">Schulter &amp; Arme</div><div class="pday-m" id="pday-m"></div></div>
-          <button class="ibtn" onclick="openDayEdit()" aria-label="Tag bearbeiten"><i data-i="edit"></i></button>
-          <span class="ibtn"><i data-i="up"></i></span>
-        </div>
-        <div class="pday-b" id="pday-b">
-          <div class="sel-hint">Übungen für das Superset auswählen</div>
-          <div class="pex solo" data-name="Schulterdrücken" data-sets="3" data-reps="8-10" data-rest="120"></div>
-          <div class="pex solo" data-name="Seitheben" data-sets="4" data-reps="12-15" data-rest="90"></div>
-          <div class="pex solo" data-name="Face Pull" data-sets="3" data-reps="15-20" data-rest="60" data-shared="2"></div>
-          <div class="ss-box" data-sets="3" data-rest="60">
-            <div class="ss-box-h"></div>
-            <div class="pex" data-name="Standing Curl" data-sets="3" data-reps="10-12" data-rest="60"></div>
-            <div class="pex" data-name="Rope Pushdown" data-sets="4" data-reps="12-15" data-rest="60"></div>
-          </div>
-          <div class="pex solo" data-name="Reverse Fly" data-sets="3" data-reps="12-15" data-rest="60"></div>
-          <div class="pday-foot">
-            <button class="r add" onclick="openPicker()"><span class="slot"><i data-i="plus"></i></span><span class="r-n">Übung</span></button>
-            <div class="sel-actions">
-              <button class="btn-t" onclick="exitSelect()">Abbrechen</button>
-              <button class="btn-p" id="ss-create" onclick="tryCreate()" disabled>Superset erstellen</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card pday" style="--tint:var(--d-1)"><i class="dr"></i><div class="pday-h"><div><div class="pday-n">Brust &amp; Arme</div><div class="pday-m">7 Übungen · 21 Sets</div></div><span class="ibtn"><i data-i="down"></i></span></div></div>
-      <div class="card pday" style="--tint:var(--d-2)"><i class="dr"></i><div class="pday-h"><div><div class="pday-n">Beine</div><div class="pday-m">6 Übungen · 26 Sets</div></div><span class="ibtn"><i data-i="down"></i></span></div></div>
-      <div class="card pday" style="--tint:var(--d-4)"><i class="dr"></i><div class="pday-h"><div><div class="pday-n">Rücken</div><div class="pday-m">7 Übungen · 21 Sets</div></div><span class="ibtn"><i data-i="down"></i></span></div></div>
-      <div class="card pday" style="--tint:var(--d-5)"><i class="dr"></i><div class="pday-h"><div><div class="pday-n">Rumpf</div><div class="pday-m">3 Übungen · 9 Sets</div></div><span class="ibtn"><i data-i="down"></i></span></div></div>
-      </div>
-      <!-- At seven days this row is gone (LL-20: at most seven days per plan) -->
-      <button class="addrow" id="add-day" onclick="openDayNew()"><span class="slot"><i data-i="plus"></i></span>Tag</button>
+    <div class="body" id="plan-scroll">
+      <div id="plan-body"></div>
       <!-- Backup lives here, folded in (as in the app). LL-99: the backup
            reminder leads here, with the block open. -->
       <div class="padv" id="plan-adv">
@@ -1815,102 +1808,325 @@ function resumeRest() {
   rest.iv = setInterval(tickRest, 250);
 }
 
-/* ═══ Demo-Logik Plan (nur Prototyp, wird nicht portiert) ═══ */
-const pday = $('pday');
-const dayBody = $('pday-b');
-const PDAY_C = 'var(--d-3)';
-const OTHER_DAYS_EX = 7 + 6 + 7 + 3;   // exercises of the four closed days
+/* ═══ Demo-Logik Plan B "Tag für Tag" (nur Prototyp, wird nicht portiert) ═══ */
+const planScroll = $('plan-scroll');
+const planBody = $('plan-body');
+const dayC = d => `var(--d-${d.ci})`;
+let pSeq = 0;
+const pId = p => p + (++pSeq);
 
-// A row is the grip and the name. Pencil and cross per row are gone (product
-// owner 2026-12-13, as proposed): tapping the row opens "Übung bearbeiten",
-// and "Entfernen" sits there. The list is calmer and the name has the line.
-function renderRow(r) {
-  r.innerHTML = `<span class="handle">${I.grip}</span><span class="sel">${I.check}</span>` +
-    `<span class="pex-n">${esc(r.dataset.name)}</span><span class="pex-m"></span>`;
-  renderMeta(r);
-}
-// Einzelübung zeigt ihre eigenen Sets, im Superset gelten die Sets des Supersets
-function renderMeta(r) {
-  r.querySelector('.pex-m').textContent = r.classList.contains('solo')
-    ? `${r.dataset.sets}×${r.dataset.reps}` : `${r.dataset.reps} Wdh`;
-}
-const boxHead = () => `<span class="handle">${I.grip}</span><span class="eb">Superset</span><span class="ss-meta"></span>${I.right}`;
-function renderBoxMeta(box) {
-  box.querySelector('.ss-meta').textContent = `${box.dataset.sets} Sets · ${box.dataset.rest} s`;
-}
-function paintDayMeta() {
-  const solos = [...dayBody.querySelectorAll('.pex.solo')], boxes = [...dayBody.querySelectorAll('.ss-box')];
-  const n = solos.length + boxes.reduce((a, b) => a + b.querySelectorAll('.pex').length, 0);
-  const sets = solos.reduce((a, r) => a + +r.dataset.sets, 0) + boxes.reduce((a, b) => a + b.dataset.sets * b.querySelectorAll('.pex').length, 0);
-  // The day of a paused training says so instead of its numbers (text of the app)
-  $('pday-m').textContent = pday.classList.contains('locked')
-    ? 'Im laufenden Training, danach wieder bearbeitbar' : `${n} Übungen · ${sets} Sets`;
-  $('plan-sub').textContent = `· ${$('pday-list').querySelectorAll('.pday').length} Tage · ${OTHER_DAYS_EX + n} Übungen`;
-}
-function lockDay(on) { pday.classList.toggle('locked', on); paintDayMeta(); }
-dayBody.querySelectorAll('.pex').forEach(renderRow);
-dayBody.querySelectorAll('.ss-box').forEach(b => { b.querySelector('.ss-box-h').innerHTML = boxHead(); renderBoxMeta(b); });
-paintDayMeta();
+const DEMO_PLAN_DAYS = [
+  { id: 'B', n: 'Brust & Arme', ci: 1, items: [
+    { id: 'b1', n: 'Bankdrücken', sets: 4, reps: '6-8', rest: 120, step: '2,5' },
+    { id: 'b2', n: 'Schrägbank KH', sets: 3, reps: '8-10', rest: 90, step: '2,5' },
+    { id: 'b3', n: 'Cable Fly', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'b4', n: 'Dips', sets: 3, reps: '8-10', rest: 90, step: '2,5' },
+    { id: 'b5', n: 'Seitheben', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'b6', n: 'Face Pull', sets: 3, reps: '15-20', rest: 60, step: '2,5', shared: 2 },
+    { id: 'b7', n: 'Hammer Curl', sets: 3, reps: '10-12', rest: 60, step: '2,5' },
+  ] },
+  { id: 'L', n: 'Beine', ci: 2, items: [
+    { id: 'l1', n: 'Kniebeuge', sets: 4, reps: '6-8', rest: 180, step: '2,5' },
+    { id: 'l2', n: 'Rumänisches Kreuzheben', sets: 3, reps: '8-10', rest: 120, step: '2,5' },
+    { id: 'l3', n: 'Beinpresse', sets: 3, reps: '10-12', rest: 120, step: '5' },
+    { id: 'l4', n: 'Leg Extension', sets: 3, reps: '12-15', rest: 60, step: '5' },
+    { id: 'l5', n: 'Leg Curl', sets: 3, reps: '12-15', rest: 60, step: '5' },
+    { id: 'l6', n: 'Wadenheben', sets: 4, reps: '12-15', rest: 60, step: '5' },
+  ] },
+  { id: 'S', n: 'Schulter & Arme', ci: 3, items: [
+    { id: 's1', n: 'Schulterdrücken', sets: 3, reps: '8-10', rest: 120, step: '2,5' },
+    { id: 's2', n: 'Seitheben', sets: 4, reps: '12-15', rest: 90, step: '2,5' },
+    { id: 's3', n: 'Face Pull', sets: 3, reps: '15-20', rest: 60, step: '2,5', shared: 2 },
+    { ss: true, id: 'ss1', sets: 3, rest: 60, m: [
+      { id: 's4', n: 'Standing Curl', sets: 3, reps: '10-12', rest: 60, step: '2,5' },
+      { id: 's5', n: 'Rope Pushdown', sets: 4, reps: '12-15', rest: 60, step: '2,5' },
+    ] },
+    { id: 's6', n: 'Reverse Fly', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+  ] },
+  { id: 'R', n: 'Rücken', ci: 4, items: [
+    { id: 'r1', n: 'Klimmzüge', sets: 4, reps: '6-8', rest: 120, step: '2,5' },
+    { id: 'r2', n: 'LH-Rudern', sets: 4, reps: '8-10', rest: 120, step: '2,5' },
+    { id: 'r3', n: 'Latzug', sets: 3, reps: '10-12', rest: 90, step: '5' },
+    { id: 'r4', n: 'Cable Row', sets: 3, reps: '12-15', rest: 90, step: '5' },
+    { id: 'r5', n: 'Pullover', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'r6', n: 'Shrugs', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'r7', n: 'Bizeps Curl', sets: 3, reps: '10-12', rest: 60, step: '2,5' },
+  ] },
+  { id: 'C', n: 'Rumpf', ci: 5, items: [
+    { id: 'c1', n: 'Cable Crunch', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'c2', n: 'Beinheben', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+    { id: 'c3', n: 'Hyperextensions', sets: 3, reps: '12-15', rest: 60, step: '2,5' },
+  ] },
+];
 
-// ── Long-Press → Auswahlmodus ──
-let hold = null, justHeld = false;
-const selecting = () => pday.classList.contains('selecting');
-const picked = () => [...dayBody.querySelectorAll('.pex.solo.picked')];
+const PS = { cur: 'S', lockedId: null, sel: null, gen: 0 };
+const dayOf = id => DEMO_PLAN_DAYS.find(d => d.id === id);
+const flatEx = d => d.items.flatMap(it => it.ss ? it.m : [it]);
+const daySets = d => d.items.reduce((a, it) => a + (it.ss ? it.sets * it.m.length : +it.sets), 0);
+const dayMeta = d => {
+  const n = flatEx(d).length;
+  return n ? `${n} ${n === 1 ? 'Übung' : 'Übungen'} · ${daySets(d)} Sets` : 'Noch keine Übungen';
+};
+const freeColorIdx = () => [1, 2, 3, 4, 5, 6, 7].find(i => !DEMO_PLAN_DAYS.some(d => d.ci === i)) || 1;
+const curDay = () => dayOf(PS.cur) || DEMO_PLAN_DAYS[0];
+const PDAY_C = () => { const d = curDay(); return d ? dayC(d) : ''; };
 
-dayBody.addEventListener('pointerdown', e => {
-  justHeld = false;
-  const row = e.target.closest('.handle') && e.target.closest('.pex.solo');
-  if (!row || selecting()) return;
-  row.classList.add('holding');
-  hold = { row, x: e.clientX, y: e.clientY, t: setTimeout(() => {
-    row.classList.remove('holding'); hold = null; justHeld = true;
-    enterSelect(row);
-  }, 450) };
-});
-dayBody.addEventListener('pointermove', e => {
-  // Bewegung vor Ablauf = Drag, kein Long-Press
-  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) cancelHold();
-});
-['pointerup', 'pointercancel', 'pointerleave'].forEach(t => dayBody.addEventListener(t, cancelHold));
-dayBody.addEventListener('contextmenu', e => { if (e.target.closest('.handle')) e.preventDefault(); });
-
-function cancelHold() {
-  if (!hold) return;
-  clearTimeout(hold.t); hold.row.classList.remove('holding'); hold = null;
-}
-
-dayBody.addEventListener('click', e => {
-  if (justHeld) { justHeld = false; return; }   // Loslassen nach Long-Press ist kein Tap
-  if (selecting()) {
-    const row = e.target.closest('.pex.solo');
-    if (row) pick(row, !row.classList.contains('picked'));
+function renderPlan(anim) {
+  cancelGestures();
+  if (PS.sel && !dayOf(PS.sel.dayId)) PS.sel = null;
+  if (!DEMO_PLAN_DAYS.length) {
+    PS.cur = null;
+    $('plan-sub').textContent = '';
+    planBody.innerHTML = `<div class="seg" id="seg"><button class="seg-i seg-add" id="add-day" onclick="openDayNew()" aria-label="Neuer Tag">${I.plus}<span>Tag</span></button></div><div class="empty-note">Noch keine Trainingstage.</div>`;
     return;
   }
-  if (e.target.closest('.handle')) return;        // the grip moves, it does not open
+  if (!dayOf(PS.cur)) PS.cur = DEMO_PLAN_DAYS[0].id;
+  const d = dayOf(PS.cur), idx = DEMO_PLAN_DAYS.indexOf(d);
+  const locked = PS.lockedId === d.id, selecting = !!PS.sel && PS.sel.dayId === d.id;
+  const totalEx = DEMO_PLAN_DAYS.reduce((a, x) => a + flatEx(x).length, 0);
+  $('plan-sub').textContent = `· ${DEMO_PLAN_DAYS.length} ${DEMO_PLAN_DAYS.length === 1 ? 'Tag' : 'Tage'} · ${totalEx} Übungen`;
+
+  const segAdd = `<button class="seg-i seg-add" id="add-day" onclick="openDayNew()" aria-label="Neuer Tag">${I.plus}<span>Tag</span></button>`;
+  const segs = DEMO_PLAN_DAYS.map((x, i) => `<button class="seg-i${x === d ? ' on' : ''}" data-k="${x.id}" style="--c:${dayC(x)}" aria-label="${esc(x.n)}"${x === d ? ' aria-current="true"' : ''}><i class="dr"></i>${i + 1}</button>`).join('') +
+    (DEMO_PLAN_DAYS.length < 7 ? segAdd : '');
+
+  const rowHTML = (it, i, ss, j) => {
+    const picked = selecting && !ss && PS.sel.picked.has(it.id);
+    const cls = `pex${ss ? '' : ' solo'}${picked ? ' picked' : ''} pb-r`;
+    const attrs = `data-i="${i}"${ss ? ` data-j="${j}"` : ''}`;
+    const lead = `<span class="handle">${I.grip}</span>${ss ? '' : `<span class="sel">${I.check}</span>`}`;
+    return `<div class="${cls}" ${attrs}>${lead}<span class="pex-n">${esc(it.n)}</span>` +
+      `<span class="pb-c">${ss ? '' : it.sets}</span><span class="pb-c w">${esc(it.reps)}</span><span class="pb-c p">${ss ? '' : `${it.rest}<i class="unit">s</i>`}</span></div>`;
+  };
+  const itemsHTML = d.items.map((it, i) => it.ss
+    ? `<div class="ss-box" data-i="${i}"><div class="ss-box-h pb-r" data-i="${i}"><span class="handle">${I.grip}</span><span class="eb">Superset${I.right}</span><span class="pb-c">${it.sets}</span><span class="pb-c w"></span><span class="pb-c p">${it.rest}<i class="unit">s</i></span></div>${it.m.map((m, j) => rowHTML(m, i, it, j)).join('')}</div>`
+    : rowHTML(it, i)).join('');
+  const cols = d.items.length
+    ? '<div class="pb-cols" aria-hidden="true"><span></span><span class="pb-c">Sets</span><span class="pb-c w">Wdh</span><span class="pb-c p">Pause</span></div>' : '';
+  const nPick = selecting ? PS.sel.picked.size : 0;
+
+  planBody.innerHTML = `<div class="seg" id="seg">${segs}</div>
+    <div class="card pday pb of-day open${locked ? ' locked' : ''}${selecting ? ' selecting' : ''}${anim ? ' ' + anim : ''}" id="pb-card" data-k="${d.id}" style="--tint:${dayC(d)}"><i class="dr"></i>
+      <div class="pb-h">
+        <div><div class="pb-n" id="pday-n">${esc(d.n)}</div><div class="pday-m" id="pday-m">${locked ? 'Im laufenden Training, danach wieder bearbeitbar' : `Tag ${idx + 1} von ${DEMO_PLAN_DAYS.length} · ${dayMeta(d)}`}</div></div>
+        ${locked ? '' : `<button class="ibtn" onclick="openDayEdit()" aria-label="Tag bearbeiten">${I.edit}</button>`}
+      </div>
+      <div class="pday-b" id="pday-b">
+        <div class="sel-hint">Übungen für das Superset auswählen</div>${cols}${itemsHTML}
+        <div class="pday-foot">
+          <button class="r add" onclick="openPicker()"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button>
+          <div class="sel-actions">
+            <button class="btn-t" onclick="exitSelect()">Abbrechen</button>
+            <button class="btn-p" id="ss-create" onclick="tryCreate()"${nPick < 2 ? ' disabled' : ''}>Superset erstellen</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  if (anim) {
+    const c = $('pb-card');
+    if (c) c.addEventListener('animationend', () => c.classList.remove(anim), { once: true });
+  }
+}
+
+function showDay(id, anim) {
+  if (id === PS.cur) return;
+  PS.sel = null;
+  PS.cur = id;
+  renderPlan(anim);
+}
+
+function lockDay(on) {
+  PS.lockedId = on ? (PS.cur || (DEMO_PLAN_DAYS[0] && DEMO_PLAN_DAYS[0].id)) : null;
+  if (on && PS.sel && PS.sel.dayId === PS.lockedId) PS.sel = null;
+  renderPlan();
+}
+
+// ── Long-Press on exercise grip -> Superset selection ──
+let hold = null, justHeld = false;
+let segPend = null, segDrag = null, swipe = null, suppressClick = false;
+let segDragEndedAt = 0;
+
+function cancelHold() { if (!hold) return; clearTimeout(hold.t); hold.row.classList.remove('holding'); hold = null; }
+function cancelSegPend() { if (!segPend) return; clearTimeout(segPend.t); segPend.el.classList.remove('holding'); segPend = null; }
+function cancelGestures() {
+  PS.gen++;
+  cancelHold();
+  cancelSegPend();
+  segDrag = null;
+  swipe = null;
+}
+
+// Keep "Abbrechen" and "Superset erstellen" above fade and tab bar on long days
+function revealSelActions() {
+  const a = planBody.querySelector('.pday.selecting .sel-actions');
+  if (!a) return;
+  const over = a.getBoundingClientRect().bottom - (planScroll.getBoundingClientRect().bottom - 132);
+  if (over <= 0) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  planScroll.scrollBy({ top: over, behavior: calm ? 'auto' : 'smooth' });
+}
+
+function pop(s) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+function exitSelect() { PS.sel = null; renderPlan(); }
+
+function togglePick(id) {
+  const p = PS.sel.picked;
+  p.has(id) ? p.delete(id) : p.add(id);
+  renderPlan();
+  if (p.has(id)) {
+    const r = planBody.querySelector(`.pex.solo.picked`);
+    if (r) {
+      const d = curDay(), idx = d.items.findIndex(it => !it.ss && it.id === id);
+      const el = planBody.querySelector(`.pex.solo[data-i="${idx}"] .sel`);
+      if (el) pop(el);
+    }
+  }
+}
+
+// ── Segment sideways reorder (300 ms hold, disabled during selection, no dashed gap) ──
+function liftSeg(el, e) {
+  const segs = [...$('seg').querySelectorAll('.seg-i[data-k]')];
+  if (segs.length < 2) return;
+  const rects = segs.map(s => s.getBoundingClientRect());
+  segDrag = { el, segs, rects, from: segs.indexOf(el), to: segs.indexOf(el), x0: e.clientX, step: rects[1].left - rects[0].left };
+  el.classList.add('lift');
+  $('seg').classList.add('dragging');
+  segDragEndedAt = Date.now();
+  moveSeg(e);
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+function moveSeg(e) {
+  const d = segDrag, n = d.segs.length;
+  const min = (0 - d.from) * d.step - 8, max = (n - 1 - d.from) * d.step + 8;
+  const x = Math.max(min, Math.min(max, e.clientX - d.x0));
+  d.el.style.transform = `translateX(${x}px) translateY(-3px) scale(1.08)`;
+  const to = Math.max(0, Math.min(n - 1, Math.round(d.from + x / d.step)));
+  if (to === d.to) return;
+  d.to = to;
+  d.segs.forEach((s, i) => {
+    if (s === d.el) return;
+    const shift = (d.from < to && i > d.from && i <= to) ? -d.step : (d.from > to && i < d.from && i >= to) ? d.step : 0;
+    s.style.transform = shift ? `translateX(${shift}px)` : '';
+  });
+}
+function dropSeg() {
+  const d = segDrag, g = PS.gen;
+  segDrag = null;
+  segDragEndedAt = Date.now();
+  d.el.classList.add('settle');
+  d.el.style.transform = `translateX(${(d.to - d.from) * d.step}px)`;
+  setTimeout(() => {
+    if (g !== PS.gen) return;
+    const moved = d.to !== d.from;
+    if (moved) {
+      const [x] = DEMO_PLAN_DAYS.splice(d.from, 1);
+      DEMO_PLAN_DAYS.splice(d.to, 0, x);
+    }
+    // Previously open day stays open (settled 2026-12-23)
+    renderPlan();
+    if (moved) {
+      const n = $('seg').querySelector(`.seg-i[data-k="${d.el.dataset.k}"]`);
+      if (n) { n.classList.add('landed'); n.addEventListener('animationend', () => n.classList.remove('landed'), { once: true }); }
+    }
+  }, 190);
+}
+
+// ── Card swipe to change day (disabled while selecting; no wrap at edges) ──
+function endSwipe(apply) {
+  const s = swipe, c = $('pb-card');
+  swipe = null;
+  if (!s || !s.on || !c) return;
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 0);
+  const i = DEMO_PLAN_DAYS.findIndex(d => d.id === PS.cur);
+  const j = s.dx < 0 ? i + 1 : i - 1;
+  if (apply && Math.abs(s.dx) > 60 && j >= 0 && j < DEMO_PLAN_DAYS.length) return showDay(DEMO_PLAN_DAYS[j].id, s.dx < 0 ? 'from-r' : 'from-l');
+  c.classList.add('back'); c.style.transform = '';
+  setTimeout(() => c.classList.remove('back'), 240);
+}
+
+planBody.addEventListener('pointerdown', e => {
+  justHeld = false;
+  if (e.button > 0 || segDrag || segPend) return;
+  const seg = e.target.closest('.seg-i[data-k]');
+  if (seg && !PS.sel) {
+    seg.classList.add('holding');
+    segPend = { el: seg, x: e.clientX, y: e.clientY, last: e, t: setTimeout(() => { const p = segPend; cancelSegPend(); liftSeg(p.el, p.last); }, 300) };
+    return;
+  }
+  const d = curDay();
+  if (!d || PS.lockedId === d.id) return;
+  const handleRow = e.target.closest('.handle') && e.target.closest('.pex.solo');
+  if (handleRow && !PS.sel) {
+    handleRow.classList.add('holding');
+    hold = { row: handleRow, x: e.clientX, y: e.clientY, t: setTimeout(() => {
+      handleRow.classList.remove('holding'); hold = null; justHeld = true;
+      const ex = d.items[+handleRow.dataset.i];
+      PS.sel = { dayId: d.id, picked: new Set([ex.id]) };
+      renderPlan();
+      const s = planBody.querySelector('.pday.selecting .pex.picked .sel');
+      if (s) pop(s);
+      revealSelActions();
+    }, 450) };
+    return;
+  }
+  // Swipe is disabled during superset selection (settled 2026-12-23)
+  if (!PS.sel && e.target.closest('#pb-card') && !e.target.closest('.handle'))
+    swipe = { x: e.clientX, y: e.clientY, dx: 0, on: false };
+});
+window.addEventListener('pointermove', e => {
+  if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) cancelHold();
+  if (segDrag) { if (!segDrag.el.classList.contains('settle')) moveSeg(e); return; }
+  if (segPend) { segPend.last = e; if (Math.hypot(e.clientX - segPend.x, e.clientY - segPend.y) > 8) cancelSegPend(); }
+  if (swipe) {
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return; }
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) { swipe.on = true; cancelHold(); }
+    }
+    if (swipe.on) {
+      swipe.dx = dx;
+      const c = $('pb-card'), i = DEMO_PLAN_DAYS.findIndex(d => d.id === PS.cur);
+      const edge = (dx > 0 && i === 0) || (dx < 0 && i === DEMO_PLAN_DAYS.length - 1);
+      if (c) c.style.transform = `translateX(${dx * (edge ? .15 : .45)}px)`;
+    }
+  }
+});
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, ev => {
+  cancelHold();
+  cancelSegPend();
+  if (segDrag && !segDrag.el.classList.contains('settle')) dropSeg();
+  if (swipe) endSwipe(ev.type === 'pointerup');
+}));
+planBody.addEventListener('contextmenu', e => { if (e.target.closest('.handle') || e.target.closest('.seg-i[data-k]')) e.preventDefault(); });
+document.addEventListener('touchmove', e => { if (segDrag) e.preventDefault(); }, { passive: false });
+
+planBody.addEventListener('click', e => {
+  if (suppressClick || justHeld || segDrag || Date.now() - segDragEndedAt < 350) { justHeld = false; return; }
+  const seg = e.target.closest('.seg-i[data-k]');
+  if (seg) return showDay(seg.dataset.k);
+  const d = curDay();
+  if (!d || PS.lockedId === d.id) return;
+  if (PS.sel && PS.sel.dayId === d.id) {
+    const r = e.target.closest('.pex.solo');
+    if (r) togglePick(d.items[+r.dataset.i].id);
+    return;
+  }
+  if (e.target.closest('.handle')) return;
   const head = e.target.closest('.ss-box-h');
-  if (head) return openEdit(head.closest('.ss-box'));
-  const row = e.target.closest('.pex');
-  if (row) openExEdit(row);
+  if (head) return openEdit(d.items[+head.dataset.i]);
+  const r = e.target.closest('.pex');
+  if (r) {
+    const it = d.items[+r.dataset.i];
+    if (it.ss) openExEdit(it.m[+r.dataset.j], it);
+    else openExEdit(it, null);
+  }
 });
 
-function enterSelect(row) { pday.classList.add('selecting'); pick(row, true); }
-function exitSelect() {
-  pday.classList.remove('selecting');
-  picked().forEach(r => r.classList.remove('picked'));
-}
-function pick(row, on) {
-  row.classList.toggle('picked', on);
-  if (on) { const s = row.querySelector('.sel'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
-  $('ss-create').disabled = picked().length < 2;
-}
-
-// ── Übung bearbeiten: opened by a tap on the row ──
+// ── Übung bearbeiten ──
 const exFld = (id, label, val, unit, mode, ph) => `<div class="fld"><label class="eb" for="${id}">${label}</label>` +
   (unit ? `<div class="inp-u"><input class="inp" id="${id}" value="${esc(val)}" inputmode="${mode}"${ph ? ` placeholder="${ph}"` : ''} autocomplete="off"><i class="unit">${unit}</i></div>`
         : `<input class="inp" id="${id}" value="${esc(val)}"${mode ? ` inputmode="${mode}"` : ''}${ph ? ` placeholder="${ph}"` : ''} autocomplete="off">`) + '</div>';
-// Target reps are two number fields, "von" and an optional "bis" that has to
-// be greater (Leo 2026-12-15: "nur zahlen sind als eingabe erlaubt und korrekt
-// bis muss größer sein als von"). As in the app.
 const repsFld = (p, val, ph) => {
   const [a, b] = String(val || '').split('-'), [pa, pb] = (ph || '-').split('-');
   const inp = (id, v, h, l) => `<input class="inp" id="${id}" value="${esc(v || '')}" inputmode="numeric" placeholder="${h}" aria-label="${l}" autocomplete="off">`;
@@ -1918,12 +2134,9 @@ const repsFld = (p, val, ph) => {
     inp(p + '-reps', a, pa, 'Ziel Wdh von') + '<span>bis</span>' + inp(p + '-reps2', b, pb, 'Ziel Wdh bis') + '</div></div>';
 };
 const repsHint = p => `<div class="sheet-note" id="${p}-hint" hidden>Wdh bis muss größer sein als von.</div>`;
-// The rules of an exercise sheet: number fields take digits only, and saving
-// waits until name, sets and "von" are filled and "bis", if given, is greater
-// than "von". Returns a reader for the target reps ("8-10" or "10").
 function exRules(p) {
   const ok = $(p + '-ok'), hint = $(p + '-hint'), r1 = $(p + '-reps'), r2 = $(p + '-reps2');
-  const req = [p + '-name', p + '-sets', p + '-reps'].map($).filter(Boolean);   // a superset has no Sets field per exercise
+  const req = [p + '-name', p + '-sets', p + '-reps'].map($).filter(Boolean);
   const check = () => {
     const a = parseInt(r1.value), b = parseInt(r2.value), bad = b >= 0 && b <= a;
     hint.hidden = !bad;
@@ -1935,61 +2148,45 @@ function exRules(p) {
   check();
   return () => r2.value.trim() ? `${r1.value.trim()}-${r2.value.trim()}` : r1.value.trim();
 }
-function openExEdit(row) {
-  const d = row.dataset, inSS = !row.classList.contains('solo');
-  const fld = exFld;
-  // An exercise that lies in several days says so here, where it matters: at
-  // the moment of editing. The app marks it in the row with an arrow in the
-  // accent colour. That mark is gone with the accent.
+function openExEdit(ex, ss) {
+  const inSS = !!ss;
   setSheet(`<div class="sheet-t">Übung bearbeiten</div>
-    ${d.shared ? `<div class="sheet-s">Liegt in ${d.shared} Tagen.</div>` : ''}
-    ${fld('xe-name', 'Name', d.name)}
-    <div class="frow">${inSS ? '' : fld('xe-sets', 'Sets', d.sets, '', 'numeric')}${repsFld('xe', d.reps)}</div>
+    ${ex.shared ? `<div class="sheet-s">Liegt in ${ex.shared} Tagen.</div>` : ''}
+    ${exFld('xe-name', 'Name', ex.n)}
+    <div class="frow">${inSS ? '' : exFld('xe-sets', 'Sets', ex.sets, '', 'numeric')}${repsFld('xe', ex.reps)}</div>
     ${repsHint('xe')}
-    <div class="frow">${fld('xe-step', 'Gewicht-Schritt', d.step || '2,5', 'kg', 'decimal')}${inSS ? '' : fld('xe-rest', 'Pause', d.rest, 's', 'numeric')}</div>
+    <div class="frow">${exFld('xe-step', 'Gewicht-Schritt', ex.step || '2,5', 'kg', 'decimal')}${inSS ? '' : exFld('xe-rest', 'Pause', ex.rest, 's', 'numeric')}</div>
     ${inSS ? '<div class="sheet-note">Sets und Pause gelten für das ganze Superset.</div>' : ''}
-    <div class="sheet-btns"><button class="btn-t alert" id="xe-del">Entfernen</button><button class="btn-p" id="xe-ok">Speichern</button></div>`, PDAY_C);
-  $('xe-del').onclick = () => { closeSheet(); removeEx(row); };
-  // The same required fields as in "Neue Übung": saving waits for them.
+    <div class="sheet-btns"><button class="btn-t alert" id="xe-del">Entfernen</button><button class="btn-p" id="xe-ok">Speichern</button></div>`, PDAY_C());
+  $('xe-del').onclick = () => { closeSheet(); removeEx(ex, ss); };
   const reps = exRules('xe');
   $('xe-ok').onclick = () => {
     const name = $('xe-name').value.trim();
     if ($('xe-ok').disabled) return;
-    const next = { name, reps: reps(), step: $('xe-step').value.trim() };
-    if (!inSS) { next.sets = Math.max(1, parseInt($('xe-sets').value) || +d.sets); next.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
-    const apply = msg => { Object.assign(d, next); renderRow(row); paintDayMeta(); closeSheet(); toast(msg); };
-    // A new name alone is the same exercise and never asks (rule of the app).
-    // Other values of a shared exercise ask for whom they count.
-    const changed = ['reps', 'step', 'sets', 'rest'].some(k => k in next && String(next[k]) !== String(d[k] ?? (k === 'step' ? '2,5' : '')));
-    if (d.shared && changed) return askFork(row, apply);
+    const next = { n: name, reps: reps(), step: $('xe-step').value.trim() || '2,5' };
+    if (!inSS) { next.sets = Math.max(1, parseInt($('xe-sets').value) || +ex.sets); next.rest = Math.max(0, parseInt($('xe-rest').value) || 0); }
+    const apply = msg => { Object.assign(ex, next); renderPlan(); closeSheet(); toast(msg); };
+    const changed = ['reps', 'step', 'sets', 'rest'].some(k => k in next && String(next[k]) !== String(ex[k] ?? (k === 'step' ? '2,5' : '')));
+    if (ex.shared && changed) return askFork(ex, apply);
     apply('Gespeichert');
   };
   openSheet();
 }
 
-// ── In mehreren Tagen oder Plänen: for whom does the change count? ──
-// Nothing is lost here, so this is a sheet with a choice, not the question
-// dialog. Three answers as in the app, in the order of their weight.
-function askFork(row, apply) {
+function askFork(ex, apply) {
   setSheet(`<div class="sheet-t">In mehreren Tagen oder Plänen</div>
-    <div class="sheet-s">Diese Übung liegt in ${row.dataset.shared} Tagen. Soll die Änderung für alle gelten oder nur hier eine eigene Übung werden?</div>
+    <div class="sheet-s">Diese Übung liegt in ${ex.shared} Tagen. Soll die Änderung für alle gelten oder nur hier eine eigene Übung werden?</div>
     <div class="sheet-stack">
       <button class="btn-p" id="fk-all">Für alle ändern</button>
       <button class="btn-s" id="fk-here">Nur hier (neue Übung)</button>
       <button class="btn-t" id="fk-no">Abbrechen</button>
-    </div>`, PDAY_C);
+    </div>`, PDAY_C());
   $('fk-all').onclick = () => apply('In allen Tagen aktualisiert');
-  $('fk-here').onclick = () => { delete row.dataset.shared; apply('Als eigene Übung angelegt'); };
+  $('fk-here').onclick = () => { delete ex.shared; apply('Als eigene Übung angelegt'); };
   $('fk-no').onclick = closeSheet;
   openSheet();
 }
 
-// ── Übung hinzufügen: the picker ──
-// Exercises are modules. Picking one puts the same exercise with its history
-// into this day, so the list comes first and a tap on a row adds at once.
-// There is no main action. "Neue Übung" is a row with plus and word, like
-// every add in the app; it stays on top also when the search finds nothing.
-// box: the superset in edit. Then the title carries the way back.
 const CATALOG = [
   { n: 'Arnold Press', sets: 3, reps: '8-10', rest: 120 },
   { n: 'Cable Row', sets: 3, reps: '15-20', rest: 90 },
@@ -2002,20 +2199,19 @@ const CATALOG = [
   { n: 'Upright Row', sets: 3, reps: '12-15', rest: 60 },
   { n: 'Superset: Dips + Hammer Curl', ss: true, m: '3 Sets · 60 s' },
 ];
-function addRow(c, box) {
-  const r = document.createElement('div');
-  r.className = 'pex' + (box ? '' : ' solo');
-  Object.assign(r.dataset, { name: c.n, sets: c.sets, reps: c.reps, rest: c.rest });
-  box ? box.append(r) : dayBody.querySelector('.pday-foot').before(r);
-  renderRow(r);
-  paintDayMeta();
+function addItem(c, ss) {
+  const d = curDay();
+  const obj = { id: pId('x'), n: c.n, sets: c.sets, reps: c.reps, rest: c.rest, step: c.step || '2,5' };
+  ss ? ss.m.push(obj) : d.items.push(obj);
+  renderPlan();
 }
-function openPicker(box) {
-  const inDay = new Set([...dayBody.querySelectorAll('.pex')].map(r => r.dataset.name));
-  const items = CATALOG.filter(c => !inDay.has(c.n) && !(box && c.ss));
-  setSheet(`${box ? navTitle('Übung hinzufügen') : '<div class="sheet-t">Übung hinzufügen</div>'}
+function openPicker(ss) {
+  const d = curDay();
+  const inDay = new Set(flatEx(d).map(x => x.n));
+  const items = CATALOG.filter(c => !inDay.has(c.n) && !(ss && c.ss));
+  setSheet(`${ss ? navTitle('Übung hinzufügen') : '<div class="sheet-t">Übung hinzufügen</div>'}
     <input class="inp" id="pk-q" placeholder="Übung suchen" autocomplete="off" aria-label="Übung suchen">
-    <div class="pick-list" id="pk-list"></div>`, PDAY_C);
+    <div class="pick-list" id="pk-list"></div>`, PDAY_C());
   const paint = q => {
     const hit = items.map((c, i) => [c, i]).filter(([c]) => c.n.toLowerCase().includes(q));
     $('pk-list').innerHTML = `<div class="rows tap">
@@ -2025,14 +2221,14 @@ function openPicker(box) {
   };
   $('pk-q').oninput = e => paint(e.target.value.trim().toLowerCase());
   sheet.onclick = e => {
-    if (e.target.closest('#pl-back')) return openEdit(box);
-    if (e.target.closest('#pk-new')) return openExNew(box);
+    if (e.target.closest('#pl-back')) return openEdit(ss);
+    if (e.target.closest('#pk-new')) return openExNew(ss);
     const row = e.target.closest('.r[data-i]');
     if (!row) return;
     const c = items[+row.dataset.i];
     if (c.ss) { closeSheet(); return toast('Demo: ein Superset kommt als Block dazu'); }
-    addRow(c, box);
-    if (box) return openEdit(box);
+    addItem(c, ss);
+    if (ss) return openEdit(ss);
     closeSheet();
     toast('Übung hinzugefügt');
   };
@@ -2040,25 +2236,21 @@ function openPicker(box) {
   openSheet();
 }
 
-// ── Neue Übung: the same fields as "Übung bearbeiten", empty ──
-// The way back leads to the list. Name, Sets and Ziel Wdh are required, as in
-// the app (Leo 2026-12-15: "die drei bleiben pflichtfelder"), so saving waits
-// for them. Step and pause fall back to 2,5 kg and 90 s, as in the app.
-function openExNew(box) {
+function openExNew(ss) {
   setSheet(`${navTitle('Neue Übung')}
     ${exFld('xn-name', 'Name', '', '', '', 'z.B. Incline DB Press')}
-    <div class="frow">${box ? '' : exFld('xn-sets', 'Sets', '', '', 'numeric', '4')}${repsFld('xn', '', '10-12')}</div>
+    <div class="frow">${ss ? '' : exFld('xn-sets', 'Sets', '', '', 'numeric', '4')}${repsFld('xn', '', '10-12')}</div>
     ${repsHint('xn')}
-    <div class="frow">${exFld('xn-step', 'Gewicht-Schritt', '', 'kg', 'decimal', '2,5')}${box ? '' : exFld('xn-rest', 'Pause', '', 's', 'numeric', '90')}</div>
-    <div class="sheet-btns"><button class="btn-p" id="xn-ok" disabled>Speichern</button></div>`, PDAY_C);
+    <div class="frow">${exFld('xn-step', 'Gewicht-Schritt', '', 'kg', 'decimal', '2,5')}${ss ? '' : exFld('xn-rest', 'Pause', '', 's', 'numeric', '90')}</div>
+    <div class="sheet-btns"><button class="btn-p" id="xn-ok" disabled>Speichern</button></div>`, PDAY_C());
   const name = $('xn-name'), ok = $('xn-ok');
   const reps = exRules('xn');
   sheet.onclick = e => {
-    if (e.target.closest('#pl-back')) return openPicker(box);
+    if (e.target.closest('#pl-back')) return openPicker(ss);
     if (!e.target.closest('#xn-ok') || ok.disabled) return;
     const v = id => $(id) ? $(id).value.trim() : '';
-    addRow({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 1, reps: reps(), rest: parseInt(v('xn-rest')) || 90 }, box);
-    if (box) return openEdit(box);
+    addItem({ n: name.value.trim(), sets: parseInt(v('xn-sets')) || 1, reps: reps(), rest: parseInt(v('xn-rest')) || 90, step: v('xn-step') || '2,5' }, ss);
+    if (ss) return openEdit(ss);
     closeSheet();
     toast('Übung angelegt');
   };
@@ -2067,20 +2259,10 @@ function openExNew(box) {
 }
 
 // ── Day names (LL-97) ──
-// Within a plan every day name is unique (product owner 2026-12-16: "wenn
-// dann soll die regel generell sein: innerhalb eines planes muss jeder
-// tagesname unique sein"). It holds for "Neuer Tag", "Tag bearbeiten" and
-// "Tag duplizieren". Upper and lower case make no new name, spaces around a
-// name do not count. `own` is the name the edited day has: a day is not in
-// its own way.
 const NAME_TAKEN = 'Diesen Namen gibt es im Plan schon.';
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const dayNames = () => [...$('pday-list').querySelectorAll('.pday-n')].map(n => n.textContent);
+const dayNames = () => DEMO_PLAN_DAYS.map(d => d.n);
 const nameTaken = (name, own) => !!name.trim() && !(own && sameName(name, own)) && dayNames().some(n => sameName(n, name));
-// The main action waits for a name that is free. An empty field explains
-// itself, a typed name that does nothing would not: the line below the field
-// says why, and only while the name is taken (product owner 2026-12-16,
-// variant 3b).
 function wireDayName(inp, ok, hint, own) {
   const check = () => {
     const taken = nameTaken(inp.value, own);
@@ -2090,19 +2272,11 @@ function wireDayName(inp, ok, hint, own) {
   inp.oninput = check;
   check();
 }
-// The name a copy is offered: the name of its source with a number at the
-// end, the smallest free one from 2 up. A number the source already carries,
-// set off by a space, is counted on and not doubled: "Push 2" gives "Push 3"
-// (product owner 2026-12-16: "ja das passt").
 function copyName(src) {
   const base = src.trim().replace(/ \d+$/, '');
   for (let n = 2; ; n++) if (!nameTaken(`${base} ${n}`)) return `${base} ${n}`;
 }
 
-// ── Neuer Tag ──
-// The day does not exist yet, so it has no colour: the sheet carries no rail
-// and its main action is neutral. The colour comes with the day, a free one
-// of the pool. At seven days the row "Tag" is gone (LL-20).
 function openDayNew() {
   setSheet(`<div class="sheet-t">Neuer Tag</div>
     <div class="fld"><label class="eb" for="dn-name">Name des Tages</label><input class="inp" id="dn-name" placeholder="z.B. Brust &amp; Bizeps" autocomplete="off"></div>
@@ -2111,13 +2285,11 @@ function openDayNew() {
   const name = $('dn-name'), ok = $('dn-ok');
   wireDayName(name, ok, $('dn-hint'));
   ok.onclick = () => {
-    const list = $('pday-list');
-    const used = [...list.querySelectorAll('.pday')].map(c => c.style.getPropertyValue('--tint'));
-    const free = [1, 2, 3, 4, 5, 6, 7].map(i => `var(--d-${i})`).find(c => !used.includes(c));
-    list.insertAdjacentHTML('beforeend', `<div class="card pday" style="--tint:${free}"><i class="dr"></i><div class="pday-h"><div>` +
-      `<div class="pday-n">${esc(name.value.trim())}</div><div class="pday-m">Noch keine Übungen</div></div><span class="ibtn">${I.down}</span></div></div>`);
-    $('add-day').hidden = list.querySelectorAll('.pday').length >= 7;
-    paintDayMeta();
+    const nd = { id: pId('d'), n: name.value.trim(), ci: freeColorIdx(), items: [] };
+    DEMO_PLAN_DAYS.push(nd);
+    PS.sel = null;
+    PS.cur = nd.id;   // new day opens immediately (settled 2026-12-23)
+    renderPlan();
     closeSheet();
     toast('Tag hinzugefügt');
   };
@@ -2125,195 +2297,89 @@ function openDayNew() {
   focusSoon(name);
 }
 
-// Removing works at once and offers "Rückgängig" (product owner 2026-12-13, as
-// proposed). The app asked "Übung entfernen?" although nothing is lost: the
-// exercise and its history stay and can be put back in.
-function removeEx(row) {
-  const snap = dayBody.innerHTML, box = row.closest('.ss-box');
-  row.remove();
-  if (box) {
-    const left = [...box.querySelectorAll('.pex')];
-    if (left.length < 2) dissolve(box, left);     // one exercise is no superset
+function removeEx(ex, ss) {
+  const d = curDay();
+  const snap = JSON.stringify(d.items);
+  if (ss) {
+    ss.m = ss.m.filter(x => x.id !== ex.id);
+    if (ss.m.length < 2) {
+      const idx = d.items.indexOf(ss);
+      d.items.splice(idx, 1, ...ss.m);
+    }
+  } else {
+    d.items = d.items.filter(x => x !== ex);
   }
-  paintDayMeta();
-  toast('Übung entfernt', () => { dayBody.innerHTML = snap; paintDayMeta(); });
+  renderPlan();
+  toast('Übung entfernt', () => { d.items = JSON.parse(snap); renderPlan(); });
 }
 
-// ── Tag bearbeiten ──
-// Delete sits in this sheet, not in the day header. That is the direction of
-// LL-94; the product owner's statement on it is still open. A deleted day is
-// gone, so this one asks (wording of the app).
 function openDayEdit() {
-  const cur = $('pday-n').textContent;
-  // LL-97: "Duplizieren" sits between "Tag löschen" and "Speichern". In a
-  // plan with seven days it is gone, like the row "Tag" (product owner
-  // 2026-12-16, variant 2a): what cannot be done is not offered.
-  const full = $('pday-list').querySelectorAll('.pday').length >= 7;
+  const d = curDay();
+  if (!d) return;
+  const full = DEMO_PLAN_DAYS.length >= 7;
   setSheet(`<div class="sheet-t">Tag bearbeiten</div>
-    <div class="fld"><label class="eb" for="de-name">Name des Tages</label><input class="inp" id="de-name" value="${esc(cur)}" autocomplete="off"></div>
+    <div class="fld"><label class="eb" for="de-name">Name des Tages</label><input class="inp" id="de-name" value="${esc(d.n)}" autocomplete="off"></div>
     <div class="sheet-hint below" id="de-hint" hidden>${NAME_TAKEN}</div>
-    <div class="sheet-btns"><button class="btn-t alert" id="de-del">Tag löschen</button>${full ? '' : '<button class="btn-t" id="de-dup">Duplizieren</button>'}<button class="btn-p" id="de-ok">Speichern</button></div>`, PDAY_C);
-  $('de-del').onclick = () => ask({ t: 'Tag löschen?', p: `„${esc(cur)}" und alle zugehörigen Übungen werden entfernt.`, no: 'Abbrechen', yes: 'Löschen',
-    onYes: () => { closeSheet(); toast('Demo: der Tag bleibt stehen'); } });
-  if (!full) $('de-dup').onclick = () => openDayDup(cur);
-  // As in "Neuer Tag": saving waits for a name, and for one that is free.
-  wireDayName($('de-name'), $('de-ok'), $('de-hint'), cur);
+    <div class="sheet-btns"><button class="btn-t alert" id="de-del">Tag löschen</button>${full ? '' : '<button class="btn-t" id="de-dup">Duplizieren</button>'}<button class="btn-p" id="de-ok">Speichern</button></div>`, dayC(d));
+  $('de-del').onclick = () => ask({ t: 'Tag löschen?', p: `„${esc(d.n)}" und alle zugehörigen Übungen werden entfernt.`, no: 'Abbrechen', yes: 'Löschen',
+    onYes: () => {
+      const i = DEMO_PLAN_DAYS.indexOf(d);
+      DEMO_PLAN_DAYS.splice(i, 1);
+      PS.sel = null;
+      PS.cur = DEMO_PLAN_DAYS.length ? DEMO_PLAN_DAYS[Math.min(i, DEMO_PLAN_DAYS.length - 1)].id : null;
+      renderPlan();
+      closeSheet();
+      toast('Tag gelöscht');
+    } });
+  if (!full) $('de-dup').onclick = () => openDayDup(d);
+  wireDayName($('de-name'), $('de-ok'), $('de-hint'), d.n);
   $('de-ok').onclick = () => {
     const name = $('de-name').value.trim();
     if (!name) return;
-    $('pday-n').textContent = name;
+    d.n = name;
+    renderPlan();
     closeSheet();
     toast('Gespeichert');
   };
   openSheet();
 }
 
-// ── Tag duplizieren (LL-97) ──
-// A second sheet with the name filled in, changeable before the copy exists
-// (product owner 2026-12-16, variant B). The copy is a day of its own: the
-// sheet already carries the colour the copy gets, a free one of the pool
-// ("die nächste freie farbe einfach"), and the copy lands at the end of the
-// list like a new day. The word is "Duplizieren", not "Kopieren": on the
-// iPhone copying is followed by pasting, duplicating puts a second one next
-// to the first at once.
 function openDayDup(src) {
-  const list = $('pday-list');
-  const used = [...list.querySelectorAll('.pday')].map(c => c.style.getPropertyValue('--tint'));
-  const free = [1, 2, 3, 4, 5, 6, 7].map(i => `var(--d-${i})`).find(c => !used.includes(c));
+  const ci = freeColorIdx();
   setSheet(`<div class="sheet-t">Tag duplizieren</div>
-    <div class="fld"><label class="eb" for="dd-name">Name des Tages</label><input class="inp" id="dd-name" value="${esc(copyName(src))}" autocomplete="off"></div>
+    <div class="fld"><label class="eb" for="dd-name">Name des Tages</label><input class="inp" id="dd-name" value="${esc(copyName(src.n))}" autocomplete="off"></div>
     <div class="sheet-hint below" id="dd-hint" hidden>${NAME_TAKEN}</div>
-    <div class="sheet-btns"><button class="btn-p" id="dd-ok">Duplizieren</button></div>`, free);
+    <div class="sheet-btns"><button class="btn-p" id="dd-ok">Duplizieren</button></div>`, `var(--d-${ci})`);
   const name = $('dd-name'), ok = $('dd-ok');
   wireDayName(name, ok, $('dd-hint'));
   ok.onclick = () => {
-    list.insertAdjacentHTML('beforeend', `<div class="card pday" style="--tint:${free}"><i class="dr"></i><div class="pday-h"><div>` +
-      `<div class="pday-n">${esc(name.value.trim())}</div><div class="pday-m">${esc($('pday-m').textContent)}</div></div><span class="ibtn">${I.down}</span></div></div>`);
-    $('add-day').hidden = list.querySelectorAll('.pday').length >= 7;
-    paintDayMeta();
+    const clone = { id: pId('d'), n: name.value.trim(), ci, items: JSON.parse(JSON.stringify(src.items)) };
+    DEMO_PLAN_DAYS.push(clone);
+    PS.sel = null;
+    PS.cur = clone.id;   // duplicated day opens immediately (settled 2026-12-23)
+    renderPlan();
     closeSheet();
     toast('Tag dupliziert');
   };
 }
 
-// ── Plan: Tage umsortieren (LL-20) ──
-// Tag-Kopf halten hebt die Karte an, danach folgt sie dem Finger. Bewegt sich
-// der Finger vor Ablauf der Haltezeit, ist es Scrollen und nichts hebt sich.
-const dayList = $('pday-list');
-const DAY_HOLD_MS = 300;   // Leo 11.12.: passt, wird am iPhone getestet. Bei Übungen sind es 450 ms.
-let dayPend = null, dayDrag = null;
-
-function cancelDayPend() {
-  if (!dayPend) return;
-  clearTimeout(dayPend.t); dayPend.card.classList.remove('holding'); dayPend = null;
-}
-// Nachbarn gleiten an ihren neuen Platz, statt zu springen
-function flipDays(mutate) {
-  const els = [...dayList.children].filter(c => c !== dayDrag.card);
-  const before = new Map(els.map(c => [c, c.getBoundingClientRect().top]));
-  mutate();
-  els.forEach(c => {
-    const d = before.get(c) - c.getBoundingClientRect().top;
-    if (!d) return;
-    c.style.transition = 'none'; c.style.transform = `translateY(${d}px)`;
-    c.getBoundingClientRect();
-    c.style.transition = 'transform .2s cubic-bezier(.32,.72,0,1), opacity .2s'; c.style.transform = '';
-  });
-}
-// grabY: wo der Finger aufgesetzt hat. Daraus der Abstand zur Kartenkante,
-// damit die Karte nach dem Einklappen unter dem Finger bleibt.
-function liftDay(card, e, grabY) {
-  const off = Math.max(10, Math.min(grabY - card.getBoundingClientRect().top, 52));
-  const order = [...dayList.querySelectorAll('.pday')];
-  dayList.classList.add('collapsed', 'dragging');
-  const ph = document.createElement('div');
-  ph.className = 'pday-ph';
-  ph.style.height = card.offsetHeight + 'px';
-  ph.style.setProperty('--tint', card.style.getPropertyValue('--tint'));
-  dayList.insertBefore(ph, card);
-  dayDrag = { card, ph, off, order };
-  card.style.top = ph.offsetTop + 'px';
-  card.classList.add('lift');
-  moveDay(e);
-  if (navigator.vibrate) navigator.vibrate(12);   // am iPhone gibt es das für Web-Apps nicht
-}
-function moveDay(e) {
-  const lr = dayList.getBoundingClientRect(), h = dayDrag.card.offsetHeight;
-  let top = e.clientY - lr.top - dayDrag.off;
-  top = Math.max(-10, Math.min(dayList.offsetHeight - h + 10, top));
-  dayDrag.card.style.top = top + 'px';
-  const mid = top + h / 2;
-  let before = null;
-  for (const s of dayList.querySelectorAll('.pday')) {
-    if (s !== dayDrag.card && mid < s.offsetTop + s.offsetHeight / 2) { before = s; break; }
-  }
-  let cur = dayDrag.ph.nextElementSibling;
-  if (cur === dayDrag.card) cur = cur.nextElementSibling;
-  if (cur !== before) flipDays(() => dayList.insertBefore(dayDrag.ph, before));
-}
-function dropDay() {
-  const d = dayDrag;
-  d.card.classList.add('settle');
-  d.card.style.top = d.ph.offsetTop + 'px';
-  setTimeout(() => {
-    dayList.insertBefore(d.card, d.ph);
-    d.ph.remove();
-    d.card.classList.remove('lift', 'settle');
-    d.card.style.top = '';
-    dayList.classList.remove('collapsed', 'dragging');
-    dayDrag = null;
-    const changed = [...dayList.querySelectorAll('.pday')].some((c, i) => c !== d.order[i]);
-    if (changed) {
-      d.card.classList.add('landed');
-      d.card.addEventListener('animationend', () => d.card.classList.remove('landed'), { once: true });
-      if (navigator.vibrate) navigator.vibrate(8);
-    }
-    // verschobenen Tag im Bild halten
-    const body = dayList.closest('.body'), cr = d.card.getBoundingClientRect(), br = body.getBoundingClientRect();
-    if (cr.top < br.top + 8) body.scrollTop -= br.top + 8 - cr.top;
-  }, 190);
-}
-
-dayList.addEventListener('pointerdown', e => {
-  const head = e.target.closest('.pday-h');
-  if (!head || dayDrag || dayPend || e.button > 0 || selecting() || e.target.closest('button')) return;
-  const card = head.closest('.pday');
-  dayPend = { card, x: e.clientX, y: e.clientY, last: e };
-  card.classList.add('holding');
-  dayPend.t = setTimeout(() => { const p = dayPend; cancelDayPend(); liftDay(p.card, p.last, p.y); }, DAY_HOLD_MS);
-});
-window.addEventListener('pointermove', e => {
-  if (dayDrag) { if (!dayDrag.card.classList.contains('settle')) moveDay(e); return; }
-  if (!dayPend) return;
-  dayPend.last = e;
-  if (Math.hypot(e.clientX - dayPend.x, e.clientY - dayPend.y) > 8) cancelDayPend();
-});
-['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => {
-  cancelDayPend();
-  if (dayDrag && !dayDrag.card.classList.contains('settle')) dropDay();
-}));
-dayList.addEventListener('contextmenu', e => { if (e.target.closest('.pday-h')) e.preventDefault(); });
-// Solange eine Karte angehoben ist, darf die Liste unter dem Finger nicht scrollen
-document.addEventListener('touchmove', e => { if (dayDrag) e.preventDefault(); }, { passive: false });
-
-// ── Erstellen: weichen Sets oder Pause ab, gebündelt im Sheet fragen ──
+// ── Superset erstellen & bearbeiten ──
 const uniq = a => [...new Set(a)].sort((x, y) => x - y);
-
 function tryCreate() {
-  const rows = picked();
-  const sets = uniq(rows.map(r => +r.dataset.sets));
-  const rests = uniq(rows.map(r => +r.dataset.rest));
+  const d = curDay();
+  const rows = d.items.filter(it => !it.ss && PS.sel && PS.sel.picked.has(it.id));
+  const sets = uniq(rows.map(r => +r.sets));
+  const rests = uniq(rows.map(r => +r.rest));
   if (sets.length === 1 && rests.length === 1) return createSS(rows, sets[0], rests[0]);
   openCreateSheet(rows, sets, rests);
 }
-
 function openCreateSheet(rows, sets, rests) {
   const choice = { sets: sets.length === 1 ? sets[0] : null, rest: rests.length === 1 ? rests[0] : null };
   const chips = (key, vals, fmt) => vals.map(v =>
     `<button class="chip two" data-k="${key}" data-v="${v}"><b>${fmt(v)}</b>` +
-    `<span>${rows.filter(r => +r.dataset[key] === v).map(r => esc(r.dataset.name)).join(', ')}</span></button>`).join('');
+    `<span>${rows.filter(r => +r[key] === v).map(r => esc(r.n)).join(', ')}</span></button>`).join('');
   setSheet(`<div class="sheet-t">Superset erstellen</div>
-    <div class="sheet-s">${rows.map(r => esc(r.dataset.name)).join(' + ')}</div>
+    <div class="sheet-s">${rows.map(r => esc(r.n)).join(' + ')}</div>
     ${sets.length > 1 ? `<div class="fld"><span class="eb">Sets</span>
       <div class="sheet-hint">Im Superset haben alle Übungen gleich viele Sets.</div>
       <div class="chips">${chips('sets', sets, v => `${v} Sets`)}</div></div>` : ''}
@@ -2323,7 +2389,7 @@ function openCreateSheet(rows, sets, rests) {
     <div class="sheet-btns">
       <button class="btn-t" onclick="closeSheet()">Zurück</button>
       <button class="btn-p" id="sheet-ok" disabled>Erstellen</button>
-    </div>`, PDAY_C);
+    </div>`, PDAY_C());
   const ok = $('sheet-ok');
   sheet.onclick = e => {
     const c = e.target.closest('.chip');
@@ -2335,30 +2401,23 @@ function openCreateSheet(rows, sets, rests) {
   ok.onclick = () => { closeSheet(); createSS(rows, choice.sets, choice.rest); };
   openSheet();
 }
-
-// Neues Superset erscheint an der Stelle der obersten ausgewählten Übung
 function createSS(rows, sets, rest) {
-  const box = document.createElement('div');
-  box.className = 'ss-box';
-  box.dataset.sets = sets; box.dataset.rest = rest;
-  box.innerHTML = `<div class="ss-box-h">${boxHead()}</div>`;
-  rows[0].before(box);
-  rows.forEach(r => { r.classList.remove('solo', 'picked'); box.appendChild(r); renderMeta(r); });
-  renderBoxMeta(box);
-  exitSelect();
-  paintDayMeta();
+  const d = curDay();
+  const firstIdx = d.items.indexOf(rows[0]);
+  const set = new Set(rows);
+  d.items = d.items.filter(it => !set.has(it));
+  d.items.splice(firstIdx, 0, { ss: true, id: pId('ss'), sets, rest, m: rows });
+  PS.sel = null;
+  renderPlan();
   toast('Superset erstellt');
 }
-
-// ── Superset bearbeiten: über die Kopfzeile des Blocks ──
-function openEdit(box) {
-  const rows = [...box.querySelectorAll('.pex')];
-  const st = { sets: +box.dataset.sets, rest: +box.dataset.rest, gone: new Set() };
+function openEdit(ss) {
+  const st = { sets: +ss.sets, rest: +ss.rest, gone: new Set() };
   const step = (id, k, d) => `<div class="step"><button data-d="${k}:-${d}" aria-label="weniger">${I.minus}</button><span class="step-v" id="${id}"></span><button data-d="${k}:${d}" aria-label="mehr">${I.plus}</button></div>`;
   setSheet(`<div class="sheet-t">Superset bearbeiten</div>
     <div class="sheet-s">Reihenfolge änderst du direkt im Plan per Ziehen.</div>
-    <div class="rows">${rows.map((r, i) =>
-      `<div class="r" data-i="${i}"><div class="r-n">${esc(r.dataset.name)}</div><button class="ibtn sm-x"></button></div>`).join('')}
+    <div class="rows">${ss.m.map((m, i) =>
+      `<div class="r" data-i="${i}"><div class="r-n">${esc(m.n)}</div><button class="ibtn sm-x"></button></div>`).join('')}
       <button class="r add" id="ed-add"><span class="slot">${I.plus}</span><span class="r-n">Übung</span></button></div>
     <div class="frow">
       <div class="fld"><span class="eb">Sets</span>${step('ed-sets', 'sets', 1)}</div>
@@ -2367,7 +2426,7 @@ function openEdit(box) {
     <div class="sheet-btns">
       <button class="btn-t" id="ed-dis">Auflösen</button>
       <button class="btn-p" id="ed-ok">Speichern</button>
-    </div>`, PDAY_C);
+    </div>`, PDAY_C());
   const paint = () => {
     $('ed-sets').textContent = st.sets;
     $('ed-rest').textContent = st.rest + ' s';
@@ -2380,39 +2439,35 @@ function openEdit(box) {
     });
   };
   sheet.onclick = e => {
-    // Demo: an exercise picked here joins the superset at once. In the app it
-    // joins the edit and is saved with "Speichern".
-    if (e.target.closest('#ed-add')) return openPicker(box);
+    if (e.target.closest('#ed-add')) return openPicker(ss);
     const d = e.target.closest('[data-d]');
     if (d) { const [k, v] = d.dataset.d.split(':'); st[k] = Math.max(k === 'sets' ? 1 : 0, st[k] + +v); paint(); }
     const x = e.target.closest('.sm-x');
     if (x) { const i = +x.parentNode.dataset.i; st.gone.has(i) ? st.gone.delete(i) : st.gone.add(i); paint(); }
   };
-  // Dissolving loses nothing (the exercises come back as single ones), so it
-  // is neither red nor asked.
-  $('ed-dis').onclick = () => { closeSheet(); dissolve(box, rows); paintDayMeta(); toast('Superset aufgelöst'); };
+  const dissolveSS = () => {
+    const d = curDay();
+    const idx = d.items.indexOf(ss);
+    d.items.splice(idx, 1, ...ss.m);
+  };
+  $('ed-dis').onclick = () => { closeSheet(); dissolveSS(); renderPlan(); toast('Superset aufgelöst'); };
   $('ed-ok').onclick = () => {
     closeSheet();
-    const keep = rows.filter((_, i) => !st.gone.has(i));
-    if (keep.length < 2) { dissolve(box, rows); paintDayMeta(); toast('Nur noch eine Übung, Superset aufgelöst'); return; }
-    // Entfernte Übungen kommen als Einzelübungen direkt hinter den Block
-    let anchor = box;
-    rows.filter((_, i) => st.gone.has(i)).forEach(r => { r.classList.add('solo'); anchor.after(r); anchor = r; renderMeta(r); });
-    box.dataset.sets = st.sets; box.dataset.rest = st.rest;
-    renderBoxMeta(box);
-    paintDayMeta();
+    const keep = ss.m.filter((_, i) => !st.gone.has(i));
+    const gone = ss.m.filter((_, i) => st.gone.has(i));
+    if (keep.length < 2) { dissolveSS(); renderPlan(); toast('Nur noch eine Übung, Superset aufgelöst'); return; }
+    const d = curDay();
+    const idx = d.items.indexOf(ss);
+    ss.m = keep; ss.sets = st.sets; ss.rest = st.rest;
+    if (gone.length) d.items.splice(idx + 1, 0, ...gone);
+    renderPlan();
     toast('Superset gespeichert');
   };
   paint();
   openSheet();
 }
 
-// Auflösen: Übungen kehren als Einzelübungen an die Stelle des Blocks zurück,
-// mit ihren eigenen Parametern (das Superset war ein eigenes Modul)
-function dissolve(box, rows) {
-  rows.forEach(r => { r.classList.add('solo'); box.before(r); renderMeta(r); });
-  box.remove();
-}
+renderPlan();
 
 /* ═══ Demo-Logik Pläne (nur Prototyp, wird nicht portiert) ═══
    No day is involved here, so these sheets have no rail and no colour. The

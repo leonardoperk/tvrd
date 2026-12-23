@@ -14,7 +14,7 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Check README.md, docs/story-map.html and story-map.md. Put README wording to the product owner before it is written. Regenerate the map image and the screenshots if their content changes.
+- [x] 3.1 Check README.md, docs/story-map.html and story-map.md. Put README wording to the product owner before it is written. Regenerate the map image and the screenshots if their content changes.
 - [x] 3.2 Inspect screenshots at 375 px: Start, sheet, chosen day, seven days, paused training, plan with a single day, past training.
 - [x] 3.3 Run npm test, strict OpenSpec validation and the scenario parity check.
 

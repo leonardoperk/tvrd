@@ -561,6 +561,9 @@ function planRow(page, name) {
 async function openDay(page, name) {
   await segment(page, name).tap();
   await expect(dayCard(page, name).locator('.pday-b')).toBeVisible();
+  // The card slides in. A tap in its first frames misses, as the touch ends the
+  // slide and the card jumps to its place. Slow machines hit that moment.
+  await settled(dayCard(page, name));
 }
 
 /**

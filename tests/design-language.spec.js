@@ -22,8 +22,8 @@ async function expectNeutralMark(page, el) {
 test.describe('A rail marks what belongs to a training day', () => {
   test('Day rows carry their rail', async ({ page }) => {
     await h.openWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
-    await h.openTab(page, 'screen-overview');
-    const rows = page.locator('#screen-overview .day');
+    await h.openDays(page);
+    const rows = h.sheet(page).locator('.rows .r');
     await expect(rows).toHaveCount(3);
     for (const [i, name] of ['A', 'B', 'C'].entries()) {
       await expect(rows.nth(i)).toContainText(name);
@@ -105,12 +105,11 @@ test.describe('One filled main action per screen', () => {
     };
 
     await look('Start');
-    await h.openTab(page, 'screen-overview');
-    await look('Tage');
-    await page.locator('#screen-overview .day').filter({ has: page.locator('.day-n', { hasText: /^A$/ }) }).tap();
-    await expect(page.locator('#screen-day-preview')).toHaveClass(/active/);
-    await look('detail of day A');
-    await page.locator('#screen-day-preview').getByText('Training starten', { exact: true }).tap();
+    await h.openDays(page);
+    await look('Tag wählen', h.sheet(page));
+    await h.closeSheet(page);
+    await expect(h.homeName(page)).toHaveText('A');
+    await page.locator('#screen-home').getByText('Training starten', { exact: true }).tap();
     await expect(h.training(page)).toBeVisible();
     await look('training of A', h.training(page));
     await h.finishTraining(page);
@@ -128,11 +127,10 @@ test.describe('One filled main action per screen', () => {
     await h.openTab(page, 'screen-plan');
     await look('Plan');
 
-    expect(Object.keys(seen)).toHaveLength(10);
+    expect(Object.keys(seen)).toHaveLength(9);
     for (const [name, words] of Object.entries(seen)) expect(words.length, `${name}: ${words.join(', ')}`).toBeLessThanOrEqual(1);
     // the walk really saw the fills there are
     expect(seen['Start']).toEqual(['Training starten']);
-    expect(seen['detail of day A']).toEqual(['Training starten']);
     expect(seen['finish screen']).toEqual(['Zurück zum Start']);
   });
 });
@@ -389,6 +387,21 @@ test.describe('Texts carry no emojis and no decoration', () => {
   });
 });
 
+test.describe('A name that opens a choice carries an arrow down', () => {
+  test('Names that open a choice carry an arrow down', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ days: ['A', 'B', 'C'], history: [{ day: 'A', daysAgo: 1 }] }));
+    const down = 'M6 9.5l6 6 6-6';
+    await expect(h.homeName(page)).toHaveText('B');
+    await expect(h.homeName(page).locator('svg')).toBeVisible();
+    await expect(h.homeName(page).locator('svg path')).toHaveAttribute('d', down);
+    await h.openTab(page, 'screen-plan');
+    const plan = page.locator('#screen-plan .plan-sw');
+    await expect(plan).toHaveText('P');
+    await expect(plan.locator('svg')).toBeVisible();
+    await expect(plan.locator('svg path')).toHaveAttribute('d', down);
+  });
+});
+
 test.describe('Active states are neutral', () => {
   test('Active day segment is neutral', async ({page}) => {
     await h.openPlanDay(page, h.makeDb({days:['A','B','C']}), 'B');
@@ -402,7 +415,7 @@ test.describe('Active states are neutral', () => {
     const tab = page.locator('#tabbar .tab', { hasText: 'Statistik' });
     await expectNeutralMark(page, tab);
     // the other tabs carry no mark
-    for (const name of ['Start', 'Tage', 'Plan']) {
+    for (const name of ['Start', 'Plan']) {
       // poll: the tab that was selected before fades out for a moment
       const other = page.locator('#tabbar .tab', { hasText: name });
       await expect.poll(async () => (await h.paint(other))[0]).toBe('rgba(0, 0, 0, 0)');

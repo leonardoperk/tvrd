@@ -6,24 +6,8 @@ Start answers one question: what do I train next. It shows the next training day
 
 ## Requirements
 
-### Requirement: Start shows the next training and one action
-With a plan and no training today, Start SHALL show the name of the next training day, when it was last trained, the week strip, the exercises of that day with their sets and target reps, the action "Training starten" and below it the quiet line "Aktive Erholung". It SHALL NOT show a volume, a trend, or a control that leads to the list of all days.
-
-#### Scenario: Ready state shows the next day with its exercises
-- **GIVEN** the active plan has the days A, B, C, day B is next and was last trained 6 days ago, and B has the exercises X with 3 sets of 8-10 and Y with 3 sets of 12-15
-- **WHEN** the user opens Start
-- **THEN** Start shows "B" and "Zuletzt vor 6 Tagen"
-- **AND** it lists X with "3×8-10" and Y with "3×12-15"
-- **AND** it shows "Training starten" and below it "Aktive Erholung"
-
-#### Scenario: Ready state shows no volume, no trend and no way to all days
-- **GIVEN** the active plan has the days A, B, C and day B is next with two earlier trainings
-- **WHEN** the user opens Start
-- **THEN** Start shows no volume and no trend of B
-- **AND** Start shows no control "Alle Tage"
-
 ### Requirement: Start shows a paused training
-While a training is paused, Start SHALL show "Training pausiert" above the name of the day being trained and the exercises of that day. It SHALL offer neither "Training starten" nor "Aktive Erholung". The way back into the training SHALL be the bar above the tabs with the name of the day, the time at which it was paused and "Fortsetzen".
+While a training is paused, Start SHALL show "Training pausiert" above the name of the day being trained and the exercises of that day. It SHALL offer neither "Training starten" nor "Aktive Erholung" nor the choice of another day. The way back into the training SHALL be the bar above the tabs with the name of the day, the time at which it was paused and "Fortsetzen".
 
 #### Scenario: Paused training is shown with the way back
 - **GIVEN** a training of day B was paused at 24:10
@@ -36,6 +20,12 @@ While a training is paused, Start SHALL show "Training pausiert" above the name 
 - **GIVEN** a training of day B is paused with two logged sets
 - **WHEN** the user taps "Fortsetzen" on Start
 - **THEN** the training of B opens with the two logged sets
+
+#### Scenario: Paused training offers no choice of another day
+- **GIVEN** the active plan has the days A, B, C and a training of day B is paused
+- **WHEN** the user opens Start and taps the name "B"
+- **THEN** the name carries no arrow
+- **AND** no sheet opens
 
 ### Requirement: Start after a training today
 When a training was finished today, Start SHALL show the next training day with "Training starten" as in the ready state. In place of "Aktive Erholung" it SHALL show the line "Heute trainiert:" with the name of the day trained today and a cell in that day's colour.
@@ -83,3 +73,23 @@ Without a plan Start SHALL show "Noch kein Plan", the text "Leg deine Trainingst
 - **WHEN** the user opens Start and taps "Plan anlegen"
 - **THEN** before the tap Start shows "Noch kein Plan" and no week strip
 - **AND** after the tap the Plan tab is open
+
+### Requirement: Start shows one training day and one action
+With a plan and no paused training, Start SHALL show one training day: the suggested one, or the one the user chose. It SHALL show the name, when the day was last trained, the week strip, the exercises with their sets and target reps, and the action "Training starten", which starts that day. With no entry for today it SHALL show the quiet line "Aktive Erholung" below. It SHALL NOT show a volume or a trend.
+
+#### Scenario: Ready state shows the next day with its exercises
+- **GIVEN** the active plan has the days A, B, C, day B is next and was last trained 6 days ago, and B has the exercises X with 3 sets of 8-10 and Y with 3 sets of 12-15
+- **WHEN** the user opens Start
+- **THEN** Start shows "B" and "Zuletzt vor 6 Tagen"
+- **AND** it lists X with "3×8-10" and Y with "3×12-15"
+- **AND** it shows "Training starten" and below it "Aktive Erholung"
+
+#### Scenario: Suggested day starts with one tap
+- **GIVEN** the active plan has the days A, B, C and day B is next
+- **WHEN** the user opens the app and taps "Training starten"
+- **THEN** a training of B opens
+
+#### Scenario: Ready state shows no volume and no trend
+- **GIVEN** the active plan has the days A, B, C and day B is next with two earlier trainings
+- **WHEN** the user opens Start
+- **THEN** Start shows no volume and no trend of B

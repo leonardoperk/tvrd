@@ -106,7 +106,7 @@ A duplicated day SHALL behave like a day added by hand. It SHALL have no workout
 
 #### Scenario: Copy has no workouts of its own
 - **GIVEN** the active plan has the days A, B, C and A was trained yesterday
-- **WHEN** the user duplicates A as "A 2" and opens the Tage tab
+- **WHEN** the user duplicates A as "A 2" and opens "Tag wählen"
 - **THEN** the row of "A 2" shows "Noch kein Training"
 
 #### Scenario: Copy joins the rotation of suggested days

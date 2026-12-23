@@ -111,7 +111,7 @@ The reminder SHALL show when Start comes into view while a backup is due: after 
 - **THEN** Start shows the message "Backup fällig"
 
 ### Requirement: The reminder stays 3 seconds and blocks nothing
-The reminder SHALL stay for 3 seconds and then go away by itself. It SHALL ask for no answer and SHALL NOT keep the user from starting a training. When the user leaves Start, the reminder SHALL go away at once.
+The reminder SHALL stay for 3 seconds and then go away by itself. It SHALL ask for no answer and SHALL NOT keep the user from starting a training. When the user leaves Start or opens "Tag wählen", the reminder SHALL go away at once.
 
 #### Scenario: Reminder goes away after 3 seconds
 - **GIVEN** Start shows the message "Backup fällig"
@@ -126,8 +126,13 @@ The reminder SHALL stay for 3 seconds and then go away by itself. It SHALL ask f
 
 #### Scenario: Reminder goes away when the user changes the tab
 - **GIVEN** Start shows the message "Backup fällig"
-- **WHEN** the user taps the tab "Tage" within the 3 seconds
-- **THEN** the Tage tab shows no reminder
+- **WHEN** the user taps the tab "Statistik" within the 3 seconds
+- **THEN** the Statistik tab shows no reminder
+
+#### Scenario: Reminder goes away when the days open
+- **GIVEN** the active plan has the days A, B, C and Start shows the message "Backup fällig"
+- **WHEN** the user taps the name of the day within the 3 seconds
+- **THEN** "Tag wählen" is open and no reminder shows over it
 
 ### Requirement: The reminder is a message with a dot and an arrow
 The reminder SHALL be the message at its usual place with the text "Backup fällig", a dot before the text and an arrow after it. It SHALL carry no button. After the reminder has appeared, the arrow SHALL move to the right and back twice. With "Bewegung reduzieren" switched on in the phone, the arrow SHALL stand still.
@@ -171,7 +176,7 @@ The reminder SHALL count as shown once it stood for its 3 seconds or was tapped.
 
 #### Scenario: Reminder does not show twice on the same day
 - **GIVEN** the reminder stood on Start for its 3 seconds today
-- **WHEN** the user opens the Tage tab and then taps the tab "Start"
+- **WHEN** the user opens the Statistik tab and then taps the tab "Start"
 - **THEN** Start shows no reminder
 
 #### Scenario: Tapped reminder counts as shown
@@ -193,6 +198,11 @@ The reminder SHALL count as shown once it stood for its 3 seconds or was tapped.
 - **GIVEN** the user finished the first training on 1 March and saw the reminder for the first time on 20 April
 - **WHEN** the user opens the app on 1 May
 - **THEN** Start shows no reminder
+
+#### Scenario: Reminder cut short by the days comes again
+- **GIVEN** Start showed the message "Backup fällig" and it went away because the user opened "Tag wählen"
+- **WHEN** the user closes the sheet, opens the Statistik tab and then taps the tab "Start"
+- **THEN** Start shows the message "Backup fällig"
 
 ### Requirement: The reminder does not replace another message
 While another message shows, the reminder SHALL NOT take its place: that message SHALL stay for its time, with its way back if it has one. The reminder SHALL show once that message has gone, if Start is still in view and a backup is still due.

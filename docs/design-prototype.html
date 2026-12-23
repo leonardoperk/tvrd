@@ -384,7 +384,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
    Plan-Wechsler sitzt im Plan-Screen, "Nächstes Training" fällt als Label
    weg, weil es selbsterklärend ist. */
 #s-home, #s-workout, #s-done, .mini { --day: var(--d-3); }
-.phone[data-home="done"] #s-home { --day: var(--d-4); }
 .phone[data-home="empty"] #s-home { --act: var(--neutral-act); }
 /* Start has four states (data-home on the phone). data-when lists the states
    an element is shown in. */
@@ -397,6 +396,14 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .h-eb { margin-bottom: 7px; }
 .h-name { font-size: var(--fs-2xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.05; color: #fff; margin-bottom: 9px; }
 .h-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+/* LL-104: the name of the day opens the days. The arrow is glued to the last
+   two letters: it never stands alone on a line, and a long word can still
+   break. The tap area is
+   larger than the text. */
+.h-pick { position: relative; display: block; width: 100%; text-align: center; cursor: pointer; }
+.h-pick::after { content: ""; position: absolute; inset: -12px 0 -8px; }
+.h-pick .glue { white-space: nowrap; }
+.h-pick .ico { display: inline-block; width: 22px; height: 22px; margin-left: 5px; vertical-align: -1px; color: var(--text-dim); }
 /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
 .h-week { display: flex; justify-content: flex-end; margin: 12px 0 5px; cursor: pointer; }
 /* Wochenstreifen. Kein farbiger Schlagschatten — der hat die Tagesfarbe in
@@ -417,30 +424,17 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .phone[data-rest][data-home="idle"] .hfoot .sub.rested { display: flex; }
 .phone[data-rest][data-home="idle"] .hfoot .sub.act { display: none; }
 
-/* ═══ TAGE ═══
+/* ═══ TAG WÄHLEN ═══
    Only what is needed to choose a day: name, how long ago, recommended.
-   Always relative ("vor 6 Tagen"), so the cards can be compared. Volume,
+   Always relative ("vor 6 Tagen"), so the rows can be compared. Volume,
    trend and duration stay gone: scope lives in Plan, analysis in Statistik.
-   LL-101 (2026-12-20 / 2026-12-21): brings back a 14-day timeline per card
-   (variant A "Zeitachse") because space on Tage was underused; the grid
-   shows the rotation rhythm at a glance. Weekday header stays fixed above
-   the scroll area, empty cells have slightly higher border contrast. */
-.day { cursor: pointer; transition: transform .18s var(--ease); }
-.day:active { transform: scale(.985); }
-.day .eb { display: block; margin-bottom: 3px; }
-.day-1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.day-n { min-width: 0; padding-right: 2px; font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.day-v { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-dim); }
-#s-days .body { padding-top: 6px; }
-.tl-head, .tl-cells { display: grid; grid-template-columns: repeat(7, 1fr) 3px repeat(7, 1fr); gap: 4px; }
-.tl-head { padding: 8px 37px 8px; flex-shrink: 0; }
-.tl-head[hidden] { display: none; }
-.tl-head div { font-size: var(--fs-micro); font-weight: var(--w-ui); color: var(--text-muted); text-align: center; line-height: 1; white-space: nowrap; }
-.tl-head .today { color: var(--text); font-weight: var(--w-label); }
-.tl-cells { margin-top: 11px; }
-.tl-cells .cell { height: 18px; border-radius: 5px; }
-.tl-cells .cell.e { border-color: rgba(255,255,255,.11); }
-.tl-cells .cell.now { border-color: rgba(255,255,255,.28); }
+   No timeline either (LL-104, product owner 2026-12-23: "zeitachse weglassen
+   bitte"): all seven days fit without scrolling. */
+.sheet.days { touch-action: none; }
+.sheet.days.dragging { transition: none; }
+.sheet.days .r { min-height: 56px; }
+.sheet.days .r .eb { display: block; margin-bottom: 1px; }
+.sheet.days .r.cur .r-n { font-weight: var(--w-card); }   /* the day on Start */
 
 /* ═══ WORKOUT ═══
    Variante A „Schiene" (Leo 05.12.2026, LL-80), Maße aus Runde 3
@@ -658,8 +652,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 
 /* ═══ PLAN ═══
    Tab title is "Plan". The plan switcher sits in the line below it.
-   Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Home,
-   Tage und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
+   Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Start
+   und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
    klares Ziel, das will man tracken. Mehrere parallel lenken ab, sie
    parallel zu tracken noch mehr. Wer andere Pläne sehen will, wechselt. */
 .plan-sw { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; max-width: 60%; color: var(--text); font-size: var(--fs-sm); font-weight: var(--w-ui); }
@@ -950,7 +944,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .tab .ico { width: 19px; height: 19px; }
 .tab.on { color: var(--text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd); }
 .phone.no-tabs .tabs { display: none; }
-#s-sess:not(.from-tage) .foot { display: none; }
 
 /* ═══ STATISTIK (2026-11-20) ═══
    Drei Karten, jede mit einer Zahl, einer Grafik und dem Einstieg in die
@@ -994,18 +987,19 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .dev button { font-weight: 700; padding: 7px 13px; border-radius: var(--radius-pill); color: #8b938a; }
 .dev button.on { background: var(--neutral-act); color: var(--on-color); }
 .dev-sep { width: 1px; background: rgba(255,255,255,.16); margin: 4px 3px; }
-@media (max-width: 460px) { .dev { top: 6px; } }
+/* One line that scrolls sideways, so it never covers the name of the day */
+@media (max-width: 460px) { .dev { top: 2px; padding: 3px; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } .dev button { flex-shrink: 0; padding: 6px 11px; } }
 </style>
 </head>
 <body>
 
 <div class="dev">
+  <button id="dev-7" onclick="setSeven(!OPT.seven)">7 Tage</button>
+  <span class="dev-sep"></span>
   <button data-g="screen" class="on" onclick="go('home',this)">Start</button>
-  <button data-g="screen" onclick="go('days',this)">Tage</button>
   <button data-g="screen" data-s="workout" onclick="go('workout',this)">Training</button>
   <button data-g="screen" onclick="go('plan',this)">Plan</button>
   <button data-g="screen" onclick="go('stats',this)">Statistik</button>
-  <button data-g="screen" onclick="mark('screen',this); openDay('L')">Tag-Detail</button>
   <span class="dev-sep"></span>
   <button onclick="demoFast = !demoFast; this.classList.toggle('on', demoFast)">Pause 5 s</button>
   <button onclick="toggleEmpty(this)">Ohne Plan</button>
@@ -1022,64 +1016,34 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
   <!-- LL-95: four states, set as data-home on the phone: idle, paused (a
        training is minimised), done (trained today) and empty (no plan).
        data-when lists the states an element is shown in. Gone: volume and
-       trend, the button "Alle Tage" (it is the tab next door). "Aktive
+       trend. The name of the day opens the days (LL-104). "Aktive
        Erholung" is a quiet line instead of a second button. -->
   <section class="screen on of-day" id="s-home">
     <div class="home">
       <div class="eb h-eb" data-when="paused">Training pausiert</div>
-      <div class="h-name" data-when="idle paused">Schulter &amp; Arme</div>
-      <div class="h-name" data-when="done">Rücken</div>
+      <div data-when="idle paused done" id="home-name"></div>
       <div class="h-name" data-when="empty">Noch kein Plan</div>
-      <div class="h-meta" data-when="idle" id="home-ago-s"></div>
-      <div class="h-meta" data-when="done" id="home-ago-r"></div>
+      <div class="h-meta" data-when="idle done" id="home-ago"></div>
       <div class="h-meta" data-when="empty">Leg deine Trainingstage an, dann steht hier dein nächstes Training.</div>
 
       <!-- Header macht den Streifen zum Einstieg in Statistik → Konsistenz.
            Gezählt wird dasselbe Fenster, das der Streifen zeigt. -->
       <div class="h-week" data-when="idle paused done" onclick="goKons()" role="button">
-        <span class="more"><b id="wk-n"></b> / 5 Trainings <i data-i="right"></i></span>
+        <span class="more"><b id="wk-n"></b> / <span id="wk-t"></span> Trainings <i data-i="right"></i></span>
       </div>
       <div class="strip" id="strip" data-when="idle paused done"></div>
 
-      <div class="card list" data-when="idle paused"><i class="dr"></i>
-        <div class="rows">
-          <div class="r"><div class="r-n">Schulterdrücken</div><span class="r-m">3×8-10</span></div>
-          <div class="r"><div class="r-n">Seitheben</div><span class="r-m">3×12-15</span></div>
-          <div class="r ss-a"><div class="r-n">Standing Curl</div><span class="r-m">3×10-12</span></div>
-          <div class="r ss-b"><div class="r-n">Rope Pushdown</div><span class="r-m">3×12-15</span></div>
-          <div class="r"><div class="r-n">Reverse Fly</div><span class="r-m">3×12-15</span></div>
-        </div>
-      </div>
-      <div class="card list" data-when="done"><i class="dr"></i>
-        <div class="rows">
-          <div class="r"><div class="r-n">Reverse Hyper</div><span class="r-m">3×15-20</span></div>
-          <div class="r"><div class="r-n">Kettle Swing</div><span class="r-m">3×15-20</span></div>
-          <div class="r"><div class="r-n">Pulldown Front</div><span class="r-m">3×12-15</span></div>
-          <div class="r"><div class="r-n">Cable Row</div><span class="r-m">3×15-20</span></div>
-          <div class="r"><div class="r-n">Klimmzüge</div><span class="r-m">3×8-10</span></div>
-          <div class="r"><div class="r-n">Smith Row</div><span class="r-m">3×12-15</span></div>
-          <div class="r"><div class="r-n">Lower Back Row</div><span class="r-m">3×12-15</span></div>
-        </div>
-      </div>
+      <div class="card list" data-when="idle paused done"><i class="dr"></i><div class="rows" id="home-rows"></div></div>
     </div>
 
     <div class="hfoot" data-when="idle done empty">
-      <button class="btn-p" data-when="idle" onclick="startWorkout()">Training starten</button>
-      <button class="btn-p" data-when="done" onclick="toast('Demo: nur für Schulter &amp; Arme ist ein Training hinterlegt')">Training starten</button>
+      <button class="btn-p" data-when="idle done" onclick="startWorkout(homeDay())">Training starten</button>
       <button class="btn-p" data-when="empty" onclick="toggleEmpty(); go('plan')">Plan anlegen</button>
       <button class="sub act" data-when="idle" onclick="logRest()">Aktive Erholung</button>
       <div class="sub rested" data-when="idle"><i class="cell sm rest"></i>Aktive Erholung heute geloggt</div>
-      <div class="sub" data-when="done"><i class="cell sm" style="--c:var(--d-3)"></i>Heute trainiert: Schulter &amp; Arme</div>
+      <div class="sub" data-when="done" id="home-done"></div>
       <div class="sub" data-when="empty"></div>
     </div>
-  </section>
-
-  <!-- ══════════ TAGE ══════════ -->
-  <section class="screen" id="s-days">
-    <div class="top"><div class="top-t">Tage</div><div class="top-m" id="days-plan">Push Pull Beine</div></div>
-    <div class="tl-head" id="days-tl-head" aria-hidden="true"></div>
-    <div class="body" id="days-b"></div>
-    <div class="fade"></div>
   </section>
 
   <!-- ══════════ TRAINING (Flow — keine Tab-Bar) ══════════ -->
@@ -1088,7 +1052,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
     <div class="hdr" id="wo-hd">
       <span class="grab"></span>
       <button class="rbtn" onclick="minimize()" aria-label="Training minimieren"><i data-i="down"></i></button>
-      <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t">Schulter &amp; Arme</div></div></div>
+      <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="wo-t"></div></div></div>
       <button class="rest-chip" id="rest-chip" hidden onclick="stopRest()" aria-label="Pause stoppen"><i data-i="timer"></i><span id="rest-chip-t"></span></button>
       <div class="clock" id="wo-clock">24:10</div>
     </div>
@@ -1120,7 +1084,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
   <section class="screen of-day" id="s-done">
     <div class="home">
       <div class="eb h-eb">Training beendet</div>
-      <div class="h-name">Schulter &amp; Arme</div>
+      <div class="h-name" id="done-t"></div>
       <div class="h-meta" id="done-date"></div>
       <div class="card" style="margin-top:20px" id="done-card"></div>
     </div>
@@ -1164,8 +1128,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
   </section>
 
   <!-- ══════════ TAG-DETAIL / SESSION (2026-11-20) ══════════
-       Aus "Tage": letzte Session des Tages + Start-Knopf. Aus Konsistenz:
-       genau diese Session, ohne Start-Knopf. Gleiche Darstellung.
+       Aus Konsistenz und vom Wochenstreifen: genau diese Session. The way in
+       from "Tage" with a start button is gone (LL-104).
        LL-95: the rail sits in the header, because the whole screen belongs
        to this day. One card instead of one card per exercise. -->
   <section class="screen of-day" id="s-sess">
@@ -1175,7 +1139,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
     </div>
     <div class="body" id="sess-b"></div>
     <div class="fade"></div>
-    <div class="foot"><button class="btn-p" onclick="startFromDetail()">Training starten</button></div>
   </section>
 
   <!-- ══════════ STATISTIK (2026-11-20) ══════════
@@ -1235,7 +1198,7 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 
   <!-- ══════════ MINI-LEISTE (minimiertes Training) ══════════ -->
   <div class="card mini of-day" id="mini" onclick="openWorkout()" role="button" aria-label="Training fortsetzen"><i class="dr"></i>
-    <div class="r-n">Schulter &amp; Arme<small id="mini-s">Pausiert bei 24:10 min</small></div>
+    <div class="r-n"><span id="mini-t"></span><small id="mini-s">Pausiert</small></div>
     <span class="btn-p sm">Fortsetzen</span>
   </div>
 
@@ -1243,8 +1206,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
   <nav class="tabs" id="tabs">
     <button class="tab on" onclick="go('home',null,this)">
       <svg class="ico" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>Start</button>
-    <button class="tab" onclick="go('days',null,this)">
-      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Tage</button>
     <button class="tab" onclick="go('stats',null,this)">
       <svg class="ico" viewBox="0 0 24 24"><path d="M6 20v-5M12 20V5M18 20v-8"/></svg>Statistik</button>
     <button class="tab" onclick="go('plan',null,this)">
@@ -1255,6 +1216,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 </div>
 
 <script>
+// ?d=7 shows a plan with seven days, the most a plan can hold
+const OPT = { seven: new URLSearchParams(location.search).get('d') === '7' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -1280,13 +1243,12 @@ document.querySelectorAll('[data-i]').forEach(el => { el.outerHTML = I[el.datase
 // sondern ein Sheet über allem (die Tab-Bar liegt darunter).
 function go(name, devBtn, tabBtn) {
   if (name !== 'home') hideReminder();
-  if (name === 'workout') { if (devBtn) mark('screen', devBtn); openWorkout(); return; }
+  if (name === 'workout') { if (devBtn) mark('screen', devBtn); sessionStarted ? openWorkout() : startWorkout(homeDay()); return; }
   if (wsheet.classList.contains('open')) minimize();
   if (devBtn) mark('screen', devBtn);
-  const map = { home: 's-home', days: 's-days', stats: 's-stats', plan: 's-plan' };
+  const map = { home: 's-home', stats: 's-stats', plan: 's-plan' };
   const id = map[name] || 's-home';
   if (name === 'stats') renderStats();
-  if (name === 'days') renderDays();
   navStack.length = 0;
   show(id, false);
   setTab(name);
@@ -1301,12 +1263,12 @@ function show(id, push = true) {
   document.querySelectorAll('.screen:not(#s-workout)').forEach(s => s.classList.toggle('on', s.id === id));
   const b = $(id).querySelector('.body');
   if (b && push) b.scrollTop = 0;
-  // Flow screens have no tab bar: the finish screen and a day opened from "Tage"
-  phone.classList.toggle('no-tabs', id === 's-done' || (id === 's-sess' && $('s-sess').classList.contains('from-tage')));
+  // The finish screen has no tab bar
+  phone.classList.toggle('no-tabs', id === 's-done');
 }
 function back() { show(navStack.pop() || 's-home', false); }
 function setTab(name) {
-  const i = ['home', 'days', 'stats', 'plan'].indexOf(name);
+  const i = ['home', 'stats', 'plan'].indexOf(name);
   document.querySelectorAll('.tab').forEach((b, j) => b.classList.toggle('on', j === i));
 }
 
@@ -1404,6 +1366,11 @@ const PLAN_DAYS = {
   R: { n: 'Rücken',          c: '#c77dff' },
   C: { n: 'Rumpf',           c: '#ffb84d' },
 };
+// Seven days, the most a plan can hold, with a long name and a day never trained
+if (OPT.seven) {
+  PLAN_DAYS.A = { n: 'Unterarme & Griffkraft', c: '#4caf50' };
+  PLAN_DAYS.G = { n: 'Mobility', c: '#6e9bfb' };
+}
 // Geplant = Anzahl Tage im Plan (Plan-Rotation, Leo: 5× pro Woche geplant)
 const TARGET = Object.keys(PLAN_DAYS).length;
 // Älteste Woche zuerst, die letzte endet heute. r = Aktive Erholung (zählt
@@ -1429,16 +1396,23 @@ const EX = [
   { id: 'hsq', d: 'L', n: 'Hacksquat',          sets: 3, rr: '10-12', ramp: 1, h: [[60,12],[60,12],[70,10],[70,12],[70,12],[80,10],[80,10],[80,11],[80,12],[80,12]] },
   { id: 'fsq', d: 'L', n: 'Front Squat',        sets: 3, rr: '12-15', h: [[45,15],[50,12],[50,15],[50,15],[50,15],[52.5,12],[52.5,12],[50,15],[50,15],[50,15]] },
   { id: 'wlu', d: 'L', n: 'Walking Lunges',     sets: 3, rr: '12-15', h: [] },
-  { id: 'shp', d: 'S', n: 'Shoulder Press',     sets: 3, rr: '8-10',  h: [[25,10],[25,12],[27.5,10],[27.5,10],[30,8],[30,9],[30,10],[30,10],[32.5,8],[32.5,8]] },
+  { id: 'shp', d: 'S', n: 'Schulterdrücken',    sets: 3, rr: '8-10',  h: [[25,10],[25,12],[27.5,10],[27.5,10],[30,8],[30,9],[30,10],[30,10],[32.5,8],[32.5,8]] },
   { id: 'sei', d: 'S', n: 'Seitheben',          sets: 4, rr: '12-15', h: [[8,15],[8,15],[10,12],[10,13],[10,15],[10,15],[10,15],[10,15],[10,15],[10,15]] },
   { id: 'stc', d: 'S', n: 'Standing Curl',      sets: 3, rr: '10-12', ss: 's1', h: [[10,12],[12.5,10],[12.5,11],[12.5,12],[12.5,12],[15,10],[15,10],[15,11],[15,12],[15,12]] },
   { id: 'rpd', d: 'S', n: 'Rope Pushdown',      sets: 3, rr: '12-15', ss: 's1', h: [[20,15],[22.5,12],[22.5,14],[22.5,15],[25,12],[25,14],[25,15],[25,15],[27.5,12],[27.5,13]] },
+  { id: 'rfl', d: 'S', n: 'Reverse Fly',        sets: 3, rr: '12-15', h: [[5,15],[5,15],[5,15],[7.5,12],[7.5,12],[7.5,13],[7.5,13],[7.5,14],[7.5,14],[7.5,15]] },
   { id: 'crw', d: 'R', n: 'Cable Row',          sets: 3, rr: '12-15', h: [[25,15],[30,15],[30,15],[35,15],[35,12],[35,15],[30,15],[35,15],[35,15],[37.5,12]] },
   { id: 'pdf', d: 'R', n: 'Pulldown Front',     sets: 3, rr: '12-15', h: [[30,15],[30,15],[30,15],[30,15],[35,15],[30,15],[30,13],[30,15],[30,15],[30,15]] },
   { id: 'klz', d: 'R', n: 'Klimmzüge',          sets: 3, rr: '8-10',  h: [[0,6],[0,7],[0,7],[0,8],[0,8],[0,8],[0,9],[0,9],[0,10],[0,10]] },
   { id: 'rhy', d: 'C', n: 'Reverse Hyper',      sets: 3, rr: '15-20', h: [[3.75,15],[5,15],[6.25,15],[6.25,15],[6.25,15],[6.25,15],[6.25,15],[6.25,15],[5,15],[5,15]] },
   { id: 'scr', d: 'C', n: 'Seil-Crunch',        sets: 3, rr: '12-15', h: [[30,15],[32.5,12],[32.5,15],[32.5,15],[32.5,15],[32.5,15],[32.5,15],[32.5,15],[32.5,15],[32.5,15]] },
   { id: 'tsh', d: 'C', n: 'Trunk Swing hinged', sets: 3, rr: '12-15', h: [[16.25,15],[18.75,15],[18.75,15],[21.25,12],[21.25,15],[21.25,15],[21.25,15],[22.5,12],[23.75,12],[23.75,14]] },
+  ...(OPT.seven ? [
+    { id: 'wrc', d: 'A', n: 'Wrist Curl',       sets: 3, rr: '15-20', h: [] },
+    { id: 'frm', d: 'A', n: 'Farmer Walk',      sets: 3, rr: '10-12', h: [] },
+    { id: 'hip', d: 'G', n: 'Hip Opener',       sets: 2, rr: '8-10',  h: [] },
+    { id: 'tsp', d: 'G', n: 'Thoracic Rotation', sets: 2, rr: '8-10', h: [] },
+  ] : []),
 ];
 EX.forEach(ex => {
   const ds = DATES[ex.d];
@@ -1446,6 +1420,7 @@ EX.forEach(ex => {
 });
 
 const DAYMS = 86400000;
+if (OPT.seven) DATES.A.push(TODAY.getTime() - 10 * DAYMS);
 const fmtN = n => n.toLocaleString('de');   // wie in der App: 5.830 statt 5 830
 const fmtD = t => new Date(t).toLocaleDateString('de-AT', { day: 'numeric', month: 'short' });
 const fmtLong = t => new Date(t).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1459,26 +1434,46 @@ const cmp = (a, b) => a.w !== b.w ? a.w - b.w : a.r - b.r;
 // The figures bar: always the same, always inside a card
 const figs = a => `<div class="figs">${a.map(([v, u, l]) => `<div><b>${v}${u ? `<i class="unit">${u}</i>` : ''}</b><span>${l}</span></div>`).join('')}</div>`;
 
-/* ═══ Start + Tage ═══ */
+/* ═══ Start ═══ */
 const phone = $('phone');
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-const trainedToday = () => phone.dataset.home === 'done';
+let doneDay = null;    // day trained today
+let homePick = null;   // the day chosen instead of the recommended one
+const trainedToday = () => !!doneDay;
+const baseState = () => doneDay ? 'done' : 'idle';
+// As in the app: the day after the one trained last. The demo starts at S.
+const suggested = () => { const ks = Object.keys(PLAN_DAYS); return doneDay ? ks[(ks.indexOf(doneDay) + 1) % ks.length] : 'S'; };
+const homeDay = () => homePick || suggested();
+const relOf = k => k === doneDay ? 'heute' : DATES[k].length ? rel(lastOf(k)) : null;
+const ssCls = (items, i) => !items[i].ss ? '' : (i > 0 && items[i - 1].ss === items[i].ss) ? ' ss-b' : ' ss-a';
 
 // Wochenstreifen: rollierendes 7-Tage-Fenster, rechts ist heute. A filled cell
 // opens its training, an empty one leads to adding one afterwards.
 function renderHome() {
   const done = trainedToday();
   $('strip').innerHTML = CAL.slice(-7).map((c, i) => {
-    const k = i === 6 && done ? 'S' : c.k;
+    const k = i === 6 && done ? doneDay : c.k;
     const cell = !k ? `<button class="cell e" onclick="openBacklog(${c.t})" aria-label="Nachtragen">${I.plus}</button>`
       : k === 'r' ? '<i class="cell rest"></i>'
       : k === 'x' ? '<i class="cell other"></i>'
-      : `<button class="cell" style="--c:${PLAN_DAYS[k].c}"${i === 6 && done ? '' : ` onclick="openSess('${k}', ${c.t}, false)"`} aria-label="${esc(PLAN_DAYS[k].n)}"></button>`;
+      : `<button class="cell" style="--c:${PLAN_DAYS[k].c}"${i === 6 && done ? '' : ` onclick="openSess('${k}', ${c.t})"`} aria-label="${esc(PLAN_DAYS[k].n)}"></button>`;
     return `<div class="${i === 6 ? 'today' : ''}">${WD[new Date(c.t).getDay()]}${cell}</div>`;
   }).join('');
   $('wk-n').textContent = weekCounts().pop() + (done ? 1 : 0);
-  $('home-ago-s').textContent = 'Zuletzt ' + rel(lastOf('S'));
-  $('home-ago-r').textContent = 'Zuletzt ' + rel(lastOf('R'));
+  $('wk-t').textContent = TARGET;
+  // No arrow where there is nothing to choose: while a training is paused
+  // (product owner 2026-12-23: "es geht eh immer nur eins") and in a plan with
+  // a single day.
+  const paused = phone.dataset.home === 'paused';
+  const k = paused ? WK : homeDay(), n = PLAN_DAYS[k].n;
+  const letters = Array.from(n);
+  $('home-name').innerHTML = paused || Object.keys(PLAN_DAYS).length < 2 ? `<div class="h-name">${esc(n)}</div>`
+    : `<button class="h-name h-pick" onclick="openDays()" aria-haspopup="dialog" aria-label="${esc(n)}, anderen Tag wählen">${esc(letters.slice(0, -2).join(''))}<span class="glue">${esc(letters.slice(-2).join(''))}${I.down}</span></button>`;
+  $('home-ago').textContent = relOf(k) ? 'Zuletzt ' + relOf(k) : 'Erstes Mal';
+  $('s-home').style.setProperty('--day', PLAN_DAYS[k].c);
+  const items = EX.filter(e => e.d === k);
+  $('home-rows').innerHTML = items.map((e, i) => `<div class="r${ssCls(items, i)}"><div class="r-n">${e.n}</div><span class="r-m">${e.sets}×${e.rr}</span></div>`).join('');
+  if (doneDay) $('home-done').innerHTML = `<i class="cell sm" style="--c:${PLAN_DAYS[doneDay].c}"></i>Heute trainiert: ${esc(PLAN_DAYS[doneDay].n)}`;
 }
 // "Aktive Erholung" on Start logs at once and can be taken back (Leo
 // 2026-12-15: "sofort loggen, brauchen dann allerdings auch weg zum rückgängig
@@ -1491,7 +1486,7 @@ function logRest() {
 function setHome(state) {
   phone.dataset.home = state;
   document.querySelector('.dev button[onclick^="toggleEmpty"]').classList.toggle('on', state === 'empty');
-  renderHome(); renderDays();
+  renderHome();
 }
 let homeBefore = null;
 function toggleEmpty() {
@@ -1501,52 +1496,101 @@ function toggleEmpty() {
   setHome(on ? 'empty' : homeBefore || 'idle');
 }
 
-function renderDays() {
-  const head = $('days-tl-head');
-  const body = $('days-b');
-  if (phone.dataset.home === 'empty') {
-    head.hidden = true;
-    $('days-plan').textContent = '';
-    body.innerHTML = '<div class="empty-note">Noch kein Plan. Trainingstage legst du im Tab Plan an.</div>';
-    return;
-  }
-  head.hidden = false;
-  $('days-plan').textContent = plans.find(p => p.id === activePlan).name;
-  const days14 = CAL.slice(-14).map(c => c.t);
-  const gap = '<span></span>';
-  head.innerHTML = days14.map((t, i) => (i === 7 ? gap : '') + `<div${i === 13 ? ' class="today"' : ''}>${WD[new Date(t).getDay()]}</div>`).join('');
-  const next = trainedToday() ? 'R' : 'S';
-  body.innerHTML = Object.entries(PLAN_DAYS).map(([k, d]) => {
-    const on = new Set(DATES[k] || []);
-    if (k === 'S' && trainedToday()) on.add(days14[13]);
-    const cells = days14.map((t, i) => (i === 7 ? gap : '') +
-      (on.has(t) ? '<i class="cell"></i>' : `<i class="cell e${i === 13 ? ' now' : ''}"></i>`)).join('');
-    return `
-    <div class="card day${k === next ? ' hi' : ''}" style="--c:${d.c}" onclick="openDay('${k}')" role="button"><i class="dr"></i>
-      ${k === next ? '<span class="eb">Empfohlen</span>' : ''}
-      <div class="day-1"><div class="day-n">${esc(d.n)}</div><div class="day-v">${k === 'S' && trainedToday() ? 'heute' : rel(lastOf(k))}</div></div>
-      <div class="tl-cells" aria-hidden="true">${cells}</div>
-    </div>`;
-  }).join('');
+/* ═══ LL-104: the days as a sheet over Start ═══
+   Replaces the Tage tab. Product owner (2026-12-23): he opened Tage only to
+   start another day than the recommended one, "und das ist kein guter flow". */
+function openDays() {
+  hideReminder();   // it would lie on the rows; cut short, so it comes again
+  const now = homeDay(), next = suggested(), ks = Object.keys(PLAN_DAYS);
+  const ago = k => relOf(k) || 'Noch kein Training';
+  const list = `<div class="rows tap" id="ds-list">${ks.map(k =>
+    `<div class="r${k === now ? ' cur' : ''}" data-k="${k}" role="button"${k === now ? ' aria-current="true"' : ''}><i class="dr" style="--c:${PLAN_DAYS[k].c}"></i>
+      <div class="r-n">${k === next ? '<span class="eb">Empfohlen</span>' : ''}${esc(PLAN_DAYS[k].n)}</div><span class="r-m">${ago(k)}</span></div>`).join('')}</div>`;
+  setSheet(`<div class="sheet-t">Tag wählen</div>${list}`);
+  sheet.classList.add('days');
+  sheet.onclick = e => {
+    if (Date.now() - sheetDragEnd < 350) return;   // the finger pulled, it did not tap
+    const row = e.target.closest('[data-k]');
+    if (row) pickDay(row.dataset.k);
+  };
+  openSheet();
 }
+function pickDay(k) {
+  closeSheet();
+  // The choice holds until a training is finished, the day is over or the app
+  // starts anew (product owner 2026-12-23). It is never stored. The
+  // recommended day is a choice like any other and leads back.
+  homePick = k === suggested() ? null : k;
+  renderHome();
+}
+
+// Pull down closes, from anywhere on the sheet: the list never scrolls.
+let sheetPull = null, sheetDragEnd = 0;
+function sheetDown(y) {
+  if (!sheet.classList.contains('days')) return;
+  sheetPull = { y, t: Date.now(), dy: 0, on: false };
+}
+function sheetMove(y) {   // true: the sheet has the finger
+  const p = sheetPull;
+  if (!p) return false;
+  const dy = y - p.y;
+  if (!p.on && dy > 10) { p.on = true; sheet.classList.add('dragging'); }
+  if (p.on) { p.dy = Math.max(0, dy); sheet.style.transform = `translateY(${p.dy}px)`; }
+  return true;
+}
+function sheetUp() {
+  const p = sheetPull; sheetPull = null;
+  if (!p || !p.on) return;
+  sheetDragEnd = Date.now();
+  sheet.classList.remove('dragging');
+  void sheet.offsetWidth;
+  if (p.dy > 90 || (p.dy > 30 && p.dy / Math.max(1, Date.now() - p.t) > 0.6)) closeSheet();
+  sheet.style.transform = '';
+}
+sheet.addEventListener('touchstart', e => sheetDown(e.touches[0].clientY), { passive: true });
+sheet.addEventListener('touchmove', e => { if (sheetMove(e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+sheet.addEventListener('touchend', sheetUp);
+sheet.addEventListener('touchcancel', sheetUp);
+sheet.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') sheetDown(e.clientY); });
+window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') sheetMove(e.clientY); });
+window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') sheetUp(); });
+
+/* ═══ Switcher of this prototype ═══ */
+$('dev-7').classList.toggle('on', OPT.seven);
+function setSeven(on) { location.search = on ? '?d=7' : ''; }
 
 /* ═══ Demo-Logik Training: Sheet + Pausieren (nur Prototyp, wird nicht portiert) ═══ */
 const wsheet = $('s-workout');
-// Demo training of "Schulter & Arme". kg null = not logged yet (no earlier
-// values), then reps is the lower end of the target as a placeholder.
-const WO = [
-  { n: 'Schulterdrücken', rr: '8-10',  rest: 120, sets: [['22,5', 10, 1], ['22,5', 9], ['22,5', 8]] },
-  { n: 'Seitheben',       rr: '12-15', rest: 90, id: 'demo-rail', sets: [['10', 15], ['10', 13], [null, 12]] },
-  { ss: [{ n: 'Standing Curl', rr: '10-12' }, { n: 'Rope Pushdown', rr: '12-15' }], rest: 60,
-    rounds: [[['12,5', 12, 1], ['25', 14]], [[null, 10], [null, 12]], [[null, 10], [null, 12]]] },
-  { n: 'Reverse Fly',     rr: '12-15', rest: 60, sets: [['7,5', 15], ['7,5', 14], ['7,5', 13]] },
-];
-const WO_PRS = [];   // new max weights of this training, for the finish screen
+// The training of the chosen day, filled with the values of its last training.
+// kg null = no earlier values, then reps is the lower end of the target.
+let WK = 'S';
+function buildWO(k) {
+  const items = EX.filter(e => e.d === k), out = [];
+  const val = ex => {
+    const x = ex.s[ex.s.length - 1];
+    return x ? setsOf(ex, x).map(v => [fmtN(v.w), v.r]) : Array.from({ length: ex.sets }, () => [null, parseInt(ex.rr)]);
+  };
+  items.forEach((ex, i) => {
+    if (ex.ss && i && items[i - 1].ss === ex.ss) return;
+    if (!ex.ss) return out.push({ n: ex.n, rr: ex.rr, rest: 90, sets: val(ex) });
+    const m = items.filter(e => e.ss === ex.ss), v = m.map(val);
+    out.push({ ss: m, rest: 60, rounds: v[0].map((_, r) => v.map(a => a[r])) });
+  });
+  return out;
+}
+function setWK(k) {
+  WK = k;
+  ['wo-t', 'done-t', 'mini-t'].forEach(id => $(id).textContent = PLAN_DAYS[k].n);
+  ['s-workout', 's-done', 'mini'].forEach(id => $(id).style.setProperty('--day', PLAN_DAYS[k].c));
+  renderWorkout();
+  wireRails();
+}
+const WO_PRS = [];
 const stepHTML = (cls, v, ph, pr) => `<div class="step ${cls}${pr ? ' pr' : ''}"><button aria-label="weniger">${I.minus}</button>` +
   `<span class="step-v${v == null ? ' ph' : ''}${String(v).length >= 6 ? ' long' : ''}">${v == null ? ph : v}</span><button aria-label="mehr">${I.plus}</button></div>`;
 const setHTML = ([kg, reps, pr]) => `<div class="set${kg != null ? ' done' : ''}">${stepHTML('kg', kg, '–', pr)}${stepHTML('reps', kg != null ? reps : null, reps)}</div>`;
 function renderWorkout() {
-  $('wo-body').innerHTML = WO.map(x => {
+  $('wo-body').innerHTML = buildWO(WK).map(x => {
     const rows = x.ss
       ? x.rounds.map(r => `<div class="round">${r.map((s, i) => `<div class="ss-l">${x.ss[i].n} <span>· ${x.ss[i].rr}</span></div>${setHTML(s)}`).join('')}</div>`).join('')
       : x.sets.map(setHTML).join('');
@@ -1559,10 +1603,9 @@ function renderWorkout() {
     </div>`;
   }).join('');
 }
-renderWorkout();
 
 // Trainingsuhr: läuft nur, solange das Sheet offen ist
-const CLOCK_START = 24 * 60 + 10;
+const CLOCK_START = 0;
 const clock = { base: CLOCK_START, since: null, iv: null };
 let sessionStarted = false;
 
@@ -1596,14 +1639,14 @@ function openWorkout() {
   paintClock();
   if (!sessionStarted) {
     sessionStarted = true;
-    // Startzustand: Pause läuft bei Seitheben
-    startRest($('demo-rail'), 90, 26);
   } else {
     resumeRest();
   }
 }
 // From Start or from a day: the training lies over Start
-function startWorkout() {
+function startWorkout(k) {
+  if (phone.classList.contains('has-min')) { backlog = null; toast('Erst das pausierte Training beenden'); return; }
+  setWK(k);
   navStack.length = 0;
   show('s-home', false);
   setTab('home');
@@ -1619,6 +1662,7 @@ function minimize() {
   wsheet.style.transform = '';
   wsheet.classList.remove('open', 'dragging');
   phone.classList.add('has-min');
+  if (dayOf(WK)) PS.cur = WK;
   lockDay(true);
   setHome('paused');
   mark('screen', document.querySelector('.dev button'));   // Vorschau-Umschalter zurück auf Start
@@ -1644,7 +1688,7 @@ function endSession() {
    tap on one opens its training for that date. "Aktive Erholung" is the quiet
    line under them, as on Start under the main action. No day is chosen yet, so
    the sheet has no rail. Every row carries the rail of its day: the same sign
-   as on "Tage". */
+   as in "Tag wählen". */
 let backlog = null;   // date of the training that is being added afterwards, else null
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function openBacklog(t) {
@@ -1664,10 +1708,9 @@ function openBacklog(t) {
     }
     const row = e.target.closest('.r[data-k]');
     if (!row) return;
-    if (row.dataset.k !== 'S') return toast('Demo: nur für Schulter & Arme ist ein Training hinterlegt');
     closeSheet();
     backlog = t;
-    startWorkout();
+    startWorkout(row.dataset.k);
   };
   openSheet();
 }
@@ -1675,7 +1718,7 @@ function openBacklog(t) {
 // Leaving without saving loses the entries, so this asks.
 function askDiscard() {
   ask({ t: 'Training verwerfen?', p: 'Alle Einträge dieses Trainings gehen verloren.', no: 'Weitermachen', yes: 'Verwerfen',
-        onYes: () => { endSession(); setHome('idle'); toast('Training verworfen'); } });
+        onYes: () => { endSession(); setHome(baseState()); toast('Training verworfen'); } });
 }
 // "Training beenden" wurde mehrfach versehentlich getippt, darum eine Rückfrage
 // (Kommentar aus der App). Das ist ein Extra-Tap pro Training, nicht pro Satz.
@@ -1687,7 +1730,7 @@ function askFinish() {
   const n = document.querySelectorAll('#wo-body .set.done').length;
   setSheet(`<div class="sheet-t">Training beenden?</div>
     <div class="sheet-s">${n === 1 ? '1 Set wird gespeichert.' : n + ' Sets werden gespeichert.'}</div>
-    <div class="sheet-btns fin"><button class="btn-p" id="fin-yes">Beenden</button><button class="btn-s" id="fin-no">Weiter trainieren</button></div>`, 'var(--d-3)');
+    <div class="sheet-btns fin"><button class="btn-p" id="fin-yes">Beenden</button><button class="btn-s" id="fin-no">Weiter trainieren</button></div>`, PLAN_DAYS[WK].c);
   $('fin-no').onclick = closeSheet;
   $('fin-yes').onclick = finishWorkout;
   openSheet();
@@ -1706,8 +1749,9 @@ function finishWorkout() {
     figs([[sets.length, '', 'Sets'], ...(late ? [] : [[Math.round(clockSecs() / 60), 'min', 'Dauer']]), [fmtN(Math.round(vol)), 'kg', 'Volumen']]) +
     (WO_PRS.length ? `<div class="rows">${WO_PRS.map(p => `<div class="r"><div class="r-n">${p.n}<small>Neues Max. Gewicht</small></div><div class="r-v">${p.kg}<i class="unit">kg</i></div></div>`).join('')}</div>` : '');
   endSession();
-  if (late) { const c = CAL.find(x => x.t === late); if (c) c.k = 'S'; }
-  setHome(late ? 'idle' : 'done');
+  if (late) { const c = CAL.find(x => x.t === late); if (c) c.k = WK; }
+  else { doneDay = WK; homePick = null; }
+  setHome(baseState());
   navStack.length = 0;
   show('s-done', false);
   setTab('home');
@@ -1747,7 +1791,7 @@ let demoFast = false;
 let rest = null;   // { btn, total, end, iv, left }
 const restChip = $('rest-chip');
 
-document.querySelectorAll('.rail').forEach(b => {
+const wireRails = () => document.querySelectorAll('.rail').forEach(b => {
   b.innerHTML = `<span class="rail-v"><span class="rail-fill"></span>` +
     `<span class="rail-idle">${I.timer}<span class="rail-dur">${b.dataset.rest} s</span></span>` +
     `<span class="rail-run"><span class="rail-t"></span><span class="rail-hint">Stopp</span></span></span>`;
@@ -1859,6 +1903,13 @@ const DEMO_PLAN_DAYS = [
   ] },
 ];
 
+if (OPT.seven) DEMO_PLAN_DAYS.push(
+  { id: 'A', n: PLAN_DAYS.A.n, ci: 6, items: [
+    { id: 'a1', n: 'Wrist Curl', sets: 3, reps: '15-20', rest: 60, step: '2,5' },
+    { id: 'a2', n: 'Farmer Walk', sets: 3, reps: '10-12', rest: 90, step: '2,5' }] },
+  { id: 'G', n: PLAN_DAYS.G.n, ci: 7, items: [
+    { id: 'g1', n: 'Hip Opener', sets: 2, reps: '8-10', rest: 60, step: '2,5' },
+    { id: 'g2', n: 'Thoracic Rotation', sets: 2, reps: '8-10', rest: 60, step: '2,5' }] });
 const PS = { cur: 'S', lockedId: null, sel: null, gen: 0 };
 const dayOf = id => DEMO_PLAN_DAYS.find(d => d.id === id);
 const flatEx = d => d.items.flatMap(it => it.ss ? it.m : [it]);
@@ -2484,7 +2535,7 @@ const navTitle = t => `<div class="sheet-t nav"><button class="ibtn" id="pl-back
 
 function openPlans() {
   setSheet(`<div class="sheet-t">Pläne</div>
-    <div class="sheet-s">Aktiv ist immer genau einer. Start, Tage und Statistik zeigen nur ihn.</div>
+    <div class="sheet-s">Aktiv ist immer genau einer. Start und Statistik zeigen nur ihn.</div>
     <div class="rows tap">${plans.map(p => `
       <div class="r${p.id === activePlan ? ' on' : ''}" data-id="${p.id}">
         <span class="mark">${I.check}</span>
@@ -2505,7 +2556,7 @@ function openPlans() {
 
 function paintPlanName() {
   const n = plans.find(p => p.id === activePlan).name;
-  ['plan-name', 'stats-plan', 'days-plan'].forEach(id => $(id).textContent = n);
+  ['plan-name', 'stats-plan'].forEach(id => $(id).textContent = n);
 }
 function switchPlan(id) {
   if (sessionLocked()) { toast('Erst das pausierte Training beenden'); return; }
@@ -2553,7 +2604,7 @@ function openPlanNew() {
 // aktiviert ihn hier.
 function askActivate(p) {
   setSheet(`<div class="sheet-t">„${esc(p.name)}" aktivieren?</div>
-    <div class="sheet-s" style="margin-bottom:22px">Bearbeiten kannst du nur den aktiven Plan. Start, Tage und Statistik zeigen dann ihn.</div>
+    <div class="sheet-s" style="margin-bottom:22px">Bearbeiten kannst du nur den aktiven Plan. Start und Statistik zeigen dann ihn.</div>
     <div class="sheet-btns">
       <button class="btn-t" id="pl-later">Später</button>
       <button class="btn-p" id="pl-act">Aktivieren</button>
@@ -2795,7 +2846,7 @@ function openKons() {
       ${cells.map(c => !c.k ? '<i class="cell e"></i>'
         : c.k === 'r' ? '<i class="cell rest"></i>'
         : c.k === 'x' ? '<i class="cell other"></i>'
-        : `<i class="cell f" style="--c:${PLAN_DAYS[c.k].c}" onclick="openSess('${c.k}', ${c.t}, false)"></i>`).join('')}
+        : `<i class="cell f" style="--c:${PLAN_DAYS[c.k].c}" onclick="openSess('${c.k}', ${c.t})"></i>`).join('')}
       <div class="kn${n >= TARGET ? ' full' : ''}">${n}/${TARGET}<small>${range}</small></div></div>`;
   }).reverse().join('');
   $('kons-b').innerHTML = `
@@ -2838,8 +2889,7 @@ function sessRow(ex, x, cls = '', label) {
     <div class="r-v">${top ? `${fmtN(top)}<i class="unit">kg</i>` : '<i class="unit">Eigengewicht</i>'}</div></div>`;
 }
 
-let sessDay = null;
-function openSess(k, t, fromTage) {
+function openSess(k, t) {
   const day = PLAN_DAYS[k], idx = DATES[k].indexOf(t);
   const items = EX.filter(e => e.d === k).map(ex => {
     const off = DATES[k].length - ex.s.length;   // Übung kam später dazu oder ist neu
@@ -2851,27 +2901,15 @@ function openSess(k, t, fromTage) {
   // Supersets: the same bracket as in every other list
   const rows = items.map((it, i) => sessRow(it.ex, it.x,
     !it.ex.ss ? '' : (i > 0 && items[i - 1].ex.ss === it.ex.ss) ? ' ss-b' : ' ss-a')).join('');
-  sessDay = k;
   $('s-sess').style.setProperty('--day', day.c);
   $('sess-t').textContent = day.n;
-  $('sess-s').textContent = (fromTage ? 'Zuletzt ' : '') + fmtLong(t);
+  $('sess-s').textContent = fmtLong(t);
   $('sess-b').innerHTML = `<div class="card">${figs([[sets, '', 'Sets'], [45 + done.length * 8, 'min', 'Dauer'], [fmtN(Math.round(vol)), 'kg', 'Volumen']])}<div class="rows">${rows}</div></div>`;
-  $('s-sess').classList.toggle('from-tage', !!fromTage);
   show('s-sess');
 }
 
-// Aus "Tage": die letzte Session dieses Tages, mit Start-Knopf
-function openDay(k) {
-  if (!$('s-days').classList.contains('on')) { navStack.length = 0; renderDays(); show('s-days', false); setTab('days'); }
-  openSess(k, lastOf(k), true);
-}
-function startFromDetail() {
-  if (sessDay === 'S' && phone.dataset.home === 'idle') return startWorkout();
-  toast(phone.classList.contains('has-min') ? 'Erst das pausierte Training beenden' : 'Demo: nur für Schulter & Arme ist ein Training hinterlegt');
-}
-
+setWK('S');
 renderHome();
-renderDays();
 </script>
 </body>
 </html>

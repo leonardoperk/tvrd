@@ -14,8 +14,6 @@ https://github.com/user-attachments/assets/25fa3d3f-95b8-4566-9979-d6ca490d1ada
 
 <p>
   <img src="docs/home.png" width="200" alt="Home: the next suggested training day, a rolling 7-day activity strip, and the day's exercises">
-  <img src="docs/overview.png" width="200" alt="Overview: all training days, each with its colour, when it was last trained and a 14-day timeline, the suggested one marked">
-  <img src="docs/day-preview.png" width="200" alt="Day preview: the last session of a training day with sets, duration, total volume and each exercise's top weight">
   <img src="docs/workout.png" width="200" alt="Workout mode: sets pre-filled with the last session's values, the rest rail of the first exercise counting down, remaining rest also shown in the header">
 </p>
 
@@ -76,7 +74,7 @@ Every decision below exists to reduce something specific I noticed getting in my
 
 **The suggestion heals itself.** The app rotates through the plan, but it recomputes from whichever day I actually trained last. Skip a day, train out of order, come back after a week, and it picks up from wherever I am. No manual reset.
 
-**Another day is one tap away.** The *Tage* tab lists every day of the plan with when I last trained it, a 14-day timeline of its completed trainings, and marks the suggested one. Tapping a day shows its last session, and I can start it from there.
+**Another day doesn't leave the home screen.** Tapping the name of the day opens every day of the plan, with when I last trained it and the suggested one marked. Tap one and the home screen shows it, ready to start. This used to be a tab of its own with a 14-day timeline. I only ever went there to start a different day, so the tab went.
 
 **Inputs are pre-filled with the last session's values.** Reps and weight are already in the field when the workout starts. Same weight? One tap and done. Small change? Tap `+` twice. That's usually the whole interaction.
 
@@ -144,7 +142,7 @@ So I set an explicit goal: **it should be obvious this is a 2026 design, not a 2
 
 **Colour that stays put.** Each training day has a colour, and it looks identical wherever the day shows up. How it shows up changed twice: first a stripe on the left edge, then a tint over the whole card, now a thin rail again. The second pass is why.
 
-**A floating tab bar.** Four destinations (Start, Days, Stats, Plan) in a glass pill at thumb height. It replaced two icons that used to sit in the top right corner, out of thumb reach. It disappears during a workout, day preview, and the finish screen: a running workout is a flow, not a place, and a mis-tap shouldn't drop me out of it.
+**A floating tab bar.** Three destinations (Start, Stats, Plan) in a glass pill at thumb height. It replaced two icons that used to sit in the top right corner, out of thumb reach. It disappears during a workout and the finish screen: a running workout is a flow, not a place, and a mis-tap shouldn't drop me out of it.
 
 **A typeface with a face.** Inter out, [Archivo](https://fonts.google.com/specimen/Archivo) in. Inter is the default UI font of the last decade, competent and completely anonymous, which was a large part of why the app looked generic. Archivo has a width axis, and the display runs at 116% width and weight 900. The result is unmistakably athletic in a way no weight of Inter gets to.
 

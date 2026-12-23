@@ -173,13 +173,11 @@ test.describe('The copy is a day of its own', () => {
   test('Copy has no workouts of its own', async ({ page }) => {
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'], history: [{ day: 'A', daysAgo: 1 }] }));
     await h.duplicateDay(page, 'A', 'A 2');
-    await h.openTab(page, 'screen-overview');
-    const row = name => page.locator('#screen-overview .day').filter({
-      has: page.locator('.day-n', { hasText: new RegExp(`^${name}$`) }),
-    });
-    await expect(row('A 2')).toContainText('Noch kein Training');
+    await h.openTab(page, 'screen-home');
+    await h.openDays(page);
+    await expect(h.dayRow(page, 'A 2')).toContainText('Noch kein Training');
     // the source keeps its training
-    await expect(row('A')).toContainText('gestern');
+    await expect(h.dayRow(page, 'A')).toContainText('gestern');
   });
 
   test('Copy joins the rotation of suggested days', async ({ page }) => {

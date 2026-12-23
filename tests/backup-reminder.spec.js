@@ -278,10 +278,21 @@ test.describe('The reminder stays 3 seconds and blocks nothing', () => {
 
   test('Reminder goes away when the user changes the tab', async ({ page }) => {
     await openDue(page);
-    await page.locator('#tabbar .tab', { hasText: 'Tage' }).tap({ timeout: 1500 });
-    await expect(page.locator('#screen-overview')).toHaveClass(/active/);
+    await page.locator('#tabbar .tab', { hasText: 'Statistik' }).tap({ timeout: 1500 });
+    await expect(page.locator('#screen-analytics')).toHaveClass(/active/);
     await h.expectNoReminder(page);
     await h.expectNoMessage(page);
+  });
+
+  test('Reminder goes away when the days open', async ({ page }) => {
+    await openDue(page);
+    await h.homeName(page).tap({ timeout: 1500 });
+    await expect(h.sheet(page).locator('.sheet-t')).toHaveText('Tag wählen');
+    await h.expectNoReminder(page);
+    await h.expectNoMessage(page);
+    // nor does it come over them when the app comes back
+    await h.comeBack(page);
+    await h.expectNoReminder(page);
   });
 });
 
@@ -389,7 +400,7 @@ test.describe('Once shown, the reminder comes again after 30 days', () => {
     await openDue(page);
     // it stands for its 3 seconds and goes
     await expect(h.reminder(page)).toHaveCount(0, { timeout: 6000 });
-    await h.openTab(page, 'screen-overview');
+    await h.openTab(page, 'screen-analytics');
     await h.openTab(page, 'screen-home');
     await h.expectNoReminder(page);
   });
@@ -424,6 +435,16 @@ test.describe('Once shown, the reminder comes again after 30 days', () => {
     await openOn(page, '2026-05-01 07:00', data({ first: '2026-03-01 20:00', reminder: '2026-04-20 07:00' }));
     await expect(home(page)).toHaveClass(/active/);
     await h.expectNoReminder(page);
+  });
+
+  test('Reminder cut short by the days comes again', async ({ page }) => {
+    await openDue(page);
+    await h.openDays(page);
+    await h.closeSheet(page);
+    await h.expectNoReminder(page);
+    await h.openTab(page, 'screen-analytics');
+    await h.openTab(page, 'screen-home');
+    await expect(h.reminder(page)).toBeVisible();
   });
 });
 

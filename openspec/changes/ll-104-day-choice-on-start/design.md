@@ -33,6 +33,7 @@ See `proposal.md` for motivation and scope. On the current codebase (`index.html
 - **No choice while a training is paused (2026-12-23):** "korrekt es geht eh immer nur eins".
 - **Detail of a day removed (2026-12-23):** "ja bitte ganz weg." He was told that the last weights of a day are then no longer visible before the start.
 - **Backup reminder and the sheet (2026-12-23):** "passt mach so", to the proposal: the reminder goes away when the sheet opens and comes again the next time Start comes into view.
+- **A quick pull closes (2026-12-23):** "ja von mir aus gern", to the proposal: a short but quick pull closes the sheet too, as it does with the training. Decided after the sign-off, the spec was extended for it.
 - **Plan with a single day (2026-12-23):** "korrekt mach das so", to the proposal: no arrow.
 
 The acceptance criteria and non-goals were drafted by the agent from his words on 2026-12-23. He answered the five questions and did not comment on the drafts. They are confirmed with the sign-off of this spec: "Spec freigeben" (2026-12-23).
@@ -40,7 +41,7 @@ The acceptance criteria and non-goals were drafted by the agent from his words o
 ### Technical decisions
 
 - **The choice lives in memory only.** It holds the day, the plan and the calendar date on which it was made. One function returns the chosen day while plan and date still match and the day exists, otherwise the suggested day. So a deleted day and an app start need no code of their own. For an app that stays open over midnight a timer redraws Start. Finishing a training and switching the plan clear it. Alternative: a field in `tvrd_db`. Rejected, it would change stored data for something that is meant to be forgotten.
-- **Same sheet as elsewhere.** The sheet uses the existing overlay and its height limit. New is only the pull down, with `touch*` events as in the rest of the app. Only the distance decides: a short pull springs back, however quick it was. The list fits without scrolling, so the pull can start anywhere on the sheet.
+- **Same sheet as elsewhere.** The sheet uses the existing overlay and its height limit. New is only the pull down, with `touch*` events as in the rest of the app. It closes beyond 90 px, or from 30 px on when the finger was quicker than 0.6 px per millisecond, the speed the training uses. The 30 px keep a tap with a little drift from closing. The list fits without scrolling, so the pull can start anywhere on the sheet.
 - **A returning app closes a stale sheet.** If the date changed in the background while the sheet is open, the sheet is redrawn, so "heute" and "gestern" are right.
 - **Removed requirements instead of modified ones.** OpenSpec does not drop or rename scenarios through a modified requirement. The requirement of Start whose scenario ruled out a way to all days is therefore replaced by a new one that keeps everything else. The timeline requirement is removed.
 - **Purpose of `day-overview`.** It names the Tage tab. A delta cannot change a purpose, so the text is edited in the main spec when the change is archived: "The days of the active plan open from Start. The sheet says when each day was last trained, marks the suggested one and lets the user choose another."

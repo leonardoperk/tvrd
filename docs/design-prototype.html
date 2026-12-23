@@ -1528,7 +1528,7 @@ function pickDay(k) {
 let sheetPull = null, sheetDragEnd = 0;
 function sheetDown(y) {
   if (!sheet.classList.contains('days')) return;
-  sheetPull = { y, dy: 0, on: false };
+  sheetPull = { y, t: Date.now(), dy: 0, on: false };
 }
 function sheetMove(y) {   // true: the sheet has the finger
   const p = sheetPull;
@@ -1544,7 +1544,7 @@ function sheetUp() {
   sheetDragEnd = Date.now();
   sheet.classList.remove('dragging');
   void sheet.offsetWidth;
-  if (p.dy > 90) closeSheet();
+  if (p.dy > 90 || (p.dy > 30 && p.dy / Math.max(1, Date.now() - p.t) > 0.6)) closeSheet();
   sheet.style.transform = '';
 }
 sheet.addEventListener('touchstart', e => sheetDown(e.touches[0].clientY), { passive: true });

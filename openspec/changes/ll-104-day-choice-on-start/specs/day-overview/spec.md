@@ -23,7 +23,7 @@ Start SHALL show an arrow down at the name of its day. A tap on the name SHALL o
 - **AND** no sheet opens
 
 ### Requirement: The days close without a choice
-Pulling the sheet "Tag wählen" down SHALL close it, wherever on the sheet the finger starts, and so SHALL a tap beside it. Start SHALL then show the same day as before. A short pull SHALL let the sheet spring back.
+Pulling the sheet "Tag wählen" down SHALL close it, wherever on the sheet the finger starts, and so SHALL a tap beside it. Start SHALL then show the same day as before. A quick pull SHALL close it as well, also when it is short. A short and slow pull SHALL let the sheet spring back.
 
 #### Scenario: Pulling down closes the sheet
 - **GIVEN** Start shows B and "Tag wählen" is open
@@ -33,8 +33,14 @@ Pulling the sheet "Tag wählen" down SHALL close it, wherever on the sheet the f
 
 #### Scenario: Short pull springs back
 - **GIVEN** "Tag wählen" is open
-- **WHEN** the user pulls the sheet down a little and lets go
+- **WHEN** the user slowly pulls the sheet down a little and lets go
 - **THEN** the sheet is open at its place and no day was chosen
+
+#### Scenario: Quick short pull closes the sheet
+- **GIVEN** Start shows B and "Tag wählen" is open
+- **WHEN** the user flicks the sheet down a short way
+- **THEN** the sheet closes
+- **AND** Start still shows B
 
 #### Scenario: Tap beside the sheet closes it
 - **GIVEN** Start shows B and "Tag wählen" is open

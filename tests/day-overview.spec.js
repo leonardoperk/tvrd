@@ -20,7 +20,7 @@ async function openDaysWith(page, db) {
   await h.openDays(page);
 }
 
-/** Puts the finger on a row and pulls the sheet down. Few steps make a quick pull. */
+/** Puts the finger on a row and pulls the sheet down. Many steps make a slow pull. */
 async function pull(page, name, by, steps = 20) {
   const box = await h.dayRow(page, name).boundingBox();
   if (!box) throw new Error(`day ${name} has no row`);
@@ -87,14 +87,20 @@ test.describe('The days close without a choice', () => {
   test('Short pull springs back', async ({ page }) => {
     await openDaysWith(page, h.makeDb(bNext));
     const before = await h.sheet(page).boundingBox();
-    // slow or quick, only the distance counts
-    for (const [by, steps] of [[40, 20], [80, 2]]) {
-      await pull(page, 'C', by, steps);
-      await page.waitForTimeout(100);
-      await h.settled(h.sheet(page));
-      expect(await h.sheet(page).boundingBox()).toEqual(before);
-    }
+    await pull(page, 'C', 40);
+    await page.waitForTimeout(100);
+    await h.settled(h.sheet(page));
+    expect(await h.sheet(page).boundingBox()).toEqual(before);
     await expect(current(page)).toContainText('B');
+    await expect(h.homeName(page)).toHaveText('B');
+  });
+
+  test('Quick short pull closes the sheet', async ({ page }) => {
+    await openDaysWith(page, h.makeDb(bNext));
+    // The clock of the phone stands still, so the pull is quick on a slow machine too.
+    await page.clock.setFixedTime(Date.now());
+    await pull(page, 'C', 40, 1);
+    await expect(h.sheet(page)).toHaveCount(0);
     await expect(h.homeName(page)).toHaveText('B');
   });
 

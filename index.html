@@ -2301,13 +2301,15 @@ function pickDay(dayId) {
 }
 
 // Pull down closes the sheet, from anywhere on it: the list never scrolls.
-// Far enough closes, a short pull springs back, however quick it was.
+// Far enough or quick enough closes, as with the training (product owner
+// 2026-12-23: "ja von mir aus gern"). Otherwise it springs back. The 30 px keep
+// a tap with a little drift from closing it.
 let daysPulledAt = 0;
 (function initDaysPull() {
   const sheet = document.querySelector('#modal-days .sheet');
   let pull = null;
   sheet.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) pull = { y: e.touches[0].clientY, dy: 0, on: false };
+    if (e.touches.length === 1) pull = { y: e.touches[0].clientY, t: Date.now(), dy: 0, on: false };
   }, { passive: true });
   sheet.addEventListener('touchmove', e => {
     if (!pull) return;
@@ -2325,7 +2327,8 @@ let daysPulledAt = 0;
     daysPulledAt = Date.now();
     sheet.classList.remove('dragging');
     void sheet.offsetWidth;   // the way back starts where the finger left it
-    if (p.dy > 90) closeModal('modal-days');
+    const fast = p.dy > 30 && p.dy / Math.max(1, Date.now() - p.t) > 0.6;
+    if (p.dy > 90 || fast) closeModal('modal-days');
     sheet.style.transform = '';
   };
   sheet.addEventListener('touchend', end);

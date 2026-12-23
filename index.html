@@ -381,9 +381,9 @@
 
   /* ══════════════════════════════════════════════════════════════════════
      TAB-BAR
-     Schwebende Pille. Vier Ziele: Start, Tage, Statistik, Plan.
+     Schwebende Pille. Drei Ziele: Start, Statistik, Plan.
 
-     Ausgeblendet in Flow-Screens (Training, Tagesvorschau, Abschluss) —
+     Ausgeblendet in Flow-Screens (Training, Abschluss) —
      ein laufendes Training ist ein Ablauf, kein Ort. Da darf man nicht mit
      einem Fehltipper rausfliegen. Geschaltet wird das in showScreen().
      ══════════════════════════════════════════════════════════════════════ */
@@ -408,7 +408,7 @@
   /* The selected tab is "active": light, never coloured (LL-95) */
   .tab.on { color: var(--text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd); }
   /* Scrollfläche braucht unten Platz für die schwebende Pille */
-  .screen:not(#screen-day-preview):not(#screen-finish) .scroll-area {
+  .screen:not(#screen-finish) .scroll-area {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 
@@ -446,7 +446,7 @@
   .btn-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Platz für die Leiste, damit sie nichts verdeckt */
-  body.has-min .screen:not(#screen-day-preview):not(#screen-finish) .scroll-area {
+  body.has-min .screen:not(#screen-finish) .scroll-area {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
 
@@ -542,7 +542,8 @@
        approved in LL-20: the gap while a day is being dragged.
      - A superset is a bracket, in every list and in a training.
      - Adding is a row with a plus and a word.
-     - One icon set, stroke 2. No icons on buttons, no emojis.
+     - One icon set, stroke 2. No icons on buttons, no emojis. One exception:
+       a name that opens a choice carries an arrow down (LL-104).
 
      Every screen and sheet is built from the parts below, so a later change
      to one part reaches all screens. Where the prototype measures from the
@@ -665,7 +666,6 @@
     background: linear-gradient(90deg, transparent, var(--edge-hi), transparent);
     border-radius: 1px; pointer-events: none;
   }
-  .card.hi { background: var(--surface-hi); border-color: rgba(255,255,255,.2); }
   .card.list { padding-top: 4px; padding-bottom: 4px; }        /* a card that only holds rows */
   .card.tap { cursor: pointer; transition: transform .18s var(--ease); }
   .card.tap:active { transform: scale(.985); }
@@ -685,7 +685,6 @@
   .r-v { flex-shrink: 0; text-align: right; font-size: var(--fs-base); font-weight: var(--w-title); letter-spacing: var(--tr-title); }
   .unit { font-style: normal; font-size: var(--fs-xs); font-weight: var(--w-ui); color: var(--text-dim); margin-left: 2px; letter-spacing: 0; }
   .r-m { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-muted); }
-  .r.none .r-n { color: var(--text-dim); }
   /* Superset: two or more rows with one bracket, the same in every list */
   .r.ss-a, .r.ss-m, .r.ss-b { padding-left: 13px; }
   .r.ss-a::before, .r.ss-m::before, .r.ss-b::before { content: ""; position: absolute; left: 0; width: 2px; background: var(--mark); }
@@ -856,6 +855,14 @@
   .h-eb { margin-bottom: 7px; }
   .h-name { font-size: var(--fs-2xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.05; color: #fff; margin-bottom: 9px; overflow-wrap: anywhere; }
   .h-meta { font-size: var(--fs-sm); color: var(--text-dim); }
+  /* LL-104: the name of the day opens the days. The arrow is glued to the last
+     two letters: it never stands alone on a line, and a long word can still
+     break. The tap area is
+     larger than the text. */
+  .h-pick { position: relative; display: block; width: 100%; text-align: center; cursor: pointer; }
+  .h-pick::after { content: ""; position: absolute; inset: -12px 0 -8px; }
+  .h-pick .glue { white-space: nowrap; }
+  .h-pick .ico { display: inline-block; width: 22px; height: 22px; margin-left: 5px; vertical-align: -1px; color: var(--text-dim); }
   /* Header über dem Wochenstreifen: führt nach Statistik → Konsistenz */
   .h-week { display: flex; justify-content: flex-end; margin: 12px 0 5px; cursor: pointer; }
   /* Wochenstreifen. Kein farbiger Schlagschatten, der hat die Tagesfarbe in
@@ -880,33 +887,18 @@
   .hfoot .sub { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; font-size: var(--fs-sm); color: var(--text-dim); }
   .hfoot .sub.act { font-weight: var(--w-ui); }
 
-  /* ─── TAGE ───
+  /* ─── TAG WÄHLEN ───
      Only what is needed to choose a day: name, how long ago, recommended.
-     LL-101 (2026-12-20 / 2026-12-21): brings back a 14-day timeline per card
-     (variant A "Zeitachse"), reversing LL-95's removal of the week dots on
-     Tage because the space below the five cards was underused ("der platz ist
-     dort viel zu wenig genutz"). The grid shows the rotation rhythm at a
-     glance. Volume, trend and duration stay gone. */
-  .day { cursor: pointer; transition: transform .18s var(--ease); }
-  .day:active { transform: scale(.985); }
-  .day .eb { display: block; margin-bottom: 3px; }
-  .day-1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .day-n { min-width: 0; padding-right: 2px; font-size: var(--fs-md); font-weight: var(--w-card); letter-spacing: var(--tr-title); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .day-v { flex-shrink: 0; font-size: var(--fs-sm); color: var(--text-dim); }
-  /* Fixed weekday header sits outside #day-list so scrolled cards pass cleanly
-     underneath without bleeding through (visual fix approved 2026-12-21).
-     Horizontal padding matches card margin + border + padding (16 + 1 + 20 = 37 px). */
-  #screen-overview .body { padding-top: 6px; }
-  .tl-head, .tl-cells { display: grid; grid-template-columns: repeat(7, 1fr) 3px repeat(7, 1fr); gap: 4px; }
-  .tl-head { padding: 8px 37px 8px; flex-shrink: 0; }
-  .tl-head[hidden] { display: none; }
-  .tl-head div { font-size: var(--fs-micro); font-weight: var(--w-ui); color: var(--text-muted); text-align: center; line-height: 1; white-space: nowrap; }
-  .tl-head .today { color: var(--text); font-weight: var(--w-label); }
-  .tl-cells { margin-top: 11px; }
-  .tl-cells .cell { height: 18px; border-radius: 5px; }
-  /* Slightly stronger border contrast for empty cells on dark glass (approved 2026-12-21). */
-  .tl-cells .cell.e { border-color: rgba(255,255,255,.11); }
-  .tl-cells .cell.now { border-color: rgba(255,255,255,.28); }
+     Always relative ("vor 6 Tagen"), so the rows can be compared. Volume,
+     trend and duration stay gone (LL-95): scope lives in Plan, analysis in
+     Statistik. The timeline of LL-101 is gone as well (LL-104, product owner
+     2026-12-23: "zeitachse weglassen bitte"): he never opened the days for it,
+     and all seven days fit without scrolling. */
+  .sheet.days { touch-action: none; }
+  .sheet.days.dragging { transition: none; }
+  .sheet.days .r { min-height: 56px; }
+  .sheet.days .r .eb { display: block; margin-bottom: 1px; }
+  .sheet.days .r.cur .r-n { font-weight: var(--w-card); }   /* the day on Start */
 
   /* ─── The bar of a paused training, above the tabs ───
      A tap opens the training again. It is a card of its day: rail, name, and
@@ -1121,8 +1113,8 @@
   }
   /* ═══ PLAN ═══
      Tab title is "Plan". The plan switcher sits in the line below it.
-     Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Home,
-     Tage und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
+     Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Start
+     und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
      klares Ziel, das will man tracken. Mehrere parallel lenken ab, sie
      parallel zu tracken noch mehr. Wer andere Pläne sehen will, wechselt. */
   .plan-sw { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; max-width: 60%; color: var(--text); font-size: var(--fs-sm); font-weight: var(--w-ui); }
@@ -1322,26 +1314,6 @@
   <div class="hfoot" id="focus-foot"></div>
 </div>
 
-<!-- OVERVIEW SCREEN -->
-<div class="screen" id="screen-overview">
-  <div class="top"><div class="top-t">Tage</div><div class="top-m" id="days-plan"></div></div>
-  <div class="tl-head" id="days-tl-head" aria-hidden="true"></div>
-  <div class="body" id="day-list"></div>
-  <div class="fade"></div>
-</div>
-
-<!-- DAY DETAIL: the last training of a day, with the way into the next one.
-     The rail sits in the header, because the whole screen belongs to this day. -->
-<div class="screen of-day" id="screen-day-preview">
-  <div class="hdr">
-    <button class="rbtn" onclick="showScreen('screen-overview')" aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-    <div class="hdr-b"><i class="dr"></i><div><div class="hdr-t" id="preview-title"></div><div class="hdr-s" id="preview-sub"></div></div></div>
-  </div>
-  <div class="body" id="preview-body"></div>
-  <div class="fade"></div>
-  <div class="foot"><button class="btn-p" onclick="startWorkout()">Training starten</button></div>
-</div>
-
 <!-- WORKOUT SCREEN -->
 <div class="of-day" id="screen-workout">
   <div class="hdr" id="workout-header">
@@ -1476,8 +1448,6 @@
 <nav class="tabs" id="tabbar">
   <button class="tab on" data-target="screen-home" onclick="showScreen('screen-home')">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>Start</button>
-  <button class="tab" data-target="screen-overview" onclick="showScreen('screen-overview')">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Tage</button>
   <button class="tab" data-target="screen-analytics" onclick="showScreen('screen-analytics')">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-5M12 20V5M18 20v-8"/></svg>Statistik</button>
   <button class="tab" data-target="screen-plan" onclick="showScreen('screen-plan')">
@@ -1485,6 +1455,14 @@
 </nav>
 
 <!-- MODALS -->
+<!-- "Tag wählen" (LL-104): the days over Start. Content from renderDays(). -->
+<div class="sheet-ov" id="modal-days" onclick="closeModalIfBg(event, 'modal-days')">
+  <div class="sheet days"><i class="dr"></i>
+    <div class="sheet-grab"></div>
+    <div id="days-body"></div>
+  </div>
+</div>
+
 <!-- Übung bearbeiten / Neue Übung. Inhalt kommt aus renderExSheet(). -->
 <div class="sheet-ov" id="modal-exercise" onclick="closeModalIfBg(event, 'modal-exercise')">
   <div class="sheet"><i class="dr"></i>
@@ -1962,15 +1940,15 @@ const I = {
 // ─── ROUTING ──────────────────────────────────────────────────────────────────
 
 // Screens, in denen die Tab-Bar verschwindet. Ein laufendes Training ist ein
-// Ablauf, kein Ort — da darf ein Fehltipper einen nicht rauswerfen. Die
-// Tagesvorschau und der Abschluss haben ausserdem eine eigene untere Leiste,
-// die sich sonst mit der Pille stapeln wuerde.
+// Ablauf, kein Ort — da darf ein Fehltipper einen nicht rauswerfen. Der
+// Abschluss hat ausserdem eine eigene untere Leiste, die sich sonst mit der
+// Pille stapeln wuerde.
 // Das Training selbst ist kein Screen mehr, sondern ein Sheet darüber.
-const FLOW_SCREENS = ['screen-day-preview', 'screen-finish'];
+const FLOW_SCREENS = ['screen-finish'];
 
 // Tab-Screens sind Wurzeln. Unterseiten (Statistik-Details, Session) merken
 // sich, woher sie kamen, damit ← dorthin zurückführt, samt Scrollposition.
-const TAB_SCREENS = ['screen-home', 'screen-overview', 'screen-analytics', 'screen-plan'];
+const TAB_SCREENS = ['screen-home', 'screen-analytics', 'screen-plan'];
 const navStack = [];
 
 function openSub(id) {
@@ -2014,7 +1992,6 @@ function showScreen(id, fromBack) {
   updateMiniBar(id);
   if (id !== 'screen-home') hideBackupReminder();
   if (id === 'screen-home') { renderFocusHome(); checkBackupReminder(); }
-  if (id === 'screen-overview') renderOverview();
   if (id === 'screen-plan') { planSel = null; renderPlan(); }
   if (id === 'screen-history') renderHistory('all');
   if (id === 'screen-analytics') renderStats();
@@ -2166,8 +2143,8 @@ function ssCls(items, i) {
 // paused, trained today, without a plan. Kein Kopf (Leo 2026-11-20), der
 // Plan-Wechsler sitzt im Plan-Screen.
 // LL-95: volume, trend, "Alle Tage" and the hint on days without a training
-// are gone. Start shows the next day, the week and one action, the rest lives
-// in Tage and Statistik. The main button stands at the same place for every
+// are gone. Start shows one day, the week and one action, the rest lives in
+// Statistik. LL-104: the name of the day opens the days. The main button stands at the same place for every
 // day, whatever the length of the list.
 function renderFocusHome() {
   const screen = document.getElementById('screen-home');
@@ -2219,12 +2196,18 @@ function renderFocusHome() {
     return;
   }
 
-  const day = days.find(d => d.id === getSuggestedDayId()) || days[0];
+  const day = homeDay();
   const last = getLastSession(day.id);
   setDay(day.id);
+  // No arrow where there is nothing to choose: in a plan with a single day and,
+  // above, while a training is paused (product owner 2026-12-23: "korrekt es
+  // geht eh immer nur eins").
+  const letters = Array.from(day.name);
+  const nameHTML = days.length < 2 ? `<div class="h-name">${escHTML(day.name)}</div>`
+    : `<button class="h-name h-pick" onclick="openDays()" aria-haspopup="dialog" aria-label="${escHTML(day.name)}, anderen Tag wählen">${escHTML(letters.slice(0, -2).join(''))}<span class="glue">${escHTML(letters.slice(-2).join(''))}${I.down}</span></button>`;
 
   body.innerHTML = `
-    <div class="h-name">${escHTML(day.name)}</div>
+    ${nameHTML}
     <div class="h-meta">${last ? 'Zuletzt ' + relDay(last.date) : 'Erstes Mal'}</div>
     ${weekHTML}
     ${listHTML(dayFlatExercises(day))}`;
@@ -2251,73 +2234,103 @@ function startWorkoutForDay(dayId) {
   startWorkout();
 }
 
-// ─── OVERVIEW ─────────────────────────────────────────────────────────────────
+// ─── TAG WÄHLEN (LL-104) ──────────────────────────────────────────────────────
+// The days as a sheet over Start, in place of the Tage tab. Product owner
+// (2026-12-23): "bin nur in tage gegangen um einen anderen tag zu starten und
+// das ist kein guter flow". Two variants were built, his choice: "wir machen B
+// start wechselt und zeitachse weglassen bitte." A tap on a day shows it on
+// Start and starts nothing.
 
-// Only what is needed to choose a day: name, how long ago, recommended, and
-// (LL-101, 2026-12-20) a 14-day timeline of completed trainings per day.
-// Always relative ("vor 6 Tagen"), so the rows can be compared. Volume,
-// trend and duration stay gone (LL-95): scope lives in Plan, analysis in
-// Statistik. The 14-day grid returns on Tage because the space was underused
-// ("der platz ist dort viel zu wenig genutz") and shows the rotation rhythm.
-function renderOverview() {
-  const head = document.getElementById('days-tl-head');
-  const list = document.getElementById('day-list');
+// The day chosen instead of the suggested one: { dayId, on }, `on` is the
+// calendar day of the choice. It lasts until a training is finished, the day
+// is over or the app starts anew (product owner 2026-12-23: "passt so"). So it
+// lives here and never in the stored data. A discarded training keeps it.
+let homePick = null;
+
+// The day Start shows. The one place that decides it, so name, colour,
+// exercises and "Training starten" cannot disagree. A choice that is over or
+// whose day was deleted falls back to the suggested day by itself.
+function homeDay() {
   const days = db.plan.days;
-  document.getElementById('days-plan').textContent = days.length ? db.plan.name : '';
-
-  if (!days.length) {
-    head.hidden = true;
-    head.innerHTML = '';
-    list.innerHTML = `<div class="empty-note">Noch kein Plan. Trainingstage legst du im Tab Plan an.</div>`;
-    return;
-  }
-
-  // Rolling 14 local calendar days ending today, split into two 7-day windows
-  // matching Start and Konsistenz.
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  const days14 = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    days14.push(d);
-  }
-  const gap = '<span></span>';
-  head.hidden = false;
-  head.innerHTML = days14.map((d, i) => (i === 7 ? gap : '') + `<div${i === 13 ? ' class="today"' : ''}>${wd[d.getDay()]}</div>`).join('');
-
-  // A cell is filled only for a completed training of that exact day in the
-  // active plan (including backlogged trainings). Active recovery, paused
-  // trainings (kept in db.draftWorkout, not db.history) and other plans do
-  // not fill a cell (product owner 2026-12-21: "ja passt").
-  const byDay = new Map();
-  db.history.forEach(h => {
-    if (!h.dayId || h.planId !== db.activePlanId) return;
-    if (!byDay.has(h.dayId)) byDay.set(h.dayId, new Set());
-    byDay.get(h.dayId).add(startOfDay(h.date));
-  });
-
-  // "Empfohlen" marks the day Start shows.
-  const draft = db.draftWorkout;
-  const nextId = draft ? draft.workoutState.dayId : getSuggestedDayId();
-
-  // Cells are not individually tappable (product owner 2026-12-21: at ~17 px
-  // wide they are too small on iPhone); tapping anywhere on the card opens
-  // the day detail.
-  list.innerHTML = days.map(day => {
-    const last = getLastSession(day.id);
-    const next = day.id === nextId;
-    const trained = byDay.get(day.id) || new Set();
-    const cells = days14.map((d, i) => (i === 7 ? gap : '') +
-      (trained.has(d.getTime()) ? '<i class="cell"></i>' : `<i class="cell e${i === 13 ? ' now' : ''}"></i>`)).join('');
-    return `
-      <div class="card day${next ? ' hi' : ''}" style="--c:${getDayColor(day.id)}" onclick="previewDay('${day.id}')" role="button"><i class="dr"></i>
-        ${next ? '<span class="eb">Empfohlen</span>' : ''}
-        <div class="day-1"><div class="day-n">${escHTML(day.name)}</div><div class="day-v">${last ? relDay(last.date) : 'Noch kein Training'}</div></div>
-        <div class="tl-cells" aria-hidden="true">${cells}</div>
-      </div>`;
-  }).join('');
+  if (homePick && homePick.on !== startOfDay(Date.now())) homePick = null;
+  return (homePick && days.find(d => d.id === homePick.dayId)) ||
+    days.find(d => d.id === getSuggestedDayId()) || days[0];
 }
+
+function renderDays() {
+  const now = homeDay().id;
+  const next = getSuggestedDayId();
+  document.getElementById('days-body').innerHTML = `
+    <div class="sheet-t">Tag wählen</div>
+    <div class="rows tap">${db.plan.days.map(d => {
+      const last = getLastSession(d.id);
+      return `
+      <div class="r${d.id === now ? ' cur' : ''}" onclick="pickDay('${d.id}')" role="button"${d.id === now ? ' aria-current="true"' : ''}><i class="dr" style="--c:${getDayColor(d.id)}"></i>
+        <div class="r-n">${d.id === next ? '<span class="eb">Empfohlen</span>' : ''}${escHTML(d.name)}</div><span class="r-m">${last ? relDay(last.date) : 'Noch kein Training'}</span></div>`;
+    }).join('')}
+    </div>`;
+}
+
+function openDays() {
+  // The reminder would lie on the rows, and a tap meant for a day would lead to
+  // the backup. It was cut short, so it comes again (product owner 2026-12-23:
+  // "passt mach so").
+  hideBackupReminder();
+  renderDays();
+  openModal('modal-days');
+}
+
+// Start and the days over it, if they are in view, for the date as it is now.
+function refreshStart() {
+  if (workoutState) return;
+  if (document.getElementById('screen-home').classList.contains('active')) renderFocusHome();
+  if (document.getElementById('modal-days').classList.contains('on')) renderDays();
+}
+
+// The choice ends with the day, also when the app stays open over midnight.
+let homePickEnds;
+
+// The suggested day is a choice like any other and leads back to it.
+function pickDay(dayId) {
+  if (Date.now() - daysPulledAt < 350) return;   // the finger pulled the sheet, it did not tap
+  homePick = dayId === getSuggestedDayId() ? null : { dayId, on: startOfDay(Date.now()) };
+  clearTimeout(homePickEnds);
+  if (homePick) homePickEnds = setTimeout(refreshStart, new Date().setHours(24, 0, 1, 0) - Date.now());
+  closeModal('modal-days');
+  renderFocusHome();
+}
+
+// Pull down closes the sheet, from anywhere on it: the list never scrolls.
+// Far enough closes, a short pull springs back, however quick it was.
+let daysPulledAt = 0;
+(function initDaysPull() {
+  const sheet = document.querySelector('#modal-days .sheet');
+  let pull = null;
+  sheet.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) pull = { y: e.touches[0].clientY, dy: 0, on: false };
+  }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    if (!pull) return;
+    if (e.cancelable) e.preventDefault();
+    const dy = e.touches[0].clientY - pull.y;
+    if (!pull.on && dy > 10) { pull.on = true; sheet.classList.add('dragging'); }
+    if (!pull.on) return;
+    pull.dy = Math.max(0, dy);
+    sheet.style.transform = `translateY(${pull.dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    const p = pull;
+    pull = null;
+    if (!p || !p.on) return;
+    daysPulledAt = Date.now();
+    sheet.classList.remove('dragging');
+    void sheet.offsetWidth;   // the way back starts where the finger left it
+    if (p.dy > 90) closeModal('modal-days');
+    sheet.style.transform = '';
+  };
+  sheet.addEventListener('touchend', end);
+  sheet.addEventListener('touchcancel', end);
+})();
 
 // Aktive Erholung ist ein eigener Eintrag (dayId: null), damit ein komplett
 // trainingsfreier Tag von einem Erholungstag unterscheidbar ist. Leos Zweck:
@@ -2627,7 +2640,7 @@ function resumeWorkout() {
 }
 
 // Leiste über der Tab-Bar, solange ein Training pausiert ist. Nicht in den
-// Ablauf-Screens (Tagesvorschau, Abschluss), die haben eine eigene Leiste.
+// Ablauf-Screens (Abschluss), die haben eine eigene Leiste.
 function updateMiniBar(screenId) {
   const id = screenId || (document.querySelector('.screen.active') || {}).id;
   const paused = isPaused() && !workoutState;
@@ -2787,7 +2800,7 @@ document.addEventListener('visibilitychange', () => {
   if (workoutState) { requestWakeLock(); return; }
   // Datumswechsel abfangen: liegt die App über Mitternacht im Hintergrund,
   // muss der Startscreen neu bewerten, ob heute schon etwas geloggt ist.
-  if (document.getElementById('screen-home').classList.contains('active')) renderFocusHome();
+  refreshStart();
   checkBackupReminder();
 });
 
@@ -3006,6 +3019,7 @@ function finishWorkout() {
   };
 
   db.history.unshift(session);
+  homePick = null;   // the choice was for this training, Start suggests again
   // Nachtrag hat ein vergangenes Datum, darum den Verlauf wieder ordnen.
   if (workoutState.backlogDate) db.history.sort((a, b) => b.date - a.date);
   saveDB();
@@ -3054,9 +3068,8 @@ function sessionPRs(session) {
 
 // LL-95: an exercise is a row in the one card of the training, not a card of
 // its own, and the whole screen carries the rail of its day in the header.
-function sessRowHTML(name, e, def, cls) {
-  const sets = e ? doneSets(e.sets) : [];
-  if (!sets.length) return `<div class="r none${cls}"><div class="r-n">${escHTML(name)}<small>Noch nicht trainiert${def ? ` · Ziel ${def.sets}×${escHTML(def.targetReps)}` : ''}</small></div></div>`;
+function sessRowHTML(name, e, cls) {
+  const sets = doneSets(e.sets);
   const reps = sets.map(s => +s.reps);
   const top = Math.max(...sets.map(s => +s.weight || 0));
   const line = new Set(reps).size === 1 ? `${reps.length} × ${reps[0]}` : reps.join(' · ');
@@ -3067,10 +3080,9 @@ function sessRowHTML(name, e, def, cls) {
 // The figures bar: always the same, always inside a card. a: [[value, unit, label]]
 const figsHTML = a => `<div class="figs">${a.map(([v, u, l]) => `<div><b>${v}${u ? `<i class="unit">${u}</i>` : ''}</b><span>${l}</span></div>`).join('')}</div>`;
 
-// items: [{ name, ss, e, def }]. Supersets carry the same bracket as in every list.
+// items: [{ name, ss, e }]. Supersets carry the same bracket as in every list.
 function sessionBodyHTML(session, items) {
-  const rows = items.map((it, i) => sessRowHTML(it.name, it.e, it.def, ssCls(items, i))).join('');
-  if (!session) return `<div class="card list"><div class="rows">${rows}</div></div>`;
+  const rows = items.map((it, i) => sessRowHTML(it.name, it.e, ssCls(items, i))).join('');
   const sets = session.exercises.reduce((a, e) => a + doneSets(e.sets).length, 0);
   const min = Math.floor((session.duration || 0) / 60);
   // No duration was measured for a training that was added for a past day.
@@ -3080,41 +3092,18 @@ function sessionBodyHTML(session, items) {
   return `<div class="card">${figsHTML(figs)}<div class="rows">${rows}</div></div>`;
 }
 
-function sessionSubText(session, prefix) {
-  return prefix + new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
+function sessionSubText(session) {
+  return new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-// Aus "Tage": die letzte Session dieses Tages, entlang der Übungen im Plan.
-// Übungen ohne Daten stehen als "Noch nicht trainiert" da, mit Start-Knopf.
-function previewDay(dayId) {
-  const day = db.plan.days.find(d => d.id === dayId);
-  if (!day) return;
-  pendingDayId = dayId;
-  const last = getLastSession(dayId);
-  const used = new Set();
-  const items = dayFlatExercises(day).map(ex => {
-    const hid = ex.ss ? ssHistId(ex.ss, ex.id) : ex.id;
-    const e = last && last.exercises.find(x => x.exId === hid);
-    if (e) used.add(e);
-    return { name: ex.name, ss: ex.ss || null, e, def: ex };
-  });
-  // In der Session, aber nicht mehr im Plan: trotzdem zeigen, gehört zum Tag
-  if (last) last.exercises.forEach(e => { if (!used.has(e) && doneSets(e.sets).length) items.push({ name: e.name, ss: e.ss || null, e, def: null }); });
-  document.getElementById('screen-day-preview').style.setProperty('--day', getDayColor(dayId));
-  document.getElementById('preview-title').textContent = day.name;
-  document.getElementById('preview-sub').textContent = last ? sessionSubText(last, 'Zuletzt ') : 'Erstes Mal';
-  document.getElementById('preview-body').innerHTML = sessionBodyHTML(last, items);
-  showScreen('screen-day-preview');
-}
-
-// Eine bestimmte Session (aus Konsistenz oder vom Wochenstreifen), ohne Start
+// Eine bestimmte Session, aus Konsistenz oder vom Wochenstreifen
 function openSession(sessionId) {
   const s = db.history.find(h => String(h.id) === String(sessionId));
   if (!s) return;
-  const items = s.exercises.filter(e => doneSets(e.sets).length).map(e => ({ name: e.name, ss: e.ss || null, e, def: null }));
+  const items = s.exercises.filter(e => doneSets(e.sets).length).map(e => ({ name: e.name, ss: e.ss || null, e }));
   document.getElementById('screen-session').style.setProperty('--day', getDayColor(s.dayId));
   document.getElementById('session-title').textContent = s.dayName;
-  document.getElementById('session-sub').textContent = sessionSubText(s, '');
+  document.getElementById('session-sub').textContent = sessionSubText(s);
   document.getElementById('session-body').innerHTML = sessionBodyHTML(s, items);
   openSub('screen-session');
 }
@@ -4514,7 +4503,7 @@ function openPlans() {
   const plans = livePlans().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   document.getElementById('plans-body').innerHTML = `
     <div class="sheet-t">Pläne</div>
-    <div class="sheet-s">Aktiv ist immer genau einer. Start, Tage und Statistik zeigen nur ihn.</div>
+    <div class="sheet-s">Aktiv ist immer genau einer. Start und Statistik zeigen nur ihn.</div>
     <div class="rows tap">${plans.map(p => `
       <div class="r${p.id === db.activePlanId ? ' on' : ''}" onclick="switchPlan('${p.id}')">
         <span class="mark">${I.check}</span>
@@ -4530,6 +4519,7 @@ function switchPlan(id) {
   if (id === db.activePlanId) { closeModal('modal-plans'); return; }
   if (planSwitchLocked()) return;
   db.activePlanId = id;
+  homePick = null;   // a choice belongs to its plan, also when the user comes back to it
   saveDB();
   closeModal('modal-plans');
   showScreen('screen-plan');
@@ -4580,7 +4570,7 @@ function askActivatePlan(id) {
   const p = db.plans[id];
   document.getElementById('plans-body').innerHTML = `
     <div class="sheet-t">„${escHTML(p.name)}" aktivieren?</div>
-    <div class="sheet-s" style="margin-bottom:22px">Bearbeiten kannst du nur den aktiven Plan. Start, Tage und Statistik zeigen dann ihn.</div>
+    <div class="sheet-s" style="margin-bottom:22px">Bearbeiten kannst du nur den aktiven Plan. Start und Statistik zeigen dann ihn.</div>
     <div class="sheet-btns">
       <button class="btn-t" onclick="openPlans();showToast('Plan erstellt')">Später</button>
       <button class="btn-p" onclick="switchPlan('${id}')">Aktivieren</button>
@@ -4817,6 +4807,7 @@ function checkBackupReminder() {
   if (document.body.classList.contains('boot')) return;   // Start is not visible yet
   if (workoutState || db.draftWorkout) return;
   if (!document.getElementById('screen-home').classList.contains('active')) return;
+  if (document.getElementById('modal-days').classList.contains('on')) return;   // never over the days (LL-104)
   if (backupReminderShows() || !backupDue()) return;
   // Another message shows, for example "Training verworfen" or one with
   // "Rückgängig": the reminder does not replace it. It comes when that
@@ -5230,7 +5221,7 @@ function openStatEx(id) {
       <div class="rows sep"><div class="r"><div class="r-n">Bestwert<small>${fmtD(prT)}</small></div><div class="r-v">${fmtN(max)}<i class="unit">kg</i></div></div></div>`}
     </div>
     <div class="card"><div class="ch"><span class="eb">${ex.s.length > 10 ? 'Letzte 10 Trainings' : 'Trainings'}</span></div>
-      <div class="rows">${recent.map(x => sessRowHTML(fmtD(x.t), x.e, null, '')).join('')}</div></div>`;
+      <div class="rows">${recent.map(x => sessRowHTML(fmtD(x.t), x.e, '')).join('')}</div></div>`;
   openSub('screen-stat-ex');
 }
 

@@ -397,7 +397,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .h-name { font-size: var(--fs-2xl); font-weight: var(--w-display); font-stretch: var(--wd-display); letter-spacing: var(--tr-display); line-height: 1.05; color: #fff; margin-bottom: 9px; }
 .h-meta { font-size: var(--fs-sm); color: var(--text-dim); }
 /* LL-104: the name of the day opens the days. The arrow is glued to the last
-   word, so a long name never leaves it alone on a line. The tap area is
+   two letters: it never stands alone on a line, and a long word can still
+   break. The tap area is
    larger than the text. */
 .h-pick { position: relative; display: block; width: 100%; text-align: center; cursor: pointer; }
 .h-pick::after { content: ""; position: absolute; inset: -12px 0 -8px; }
@@ -651,8 +652,8 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 
 /* ═══ PLAN ═══
    Tab title is "Plan". The plan switcher sits in the line below it.
-   Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Home,
-   Tage und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
+   Mehrere Pläne (2026-10-13): Es ist immer genau ein Plan aktiv, und Start
+   und Statistik zeigen nur ihn. Leos Begründung: Ein Plan verfolgt ein
    klares Ziel, das will man tracken. Mehrere parallel lenken ab, sie
    parallel zu tracken noch mehr. Wer andere Pläne sehen will, wechselt. */
 .plan-sw { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; max-width: 60%; color: var(--text); font-size: var(--fs-sm); font-weight: var(--w-ui); }
@@ -1465,9 +1466,9 @@ function renderHome() {
   // a single day.
   const paused = phone.dataset.home === 'paused';
   const k = paused ? WK : homeDay(), n = PLAN_DAYS[k].n;
-  const cutAt = n.lastIndexOf(' ') + 1;
+  const letters = Array.from(n);
   $('home-name').innerHTML = paused || Object.keys(PLAN_DAYS).length < 2 ? `<div class="h-name">${esc(n)}</div>`
-    : `<button class="h-name h-pick" onclick="openDays()" aria-haspopup="dialog" aria-label="${esc(n)}, anderen Tag wählen">${esc(n.slice(0, cutAt))}<span class="glue">${esc(n.slice(cutAt))}${I.down}</span></button>`;
+    : `<button class="h-name h-pick" onclick="openDays()" aria-haspopup="dialog" aria-label="${esc(n)}, anderen Tag wählen">${esc(letters.slice(0, -2).join(''))}<span class="glue">${esc(letters.slice(-2).join(''))}${I.down}</span></button>`;
   $('home-ago').textContent = relOf(k) ? 'Zuletzt ' + relOf(k) : 'Erstes Mal';
   $('s-home').style.setProperty('--day', PLAN_DAYS[k].c);
   const items = EX.filter(e => e.d === k);
@@ -1527,13 +1528,13 @@ function pickDay(k) {
 let sheetPull = null, sheetDragEnd = 0;
 function sheetDown(y) {
   if (!sheet.classList.contains('days')) return;
-  sheetPull = { y, t: Date.now(), dy: 0, on: false };
+  sheetPull = { y, dy: 0, on: false };
 }
 function sheetMove(y) {   // true: the sheet has the finger
   const p = sheetPull;
   if (!p) return false;
   const dy = y - p.y;
-  if (!p.on && dy > 6) { p.on = true; sheet.classList.add('dragging'); }
+  if (!p.on && dy > 10) { p.on = true; sheet.classList.add('dragging'); }
   if (p.on) { p.dy = Math.max(0, dy); sheet.style.transform = `translateY(${p.dy}px)`; }
   return true;
 }
@@ -1543,7 +1544,7 @@ function sheetUp() {
   sheetDragEnd = Date.now();
   sheet.classList.remove('dragging');
   void sheet.offsetWidth;
-  if (p.dy > 90 || p.dy / Math.max(1, Date.now() - p.t) > 0.6) closeSheet();
+  if (p.dy > 90) closeSheet();
   sheet.style.transform = '';
 }
 sheet.addEventListener('touchstart', e => sheetDown(e.touches[0].clientY), { passive: true });

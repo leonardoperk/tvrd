@@ -51,14 +51,14 @@ As a user, I want to **know what's next and get moving with zero decisions** in 
 **"I don't want to pick a day every time. Just tell me what's next and let me start."**
 - ✅ Focus View (Home): shows the next suggested day directly, no picking required
 - ✅ Suggestion is self-healing: recomputed from whichever day was actually last trained, no manual reset
-- ✅ Direct "Training starten" from Focus View, skips the preview screen entirely
+- ✅ Direct "Training starten" from Focus View, one tap into the workout
 - ✅ Day's exercises on home in one list, a long one scrolls in place. A bracket joins the exercises of a superset
 - ✅ Rolling 7-day activity strip, colored by training day type, always filled (never blank at week start)
 - ✅ Today's status on home: a quiet line says "trained" or "active rest logged" when applicable
 
 **"If I want to see everything or train something different, that should be one tap away."**
-- ✅ Tage tab: every day with its name, when it was last trained, a 14-day timeline of its trainings and "Empfohlen" on the suggested one
-- ✅ Day preview (exercise list + last weights) shown when manually picking a day
+- ✅ Tap the name of the day on Focus View: all days in a sheet, each with its colour, when it was last trained and "Empfohlen" on the suggested one
+- ✅ Tap a day and Focus View shows it, ready to start. The choice lasts until a training is finished, at most for the day
 - 🚫 Training reminders / push notifications. The app doesn't nag, I open it when I train · Pain 0
 
 **"I forgot to log a day and want to add it afterwards."**

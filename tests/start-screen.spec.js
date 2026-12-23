@@ -12,7 +12,7 @@ const abc = {
   exercises: { X: { sets: 3, reps: '8-10' }, Y: { sets: 3, reps: '12-15' } },
 };
 
-test.describe('Start shows the next training and one action', () => {
+test.describe('Start shows one training day and one action', () => {
   test('Ready state shows the next day with its exercises', async ({ page }) => {
     await h.openWith(page, h.makeDb({ ...abc, history: [{ day: 'B', daysAgo: 6 }, { day: 'A', daysAgo: 3 }] }));
     await expect(home(page).locator('.h-name')).toHaveText('B');
@@ -26,7 +26,13 @@ test.describe('Start shows the next training and one action', () => {
     expect(b.y).toBeGreaterThanOrEqual(a.y + a.height);
   });
 
-  test('Ready state shows no volume, no trend and no way to all days', async ({ page }) => {
+  test('Suggested day starts with one tap', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ ...abc, history: [{ day: 'A', daysAgo: 3 }] }));
+    await home(page).getByText('Training starten', { exact: true }).tap();
+    await expect(h.training(page).locator('#workout-title')).toHaveText('B');
+  });
+
+  test('Ready state shows no volume and no trend', async ({ page }) => {
     await h.openWith(page, h.makeDb({
       ...abc,
       history: [
@@ -40,7 +46,6 @@ test.describe('Start shows the next training and one action', () => {
     expect(text).not.toMatch(/\bkg\b/);
     expect(text).not.toContain('1.000');
     expect(text).not.toMatch(/[↑↓%]/);
-    expect(text).not.toContain('Alle Tage');
   });
 });
 
@@ -68,6 +73,20 @@ test.describe('Start shows a paused training', () => {
     await expect(h.training(page)).toBeVisible();
     await expect(h.training(page)).toContainText('B');
     await expect(h.loggedSets(page)).toHaveCount(2);
+  });
+
+  test('Paused training offers no choice of another day', async ({ page }) => {
+    await h.openWith(page, h.makeDb({ ...abc, pausedDay: 'B' }));
+    await expect(h.homeName(page)).toHaveText('B');
+    await expect(h.homeName(page).locator('svg')).toHaveCount(0);
+    await h.homeName(page).tap();
+    await page.waitForTimeout(400);
+    await expect(h.sheet(page)).toHaveCount(0);
+    // the same name does offer it once no training is paused any more
+    await h.resumeTraining(page);
+    await h.training(page).getByText('Verwerfen', { exact: true }).tap();
+    await h.question(page).getByText('Verwerfen', { exact: true }).tap();
+    await h.openDays(page);
   });
 });
 

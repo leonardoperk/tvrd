@@ -640,6 +640,33 @@ function action(page, word) {
   return sheet(page).getByText(word, { exact: true });
 }
 
+/** The name of the day Start shows. @param {import('@playwright/test').Page} page */
+function homeName(page) {
+  return page.locator('#screen-home .h-name');
+}
+
+/** Opens "Tag wählen" through the name of the day on Start. @param {import('@playwright/test').Page} page */
+async function openDays(page) {
+  await homeName(page).tap({ timeout: 1500 });
+  await expect(sheet(page).locator('.sheet-t')).toHaveText('Tag wählen');
+  await settled(sheet(page));
+}
+
+/** The row of a day in "Tag wählen". @param {import('@playwright/test').Page} page @param {string} name */
+function dayRow(page, name) {
+  return sheet(page).locator('.rows .r').filter({
+    has: page.locator('.r-n', { hasText: new RegExp(`^(Empfohlen)?${name}$`) }),
+  });
+}
+
+/** Chooses a day for Start: name, then the row of the day. @param {import('@playwright/test').Page} page @param {string} name */
+async function pickDay(page, name) {
+  await openDays(page);
+  await dayRow(page, name).tap();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(homeName(page)).toHaveText(name);
+}
+
 /** Closes the open sheet by a tap beside it. @param {import('@playwright/test').Page} page */
 async function closeSheet(page) {
   await page.locator('.sheet-ov.on').tap({ position: { x: 20, y: 20 } });
@@ -973,5 +1000,5 @@ module.exports = { segment,
   dayNameField, nameTakenLine, nameTakenLineIsBelowField, offered, offeredActions, openDuplicate, duplicateDay,
   LAST_SATURDAY, dateTexts, stripCell, stripCellEmpty, restColour, openBacklog, konsCell, konsRestColour,
   openDay, openPlanDay, exRows, exRow, exList, exNames, editExercise, openAddExercise, pickRows, openNewExercise,
-  field, repsFields, action, closeSheet, holdGrip, supersetBlock, editSuperset, bracketOf,
+  field, repsFields, action, homeName, openDays, dayRow, pickDay, closeSheet, holdGrip, supersetBlock, editSuperset, bracketOf,
   makeDb, seed, openTab, openPlanWith, dayNames, dayCard, colourOf, finger, headerPoint, hold, dragTo, dropped, moveDay };

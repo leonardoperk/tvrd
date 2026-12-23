@@ -27,6 +27,7 @@ async function storedDayNames(page) {
 test.describe('Tag bearbeiten offers Duplizieren', () => {
   test('Tag bearbeiten offers Duplizieren', async ({ page }) => {
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
+    await h.openDay(page, 'B');
     await pencil(page, 'B').tap();
     await expect(title(page)).toHaveText('Tag bearbeiten');
     // "Duplizieren" sits between "Tag löschen" and "Speichern"
@@ -77,7 +78,8 @@ test.describe('The copy lands at the end of the plan', () => {
     await duplicate(page).tap();
     await expect(h.sheet(page)).toHaveCount(0);
     expect(await h.dayNames(page)).toEqual(['A', 'B', 'C', 'A 2']);
-    await expect(h.dayCard(page, 'A 2').locator('.pday-b')).toBeHidden();
+    await expect(h.dayCard(page, 'A 2').locator('.pday-b')).toBeVisible();
+    await expect(h.segment(page, 'A 2')).toHaveAttribute('aria-current', 'true');
     await expect(h.message(page)).toContainText('Tag dupliziert');
     expect(await storedDayNames(page)).toEqual(['A', 'B', 'C', 'A 2']);
   });
@@ -85,7 +87,7 @@ test.describe('The copy lands at the end of the plan', () => {
   test('Copy contains the exercises of its source', async ({ page }) => {
     await h.openPlanWith(page, h.makeDb({ days: [{ name: 'A', exercises: ['X', 'Y', { ss: ['Z', 'W'] }] }, 'B', 'C'] }));
     await h.duplicateDay(page, 'A', 'A 2');
-    await h.openDay(page, 'A 2');
+    await expect(h.segment(page, 'A 2')).toHaveAttribute('aria-current', 'true');
     expect(await contents(page, 'A 2')).toEqual(['X', 'Y', 'Superset: Z + W']);
     await expect(h.supersetBlock(page, 'A 2')).toBeVisible();
     await h.openDay(page, 'A');
@@ -100,6 +102,8 @@ test.describe('The copy lands at the end of the plan', () => {
     await duplicate(page).tap();
     await expect(h.sheet(page)).toHaveCount(0);
     expect(await h.dayNames(page)).toEqual(['A', 'B', 'C', 'D']);
+    await expect(h.segment(page, 'D')).toHaveAttribute('aria-current', 'true');
+    await expect(h.dayCard(page, 'D')).toBeVisible();
   });
 });
 

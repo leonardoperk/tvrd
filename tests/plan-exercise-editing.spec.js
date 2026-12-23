@@ -86,7 +86,8 @@ test.describe('A tap on an exercise opens its sheet', () => {
       const row = h.exRow(page, 'A', name);
       await expect(row.locator('button, [role="button"], [aria-label]')).toHaveCount(0);
       // the row reads as its name and its value, nothing else
-      expect((await row.innerText()).split(/\s+/).filter(Boolean)).toEqual([name, '3×10']);
+      await expect(row.locator('.pex-n')).toHaveText(name);
+      await expect(row.locator('.pb-c')).toHaveText(['3', '10', /\d+\s*s/]);
     }
   });
 
@@ -134,7 +135,7 @@ test.describe('Saving an exercise needs its required fields', () => {
     await fill(page, { name: 'Landmine Press', sets: '3', from: '8', to: '10' });
     await save(page).tap();
     await expect(h.sheet(page)).toHaveCount(0);
-    expect((await h.exList(page, 'A')).pop()).toBe('Landmine Press 3×8-10');
+    expect((await h.exList(page, 'A')).pop()).toEqual(['Landmine Press', '3', '8-10', '90s']);
     await expect(h.message(page)).toHaveText('Übung angelegt');
   });
 
@@ -156,7 +157,7 @@ test.describe('Saving an exercise needs its required fields', () => {
     await fill(page, { from: '', to: '' });
     await expect(save(page)).toBeDisabled();
     await h.closeSheet(page);
-    expect(await h.exList(page, 'A')).toEqual(['X 3×8-10']);
+    expect(await h.exList(page, 'A')).toEqual([['X', '3', '8-10', '120s']]);
   });
 
   test('New exercise in a superset needs name and target reps', async ({ page }) => {
@@ -178,7 +179,7 @@ test.describe('Target reps are numbers, and the upper value is greater than the 
     await fill(page, { name: 'Landmine Press', sets: '3', from: '8', to: '10' });
     await expect(repsHint(page)).toBeHidden();
     await save(page).tap();
-    expect(await h.exList(page, 'A')).toContain('Landmine Press 3×8-10');
+    expect(await h.exList(page, 'A')).toContainEqual(['Landmine Press', '3', '8-10', '90s']);
   });
 
   test('Lower value alone is enough', async ({ page }) => {
@@ -187,7 +188,7 @@ test.describe('Target reps are numbers, and the upper value is greater than the 
     await fill(page, { name: 'Landmine Press', sets: '3', from: '10' });
     await expect(h.repsFields(page)[1]).toHaveValue('');
     await save(page).tap();
-    expect(await h.exList(page, 'A')).toContain('Landmine Press 3×10');
+    expect(await h.exList(page, 'A')).toContainEqual(['Landmine Press', '3', '10', '90s']);
   });
 
   test('Upper value below the lower blocks saving', async ({ page }) => {
@@ -228,7 +229,7 @@ test.describe('Target reps are numbers, and the upper value is greater than the 
     await expect(save(page)).toBeDisabled();
     await expect(repsHint(page)).toBeVisible();
     await h.closeSheet(page);
-    expect(await h.exList(page, 'A')).toEqual(['X 3×8-10']);
+    expect(await h.exList(page, 'A')).toEqual([['X', '3', '8-10', '120s']]);
   });
 });
 
@@ -291,7 +292,7 @@ test.describe('Removing an exercise can be taken back', () => {
     await expect(h.supersetBlock(page, 'A')).toHaveCount(1);
     expect(await h.bracketOf(h.exRow(page, 'A', 'Z'))).not.toBeNull();
     await remove(page, 'A', 'Y');
-    expect(await h.exList(page, 'A')).toEqual(['Z 3×10']);
+    expect(await h.exList(page, 'A')).toEqual([['Z', '3', '10', '90s']]);
     await expect(h.dayCard(page, 'A').getByText('Superset', { exact: true })).toHaveCount(0);
     expect(await h.bracketOf(h.exRow(page, 'A', 'Z'))).toBeNull();
   });
@@ -325,7 +326,7 @@ test.describe('Adding an exercise goes through one list', () => {
     await expect(row).toContainText('3×15-20');
     await row.tap();
     await expect(h.sheet(page)).toHaveCount(0);
-    expect(await h.exList(page, 'A')).toEqual(['X 3×10', 'Y 3×15-20']);
+    expect(await h.exList(page, 'A')).toEqual([['X', '3', '10', '90s'], ['Y', '3', '15-20', '90s']]);
     await expect(h.message(page)).toHaveText('Übung hinzugefügt');
   });
 
@@ -391,7 +392,8 @@ test.describe('An exercise in several days says so when it is edited', () => {
     await h.openPlanDay(page, h.makeDb(shared));
     // the row carries no mark: it reads like the row of an exercise of one day
     const rowOf = name => h.exRow(page, 'A', name);
-    expect((await rowOf('X').innerText()).split(/\s+/).filter(Boolean)).toEqual(['X', '3×10']);
+    await expect(rowOf('X').locator('.pex-n')).toHaveText('X');
+    await expect(rowOf('X').locator('.pb-c')).toHaveText(['3', '10', /\d+\s*s/]);
     expect(await rowOf('X').locator('svg:visible').count()).toBe(await rowOf('Y').locator('svg:visible').count());
     await h.editExercise(page, 'A', 'X');
     await expect(h.sheet(page).getByText('Liegt in 2 Tagen.', { exact: true })).toBeVisible();

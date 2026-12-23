@@ -78,3 +78,25 @@ test.describe('LL-98: on the finish screen the rail stands beside every new maxi
     await expectRailBesideEveryExercise(page, card, 'Beine');
   });
 });
+
+test.describe('LL-18', () => {
+  test('Exercise drag scrolls above tabs and keeps position after drop', async ({page}) => {
+    const exercises = Array.from({length: 20}, (_,i) => 'X'+i);
+    await h.openPlanWith(page, h.makeDb({days:[{name:'A', exercises}]}));
+    const area = page.locator('#plan-body');
+    if (await area.locator('.pday:not(.open)').count()) await area.locator('.pday-n').tap();
+    const box = await h.exRow(page,'A','X0').locator('.handle').boundingBox();
+    const finger = await h.finger(page);
+    const offset = () => area.evaluate(el => el.scrollTop);
+    await finger.down(box.x+10,box.y+10);
+    await finger.moveTo(box.x+10,750);
+    await expect.poll(offset,{timeout:1600}).toBeGreaterThan(120);
+    await finger.moveTo(box.x+10,530,2);
+    const before = await offset();
+    await finger.up();
+    expect(Math.abs(await offset()-before)).toBeLessThan(3);
+    const order = await h.exNames(page,'A');
+    expect(order.indexOf('X0')).toBeGreaterThan(3);
+    expect(order.filter(x=>x!=='X0')).toEqual(exercises.slice(1));
+  });
+});

@@ -158,7 +158,7 @@ The second pass set one rule for colour. I held every screen against one sentenc
 
 **Everything else is neutral.** The background lost its lime glow. Active states (the selected tab, a filter, a focused field) are light, never coloured. Green and red only say whether a number went up or down, and the same red means attention: the rest is over, something gets deleted.
 
-**One meaning per sign.** Dashed means not logged, nothing else. A superset is a bracket, in every list and in the workout. Adding is a row with a plus and a word. No icons on buttons, no emojis.
+**One meaning per sign.** Dashed means not logged, nothing else. A superset is a bracket, in every list and in the workout. A plus and a word mean add. They sit at the end of the list, or next to the day numbers in Plan. No icons on buttons, no emojis.
 
 Two colours in the pool changed their tone on the way. They sat too close to the red for attention. A day stores its place in the pool, not the tone, so no data had to change.
 
@@ -210,13 +210,13 @@ Supersets live here too. Long-press the drag handle of an exercise, check the on
 
 **Editing an exercise.** A tap opens its sheet: sets, target reps, weight step and rest. Removing an exercise from a day keeps its history and can be undone right away. If the exercise sits in several days, the sheet says so, and a change asks once: everywhere, or its own exercise here. A rename always applies everywhere.
 
-**Days move, and there are at most seven.** Press and hold a day to drag it to another place in the plan. The suggested next day and the stats follow the new order at once. A plan holds at most seven days, because a week is one cycle.
+**One day at a time.** With every day folded up, there was plenty of room on the screen and not a single exercise in sight. Now one day opens straight away, with sets, reps and rest in columns. I swipe or tap a number to switch days, and hold and drag a number to move a day. The suggested next day and the stats follow the new order at once. A plan holds at most seven days, because a week is one cycle.
 
 **Duplicating a day.** When a new day resembles one I already have, I duplicate it instead of re-entering everything. *Duplizieren* sits in the day's edit sheet, and the copy lands at the end of the plan with a numbered name I can change first. Its exercises are the same modules, so they keep their history. Day names are unique within a plan.
 
 It did inherit the full visual treatment, though. That fell out of doing the design work at the token layer instead of screen by screen.
 
-<img src="docs/plan.png" width="270" alt="Plan mode: the training days of the active plan, one day expanded with its exercises">
+<img src="docs/plan.png" width="270" alt="Plan mode showing one day, with numbered day tabs and columns for sets, reps and rest">
 
 
 **Plans.** I can keep several plans, but exactly one is active. Home, history and stats only show that one, because a plan follows one goal and tracking two at once splits the focus. The exception is the progression chart, which follows a module across plans. Switching is one tap on the plan name. A new plan starts empty or as a copy and doesn't activate itself, the app asks at the end. Exercises stay modules across plans, so a copy keeps their history and PRs. Periodization across plans isn't a feature of its own, see [working hypotheses](#working-hypotheses).

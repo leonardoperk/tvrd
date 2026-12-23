@@ -11,7 +11,7 @@ Whatever belongs to one training day SHALL carry a rail in that day's colour at 
 
 #### Scenario: Day rows carry their rail
 - **GIVEN** the active plan has the days A, B, C with the pool colours 1, 2, 3
-- **WHEN** the user opens the Tage tab
+- **WHEN** the user opens "Tag wählen"
 - **THEN** the rows of A, B, C each show a rail in the colours 1, 2, 3
 
 #### Scenario: Open day carries one rail, its exercises none
@@ -51,7 +51,7 @@ A screen or sheet SHALL show at most one filled action: the thing to do now. Whe
 
 #### Scenario: No screen shows two filled actions
 - **GIVEN** the active plan has the days A, B, C with trainings in the last weeks
-- **WHEN** the user opens in turn Start, the Tage tab, the detail of day A, a training of A, the finish screen, the Statistik tab, "Progression", "PRs", "Konsistenz" and the Plan tab
+- **WHEN** the user opens in turn Start, "Tag wählen", a training of A, the finish screen, the Statistik tab, "Progression", "PRs", "Konsistenz" and the Plan tab
 - **THEN** each of these screens shows at most one filled action
 
 ### Requirement: The running pause is the coloured area of a training
@@ -168,7 +168,7 @@ A sheet that was opened from another sheet SHALL show the way back in its title.
 - **THEN** the plan list shows again
 
 ### Requirement: A superset is a bracket
-Wherever exercises of a superset are listed, a bracket at their left SHALL join them: on Start, in the detail of a day and in the Plan tab.
+Wherever exercises of a superset are listed, a bracket at their left SHALL join them: on Start, in the detail of a past training and in the Plan tab.
 
 #### Scenario: Superset is bracketed on Start
 - **GIVEN** Start suggests day A, and A has the exercise X and a superset of Y and Z
@@ -200,3 +200,11 @@ Texts of the app SHALL contain no emojis, no check marks and no arrows as decora
 - **WHEN** the user taps "Aktive Erholung"
 - **THEN** the message reads "Aktive Erholung geloggt" with "Rückgängig"
 - **AND** it shows no dot and no arrow
+
+### Requirement: A name that opens a choice carries an arrow down
+The name of the plan in the Plan tab and the name of the day on Start SHALL carry an arrow down while a tap on them opens a choice. This is the one exception to the rule that a button shows a word and no icon.
+
+#### Scenario: Names that open a choice carry an arrow down
+- **GIVEN** the active plan P has the days A, B, C and Start shows B
+- **WHEN** the user looks at Start and then at the Plan tab
+- **THEN** the name "B" on Start and the name "P" in the Plan tab each carry an arrow down

@@ -44,7 +44,7 @@ Name, sets and the lower target reps SHALL be required for an exercise, when it 
 #### Scenario: Name, sets and target reps allow saving
 - **GIVEN** the user has opened "Neue Übung" for day A
 - **WHEN** the user types the name "Landmine Press", "3" for "Sets", "8" and "10" for "Ziel Wdh" and taps "Speichern"
-- **THEN** day A ends with the exercise "Landmine Press" and "3×8-10"
+- **THEN** day A ends with the exercise "Landmine Press" showing "3" under "Sets", "8-10" under "Wdh" and "90 s" under "Pause"
 - **AND** the message "Übung angelegt" appears
 
 #### Scenario: Empty step and pause take the usual values
@@ -56,7 +56,7 @@ Name, sets and the lower target reps SHALL be required for an exercise, when it 
 - **GIVEN** day A has the exercise X with 3 sets and 8-10 reps and its sheet "Übung bearbeiten" is open
 - **WHEN** the user empties both fields of "Ziel Wdh"
 - **THEN** "Speichern" is not available
-- **AND** after closing the sheet X still shows "3×8-10"
+- **AND** after closing the sheet X still shows "3" under "Sets" and "8-10" under "Wdh"
 
 #### Scenario: New exercise in a superset needs name and target reps
 - **GIVEN** day A has a superset of Y and Z and the user has opened "Neue Übung" from "Superset bearbeiten"
@@ -70,12 +70,12 @@ Name, sets and the lower target reps SHALL be required for an exercise, when it 
 #### Scenario: Range is saved as from and to
 - **GIVEN** the user has opened "Neue Übung" for day A and typed the name "Landmine Press" and "3" for "Sets"
 - **WHEN** the user types "8" and "10" for "Ziel Wdh" and taps "Speichern"
-- **THEN** day A shows "Landmine Press" with "3×8-10"
+- **THEN** day A shows "Landmine Press" with "3" under "Sets" and "8-10" under "Wdh"
 
 #### Scenario: Lower value alone is enough
 - **GIVEN** the user has opened "Neue Übung" for day A and typed the name "Landmine Press" and "3" for "Sets"
 - **WHEN** the user types "10" into the first field of "Ziel Wdh", leaves the second empty and taps "Speichern"
-- **THEN** day A shows "Landmine Press" with "3×10"
+- **THEN** day A shows "Landmine Press" with "3" under "Sets" and "10" under "Wdh"
 
 #### Scenario: Upper value below the lower blocks saving
 - **GIVEN** the user has opened "Neue Übung" for day A and typed the name "Landmine Press" and "3" for "Sets"
@@ -98,7 +98,7 @@ Name, sets and the lower target reps SHALL be required for an exercise, when it 
 - **GIVEN** day A has the exercise X with 3 sets and 8-10 reps and its sheet "Übung bearbeiten" is open
 - **WHEN** the user changes the second field of "Ziel Wdh" to "6"
 - **THEN** "Speichern" is not available
-- **AND** after closing the sheet X still shows "3×8-10"
+- **AND** after closing the sheet X still shows "3" under "Sets" and "8-10" under "Wdh"
 
 ### Requirement: Removing an exercise can be taken back
 "Entfernen" SHALL remove the exercise from the day at once, without a question, and show the message "Übung entfernt" with "Rückgängig". A tap on "Rückgängig" SHALL put the exercise back at its place. The exercise SHALL stay in every other day that contains it, and its history SHALL stay.
@@ -146,7 +146,7 @@ The row "Übung" of a day SHALL open the sheet "Übung hinzufügen" with the sea
 #### Scenario: Tap on an exercise adds it at once
 - **GIVEN** the sheet "Übung hinzufügen" of day A shows the exercise Y with 3 sets and 15-20 reps
 - **WHEN** the user taps Y
-- **THEN** the sheet closes and day A ends with Y and "3×15-20"
+- **THEN** the sheet closes and day A ends with Y showing "3" under "Sets" and "15-20" under "Wdh"
 - **AND** the message "Übung hinzugefügt" appears
 
 #### Scenario: Search narrows the list

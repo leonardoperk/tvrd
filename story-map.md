@@ -21,7 +21,8 @@ As a user, I want to **set up a training plan** in order to structure my workout
 - ✅ Add exercise with sets, target reps, weight step & rest duration
 - ✅ Tap an exercise to edit or remove it. Removing it from a day keeps its history and can be undone right away
 - ✅ Drag to reorder exercises within a day (a superset moves as one block, its exercises reorder only inside it)
-- ✅ Press and hold a day to move it in the plan. The suggested next day and the statistics follow the new order at once
+- ✅ Tap a number or swipe between days. Each day lists sets, reps and rest in columns
+- ✅ Hold a day number and drag it sideways. The suggested next day and the statistics follow the new order at once
 - ✅ A day keeps its colour wherever it moves. A plan holds at most 7 days: a week is one cycle
 
 **"I want to reuse an exercise in another day without typing it in again."**

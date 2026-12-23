@@ -464,6 +464,7 @@ async function addDay(page, name) {
  * @param {string} name
  */
 async function editDay(page, name) {
+  await openDay(page, name);
   await dayCard(page, name).getByLabel('Tag bearbeiten').tap();
   await expect(sheet(page)).toContainText('Tag bearbeiten');
 }
@@ -558,7 +559,7 @@ function planRow(page, name) {
  * @param {import('@playwright/test').Page} page @param {string} name
  */
 async function openDay(page, name) {
-  await dayCard(page, name).locator('.pday-n').tap();
+  await segment(page, name).tap();
   await expect(dayCard(page, name).locator('.pday-b')).toBeVisible();
 }
 
@@ -581,11 +582,10 @@ function exRow(page, day, name) {
   return exRows(page, day).filter({ has: page.locator('.pex-n', { hasText: new RegExp(`^${name}$`) }) });
 }
 
-/** The exercises of a day as the user reads them, "name value". @param {import('@playwright/test').Page} page @param {string} day */
-async function exList(page, day) {
-  const out = [];
-  for (const row of await exRows(page, day).all()) out.push(`${await row.locator('.pex-n').innerText()} ${await row.locator('.pex-m').innerText()}`);
-  return out;
+/** Visible name, sets, reps and rest in table order. @param {import('@playwright/test').Page} page @param {string} day */
+function exList(page, day) {
+  return exRows(page, day).evaluateAll(rows => rows.map(row =>
+    Array.from(row.querySelectorAll('.pex-n, .pb-c'), cell => cell.textContent.trim())));
 }
 
 /** The names of the exercises of a day, in order. @param {import('@playwright/test').Page} page @param {string} day */
@@ -720,7 +720,11 @@ async function openPlanWith(page, db) {
 
 /** @param {import('@playwright/test').Page} page */
 function dayNames(page) {
-  return page.locator('#plan-days .pday:not(.lift) .pday-n').allTextContents();
+  return page.locator('.seg-i[data-k]').evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label')));
+}
+
+function segment(page, name) {
+  return page.locator('#seg').getByRole('button', { name, exact: true });
 }
 
 /** @param {import('@playwright/test').Page} page @param {string} name */
@@ -736,7 +740,7 @@ function dayCard(page, name) {
  * @param {import('@playwright/test').Page} page @param {string} name
  */
 async function colourOf(page, name) {
-  const shown = await dayCard(page, name).evaluate(el => /** @type {HTMLElement} */ (el).style.getPropertyValue('--day').trim());
+  const shown = await segment(page, name).evaluate(el => /** @type {HTMLElement} */ (el).style.getPropertyValue('--day').trim());
   // DAY_PALETTE is a top-level const of the app's script.
   const palette = await page.evaluate('DAY_PALETTE');
   return palette.indexOf(shown) + 1;
@@ -767,43 +771,45 @@ async function finger(page) {
 
 /** @param {import('@playwright/test').Page} page @param {string} name */
 async function headerPoint(page, name) {
-  const box = await dayCard(page, name).locator('.pday-h > div').first().boundingBox();
+  const box = await segment(page, name).boundingBox();
   if (!box) throw new Error(`day ${name} has no header`);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /**
- * Presses and holds the header of a day until it lifts. Returns the finger, still down.
+ * Presses and holds the segment of a day until it lifts. Returns the finger, still down.
  * @param {import('@playwright/test').Page} page @param {string} name
  */
 async function hold(page, name) {
   const f = await finger(page);
   const p = await headerPoint(page, name);
   await f.down(p.x, p.y);
-  await expect(page.locator('#plan-days .pday.lift')).toHaveCount(1);
+  await expect(page.locator('.seg-i.lift')).toHaveCount(1);
   return { ...f, x: p.x };
 }
 
 /**
- * Drags a held day above or below another day. The finger stays down.
+ * Drag to the target slot. Earlier and later slots are now left and right.
  * @param {import('@playwright/test').Page} page
  * @param {Awaited<ReturnType<typeof hold>>} f
  * @param {'above' | 'below'} where @param {string} target
  */
 async function dragTo(page, f, where, target) {
-  const box = await dayCard(page, target).boundingBox();
+  const box = await segment(page, target).boundingBox();
   if (!box) throw new Error(`day ${target} is not visible`);
-  await f.moveTo(f.x, where === 'above' ? box.y + 3 : box.y + box.height - 3);
+  const center = box.x + box.width / 2;
+  expect(center < f.x ? 'above' : 'below').toBe(where);
+  await f.moveTo(center, box.y + box.height / 2);
 }
 
 /** Waits until a drop has been applied and the Plan tab is rendered again. @param {import('@playwright/test').Page} page */
 async function dropped(page) {
-  await expect(page.locator('#plan-days .pday.lift')).toHaveCount(0);
-  await expect(page.locator('#plan-days .pday-ph')).toHaveCount(0);
+  await expect(page.locator('.seg-i.lift')).toHaveCount(0);
+  await expect(page.locator('#seg.dragging')).toHaveCount(0);
 }
 
 /**
- * Press and hold a day, drag it above or below another day and release.
+ * Hold a segment and drag it to an earlier or later position.
  * @param {import('@playwright/test').Page} page
  * @param {string} name @param {'above' | 'below'} where @param {string} target
  */
@@ -957,7 +963,7 @@ function textColour(el) {
   return el.evaluate(node => getComputedStyle(node).color);
 }
 
-module.exports = {
+module.exports = { segment,
   cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
   openWith, screen, pausedBar, training, loggedSets, hasBracket,

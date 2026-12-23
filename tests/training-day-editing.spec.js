@@ -7,7 +7,7 @@ const action = (page, word) => h.sheet(page).getByText(word, { exact: true });
 const header = (page, day) => h.dayCard(page, day).locator('.pday-h');
 const pencil = (page, day) => header(page, day).getByLabel('Tag bearbeiten');
 const openNewDay = async page => {
-  await page.locator('#screen-plan .addrow', { hasText: /^Tag$/ }).tap();
+  await page.locator('#plan-add-day', { hasText: /^Tag$/ }).tap();
   await expect(h.sheet(page)).toContainText('Neuer Tag');
 };
 /** Closes the open sheet by a tap beside it. */
@@ -40,6 +40,7 @@ test.describe('A new day needs a name', () => {
     await action(page, 'Hinzufügen').tap();
     expect(await h.dayNames(page)).toEqual(['A', 'B', 'C', 'D']);
     await expect(h.dayCard(page, 'D')).toContainText('Noch keine Übungen');
+    await expect(h.segment(page, 'D')).toHaveAttribute('aria-current', 'true');
     await expect(h.message(page)).toContainText('Tag hinzugefügt');
   });
 });
@@ -75,8 +76,9 @@ test.describe('A day is deleted from its sheet', () => {
   test('Day header offers no delete', async ({ page }) => {
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
     for (const day of ['A', 'B', 'C']) {
+      await h.openDay(page, day);
       await expect(pencil(page, day)).toBeVisible();
-      await expect(header(page, day).locator('.arrow svg')).toBeVisible();
+      await expect(header(page, day).locator('.arrow svg')).toHaveCount(0);
       // the pencil is the only control of the header
       await expect(header(page, day).locator('button, [role="button"]')).toHaveCount(1);
       await expect(header(page, day)).not.toContainText(/löschen|✕|×/i);
@@ -111,7 +113,9 @@ test.describe('The day of a paused training cannot be edited or deleted', () => 
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'], pausedDay: 'B' }));
     await expect(pencil(page, 'B')).toHaveCount(0);
     await expect(header(page, 'B')).toContainText('Im laufenden Training, danach wieder bearbeitbar');
+    await h.openDay(page, 'A');
     await expect(pencil(page, 'A')).toBeVisible();
+    await h.openDay(page, 'C');
     await expect(pencil(page, 'C')).toBeVisible();
   });
 
@@ -121,6 +125,7 @@ test.describe('The day of a paused training cannot be edited or deleted', () => 
     await h.finishTraining(page);
     await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
     await h.openTab(page, 'screen-plan');
+    await h.openDay(page, 'B');
     await expect(pencil(page, 'B')).toBeVisible();
   });
 });

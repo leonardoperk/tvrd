@@ -33,7 +33,7 @@ test.describe('A rail marks what belongs to a training day', () => {
 
   test('Sheet without a day carries no rail', async ({ page }) => {
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
-    await page.locator('#screen-plan .addrow', { hasText: /^Tag$/ }).tap();
+    await page.locator('#plan-add-day', { hasText: /^Tag$/ }).tap();
     await expect(h.sheet(page)).toContainText('Neuer Tag');
     expect(await h.railColour(h.sheet(page))).toBeNull();
   });
@@ -281,13 +281,13 @@ test.describe('Adding is a row with a plus and a word', () => {
     expect(exBox.y).toBeGreaterThanOrEqual(lastEx.y + lastEx.height - 1);
     expect(exBox.width).toBe(lastEx.width);
 
-    const addDay = page.locator('#plan-body > button');
+    const addDay = page.locator('#seg > #plan-add-day');
     await expect(addDay).toHaveCount(1);
     await expect(addDay).toHaveText('Tag');
     await expect(addDay.locator('svg')).toBeVisible();
     expect(await h.isFilled(addDay)).toBe(false);
-    const lastDay = await h.dayCard(page, 'C').boundingBox();
-    expect((await addDay.boundingBox()).y).toBeGreaterThanOrEqual(lastDay.y + lastDay.height - 1);
+    const lastDay = await h.segment(page, 'C').boundingBox();
+    expect((await addDay.boundingBox()).x).toBeGreaterThanOrEqual(lastDay.x + lastDay.width - 1);
   });
 });
 
@@ -390,6 +390,11 @@ test.describe('Texts carry no emojis and no decoration', () => {
 });
 
 test.describe('Active states are neutral', () => {
+  test('Active day segment is neutral', async ({page}) => {
+    await h.openPlanDay(page, h.makeDb({days:['A','B','C']}), 'B');
+    await expectNeutralMark(page,h.segment(page,'B'));
+  });
+
   test('Selected tab is neutral', async ({ page }) => {
     await h.seed(page, h.makeDb({ days: ['A', 'B', 'C'] }));
     await page.goto('/');

@@ -113,11 +113,10 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 
 ## 4. Finish & Review
 
-As a user, I want to **end my session and be back on Start at once** in order to be done when the training is done.
+As a user, I want to **end my session** in order to feel the satisfaction of what I just did.
 
 **"I want to see the key numbers (time, volume, sets) in one clean view."**
-- ✅ "Beenden" saves and leads straight back to Start, which says what was trained today. No summary in between
-- ✅ Sets, duration and volume of a training stand in its detail, one tap on its day in the week strip
+- ✅ Ending a training saves it and returns directly to Start
 - ✅ Uncommitted sets filtered out, only real work is counted
 
 **"I want to share my session or save a screenshot to show progress."**

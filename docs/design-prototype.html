@@ -190,14 +190,15 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 /* ═══ Die Verlaufsfläche ═══
    Liegt fix hinter dem Inhalt, scrollt nicht mit. Neutral since 2026-12-13
    (product owner): the lime glow was the largest coloured area on every
-   screen, now the day colour is the only colour. */
+   screen, now the day colour is the only colour. 72 % of its former
+   brightness since LL-107 (product owner 2027-01-01). */
 .ambient {
   position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background:
-    radial-gradient(820px 560px at 80% -12%, rgba(214,224,208,.15), transparent 66%),
-    radial-gradient(620px 480px at 6% 20%,   rgba(170,186,196,.08), transparent 62%),
-    radial-gradient(760px 600px at 18% 104%, rgba(160,160,186,.09), transparent 64%),
-    linear-gradient(180deg, #121512 0%, #0a0c0a 46%, var(--bg-deep) 100%);
+    radial-gradient(820px 560px at 80% -12%, rgba(154,161,150,.15), transparent 66%),
+    radial-gradient(620px 480px at 6% 20%,   rgba(122,134,141,.08), transparent 62%),
+    radial-gradient(760px 600px at 18% 104%, rgba(115,115,134,.09), transparent 64%),
+    linear-gradient(180deg, #0d0f0d 0%, #070907 46%, #030404 100%);
 }
 /* Feines Korn — nimmt dem Verlauf das Banding auf OLED */
 .ambient::after {

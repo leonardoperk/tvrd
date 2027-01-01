@@ -11,7 +11,7 @@
 ## 3. Verification
 - [x] 3.1 Inspect confirmation and Start at 375 px for current and past sessions. Check the history, records, day choice, backup reminder and cancel path.
 - [x] 3.2 Run the full tests, check scenario mapping and validate strictly. Verify the change against the app.
-- [ ] 3.3 Sync and archive after verification. Update the capability purpose and rerun checks.
+- [x] 3.3 Sync and archive after verification. Update the capability purpose and rerun checks.
 
 ## Owner gates
 

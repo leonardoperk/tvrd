@@ -8,7 +8,7 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   // On GitHub the extra reporter marks failed tests directly in the pull request.
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  reporter: process.env.CI ? [['list'], ['github'], ['./scripts/scenario-parity.js']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     // tvrd targets the iPhone at 375 px. Safari specifics stay with the manual iPhone test.

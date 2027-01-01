@@ -94,9 +94,9 @@ For a while every set had its own `✓` that started the rest with a small rewar
 
 **Pause by minimizing.** Swipe the workout down or tap ⌄ and the whole session pauses, clock and rest timer included. A bar above the tab bar brings it back with one tap. Every value is still saved the moment I enter it, so if the app gets closed mid-set, it reopens right in the workout.
 
-**Two taps to finish.** *Training beenden*, then confirm. It used to be one tap, and workouts ended by accident. The finish screen shows sets, duration and volume, and lists every new max weight of the session.
+**Two taps to finish.** *Training beenden*, then confirm. It used to be one tap, and workouts ended by accident.
 
-**No decorations during the set.** No motivational quotes, no confetti on every rep, no ads. When I hit a new max weight, the set gets a small "PR" under the number, and the finish screen lists it once more. That's the entire ceremony.
+**No decorations during the set.** No motivational quotes, no confetti on every rep, no ads. When I hit a new max weight, the set gets a small "PR" under the number. That's the entire ceremony.
 
 **A missed day gets added afterwards.** Tap an empty day in the week strip and log the training for that date, without a clock and without rest timers. One entry per day.
 
@@ -142,7 +142,7 @@ So I set an explicit goal: **it should be obvious this is a 2026 design, not a 2
 
 **Colour that stays put.** Each training day has a colour, and it looks identical wherever the day shows up. How it shows up changed twice: first a stripe on the left edge, then a tint over the whole card, now a thin rail again. The second pass is why.
 
-**A floating tab bar.** Three destinations (Start, Stats, Plan) in a glass pill at thumb height. It replaced two icons that used to sit in the top right corner, out of thumb reach. It disappears during a workout and the finish screen: a running workout is a flow, not a place, and a mis-tap shouldn't drop me out of it.
+**A floating tab bar.** Three destinations (Start, Stats, Plan) in a glass pill at thumb height. It replaced two icons that used to sit in the top right corner, out of thumb reach. It disappears during a workout: a running workout is a flow, not a place, and a mis-tap shouldn't drop me out of it.
 
 **A typeface with a face.** Inter out, [Archivo](https://fonts.google.com/specimen/Archivo) in. Inter is the default UI font of the last decade, competent and completely anonymous, which was a large part of why the app looked generic. Archivo has a width axis, and the display runs at 116% width and weight 900. The result is unmistakably athletic in a way no weight of Inter gets to.
 

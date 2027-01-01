@@ -351,13 +351,40 @@ async function loadBackup(page, file) {
 }
 
 /**
- * Finishes the open training: "Training beenden", then "Beenden".
+ * Finishes the open training: "Training beenden", then "Beenden". The app
+ * closes the training and shows Start at once.
  * @param {import('@playwright/test').Page} page
  */
 async function finishTraining(page) {
   await training(page).getByText('Training beenden', { exact: true }).tap();
   await sheet(page).getByText('Beenden', { exact: true }).tap();
-  await expect(page.locator('#screen-finish')).toHaveClass(/active/);
+  await expect(training(page)).toHaveCount(0);
+  await expect(page.locator('#screen-home')).toHaveClass(/active/);
+}
+
+/**
+ * Notes from now on which screens come into view and which messages show, also
+ * those that are gone again at the next look. Returns a function that reads
+ * the notes: {screens: ids, messages: texts}.
+ * @param {import('@playwright/test').Page} page
+ */
+async function watchScreens(page) {
+  await page.evaluate(() => {
+    const seen = { screens: [], messages: [] };
+    Object.assign(window, { tvrdTestSeen: seen });
+    new MutationObserver(changes => changes.forEach(({ target, oldValue }) => {
+      const el = /** @type {HTMLElement} */ (target);
+      const had = name => (oldValue || '').split(' ').includes(name);
+      if (el.matches('.screen.active') && !had('active')) seen.screens.push(el.id);
+      if (el.matches('#toast.on') && !had('on')) seen.messages.push(el.innerText);
+    })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  });
+  return () => page.evaluate('tvrdTestSeen');
+}
+
+/** The history as the app saved it, newest first. @param {import('@playwright/test').Page} page */
+function savedHistory(page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('tvrd_db') || '{}').history);
 }
 
 /**
@@ -997,7 +1024,7 @@ module.exports = { segment,
   cssColour, poolColour, dayColour, dayColours, paint, fillColour, isFilled, filledActions,
   railColour, cellColour, isDashed, isNeutral, isRed, textColour,
   openWith, screen, pausedBar, training, loggedSets, hasBracket,
-  resumeTraining, question, settled, sheet, message, finishTraining, openKonsistenz, konsToday, OTHER_PLAN,
+  resumeTraining, question, settled, sheet, message, finishTraining, watchScreens, savedHistory, openKonsistenz, konsToday, OTHER_PLAN,
   vienna, setDate, reminder, expectNoReminder, expectNoMessage, reopen, comeBack, backupButton, saveBackup, loadBackup,
   addDay, editDay, deleteDay, openPlanList, planRow,
   dayNameField, nameTakenLine, nameTakenLineIsBelowField, offered, offeredActions, openDuplicate, duplicateDay,

@@ -113,10 +113,10 @@ As a user, I want to **log every set quickly and accurately, with minimal fricti
 
 ## 4. Finish & Review
 
-As a user, I want to **end my session and see a summary** in order to feel the satisfaction of what I just did.
+As a user, I want to **end my session** in order to feel the satisfaction of what I just did.
 
 **"I want to see the key numbers (time, volume, sets) in one clean view."**
-- ✅ Summary: sets, duration, total volume, and the new max weights of this training
+- ✅ Ending a training saves it and returns directly to Start
 - ✅ Uncommitted sets filtered out, only real work is counted
 
 **"I want to share my session or save a screenshot to show progress."**

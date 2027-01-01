@@ -397,7 +397,6 @@
     border: 1px solid var(--border);
     box-shadow: var(--lift-nav), inset 0 1px 0 rgba(255,255,255,.11);
   }
-  .tabs[hidden] { display: none; }
   .tab {
     display: flex; flex-direction: column; align-items: center; gap: 3px;
     min-width: 62px; padding: 9px 16px; border-radius: var(--radius-pill);
@@ -408,7 +407,7 @@
   /* The selected tab is "active": light, never coloured (LL-95) */
   .tab.on { color: var(--text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd); }
   /* Scrollfläche braucht unten Platz für die schwebende Pille */
-  .screen:not(#screen-finish) .scroll-area {
+  .screen .scroll-area {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 
@@ -446,7 +445,7 @@
   .btn-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Platz für die Leiste, damit sie nichts verdeckt */
-  body.has-min .screen:not(#screen-finish) .scroll-area {
+  body.has-min .screen .scroll-area {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
 
@@ -841,7 +840,7 @@
   /* A state the prototype does not draw: a tab without content yet */
   .empty-note { padding: 26px 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
 
-  /* ─── START and finish: the same layout with a fixed foot ───
+  /* ─── START: a layout with a fixed foot ───
      The main button stands at the same place for every day, whatever the
      length of the list. Home hat keinen Kopf mehr (Leo 2026-11-20): der
      Plan-Wechsler sitzt im Plan-Screen, "Nächstes Training" fällt als Label
@@ -1099,14 +1098,6 @@
   .ss-l { font-size: var(--fs-xs); font-weight: var(--w-ui); color: var(--text-dim); padding: 5px 8px 0; }
   .ss-l span { color: var(--text-muted); font-weight: var(--w-body); }
 
-  /* ─── Finish screen: the layout of Start, one card ───
-     As on Start (LL-98): a long list of new maximum weights scrolls inside
-     the card. The card with its rail and the figures stays. */
-  #screen-finish .home > .card { margin-top: 20px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  #screen-finish .home > .card > .figs { flex: none; }
-  #screen-finish .home > .card > .rows { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-  #screen-finish .home > .card > .rows::-webkit-scrollbar { display: none; }
-
   @media (prefers-reduced-motion: reduce) {
     .rail-v, .rail-fill { transition: none; }
     .rest-chip, .mini { animation: none; }
@@ -1332,23 +1323,6 @@
   <div class="foot">
     <button class="btn-t" onclick="confirmExitWorkout()">Verwerfen</button>
     <button class="btn-s tall" onclick="confirmFinishWorkout()">Training beenden</button>
-  </div>
-</div>
-
-<!-- FINISH SCREEN
-     Mirror of Start: the same layout, the same button at the same place.
-     New maximum weights of this training are listed below the figures
-     (product owner 2026-12-13, as proposed). No emoji, no "done." -->
-<div class="screen of-day" id="screen-finish">
-  <div class="home">
-    <div class="eb h-eb">Training beendet</div>
-    <div class="h-name" id="finish-name"></div>
-    <div class="h-meta" id="finish-date"></div>
-    <div class="card" id="finish-card"></div>
-  </div>
-  <div class="hfoot">
-    <button class="btn-p" onclick="showScreen('screen-home')">Zurück zum Start</button>
-    <div class="sub"></div>
   </div>
 </div>
 
@@ -1939,12 +1913,9 @@ const I = {
 
 // ─── ROUTING ──────────────────────────────────────────────────────────────────
 
-// Screens, in denen die Tab-Bar verschwindet. Ein laufendes Training ist ein
-// Ablauf, kein Ort — da darf ein Fehltipper einen nicht rauswerfen. Der
-// Abschluss hat ausserdem eine eigene untere Leiste, die sich sonst mit der
-// Pille stapeln wuerde.
-// Das Training selbst ist kein Screen mehr, sondern ein Sheet darüber.
-const FLOW_SCREENS = ['screen-finish'];
+// Das Training ist kein Screen, sondern ein Sheet über allem, auch über der
+// Tab-Bar. Ein laufendes Training ist ein Ablauf, kein Ort, da darf ein
+// Fehltipper einen nicht rauswerfen.
 
 // Tab-Screens sind Wurzeln. Unterseiten (Statistik-Details, Session) merken
 // sich, woher sie kamen, damit ← dorthin zurückführt, samt Scrollposition.
@@ -1982,14 +1953,13 @@ function showScreen(id, fromBack) {
 
   const tabbar = document.getElementById('tabbar');
   if (tabbar) {
-    tabbar.hidden = FLOW_SCREENS.includes(id);
     // Unterseiten markieren den Tab, aus dem sie geöffnet wurden
     const tab = TAB_SCREENS.includes(id) ? id : (navStack[0] && navStack[0].id) || id;
     tabbar.querySelectorAll('.tab').forEach(b =>
       b.classList.toggle('on', b.dataset.target === tab));
   }
 
-  updateMiniBar(id);
+  updateMiniBar();
   if (id !== 'screen-home') hideBackupReminder();
   if (id === 'screen-home') { renderFocusHome(); checkBackupReminder(); }
   if (id === 'screen-plan') { planSel = null; renderPlan(); }
@@ -2642,13 +2612,11 @@ function resumeWorkout() {
   updateMiniBar();
 }
 
-// Leiste über der Tab-Bar, solange ein Training pausiert ist. Nicht in den
-// Ablauf-Screens (Abschluss), die haben eine eigene Leiste.
-function updateMiniBar(screenId) {
-  const id = screenId || (document.querySelector('.screen.active') || {}).id;
+// Leiste über der Tab-Bar, solange ein Training pausiert ist.
+function updateMiniBar() {
   const paused = isPaused() && !workoutState;
   const mini = document.getElementById('mini');
-  mini.hidden = !paused || FLOW_SCREENS.includes(id);
+  mini.hidden = !paused;
   document.body.classList.toggle('has-min', paused);
   if (!paused) return;
   const d = db.draftWorkout;
@@ -3027,41 +2995,14 @@ function finishWorkout() {
   if (workoutState.backlogDate) db.history.sort((a, b) => b.date - a.date);
   saveDB();
 
-  // Show finish screen
-  const totalSets = session.exercises.reduce((a, ex) => a + ex.sets.length, 0);
-  const totalVol = session.exercises.reduce((a, ex) => a + ex.sets.reduce((b, s) => b + s.reps * s.weight, 0), 0);
-  // A training added for a past day has no duration: none was measured. The
-  // figure is left out instead of showing "0 min". Known from the session
-  // itself, not from a duration of 0 (a training can be shorter than a minute).
-  const figs = [[totalSets, '', 'Sets']];
-  if (!workoutState.backlogDate) figs.push([Math.floor(timerSeconds / 60), 'min', 'Dauer']);
-  figs.push([fmtN(Math.round(totalVol)), 'kg', 'Volumen']);
-  // New maximum weights of this training (product owner 2026-12-13, as
-  // proposed). Kein Tagesvolumen-Bestwert (Leo 2026-11-20): PRs sind nur
-  // noch Max. Gewicht.
-  const prs = sessionPRs(session);
-
-  const screen = document.getElementById('screen-finish');
-  screen.style.setProperty('--day', getDayColor(session.dayId));
-  document.getElementById('finish-name').textContent = session.dayName;
-  document.getElementById('finish-date').textContent = new Date(session.date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
-  document.getElementById('finish-card').innerHTML = '<i class="dr"></i>' + figsHTML(figs) +
-    (prs.length ? `<div class="rows">${prs.map(p => `
-      <div class="r"><div class="r-n">${escHTML(p.name)}<small>Neues Max. Gewicht</small></div><div class="r-v">${fmtN(p.w)}<i class="unit">kg</i></div></div>`).join('')}</div>` : '');
-
+  // Straight back to Start (LL-106, product owner 2026-12-23): the only action
+  // of the summary that stood here was the way back, one more tap after every
+  // training. No message and no record notice either (product owner
+  // 2027-01-01): Start shows what today holds, new records stand under "PRs".
+  // The training is cleared first, or a due backup reminder would stay away.
   workoutState = null;
   closeWorkoutSheet();
-  showScreen('screen-finish');
-}
-
-// The exercises that reached a new maximum weight in this training. Same rule
-// as the screen "PRs" (prEvents), so both name the same exercises: the first
-// training of an exercise is no new maximum weight, there is nothing to beat.
-function sessionPRs(session) {
-  return session.exercises.map(e => {
-    const ev = prEvents({ s: exSeries(e.exId) }).find(x => x.t === session.date);
-    return ev ? { name: e.name, w: ev.w } : null;
-  }).filter(Boolean);
+  showScreen('screen-home');
 }
 
 // ─── TAG-DETAIL / SESSION (2026-11-20) ────────────────────────────────────────

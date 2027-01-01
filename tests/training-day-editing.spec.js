@@ -123,7 +123,6 @@ test.describe('The day of a paused training cannot be edited or deleted', () => 
     await h.openPlanWith(page, h.makeDb({ days: ['A', 'B', 'C'], pausedDay: 'B' }));
     await h.resumeTraining(page);
     await h.finishTraining(page);
-    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
     await h.openTab(page, 'screen-plan');
     await h.openDay(page, 'B');
     await expect(pencil(page, 'B')).toBeVisible();

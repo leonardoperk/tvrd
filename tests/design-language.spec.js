@@ -113,9 +113,6 @@ test.describe('One filled main action per screen', () => {
     await expect(h.training(page)).toBeVisible();
     await look('training of A', h.training(page));
     await h.finishTraining(page);
-    await look('finish screen');
-    // the finish screen has no tab bar, the way on leads over Start
-    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
     await h.openTab(page, 'screen-analytics');
     await look('Statistik');
     await openStat('Progression', 'screen-prog');
@@ -127,11 +124,10 @@ test.describe('One filled main action per screen', () => {
     await h.openTab(page, 'screen-plan');
     await look('Plan');
 
-    expect(Object.keys(seen)).toHaveLength(9);
+    expect(Object.keys(seen)).toHaveLength(8);
     for (const [name, words] of Object.entries(seen)) expect(words.length, `${name}: ${words.join(', ')}`).toBeLessThanOrEqual(1);
     // the walk really saw the fills there are
     expect(seen['Start']).toEqual(['Training starten']);
-    expect(seen['finish screen']).toEqual(['Zurück zum Start']);
   });
 });
 
@@ -343,16 +339,7 @@ test.describe('A sheet opened from a sheet leads back', () => {
   });
 });
 
-test.describe('Texts carry no emojis and no decoration', () => {
-  test('Finish screen shows no emoji', async ({ page }) => {
-    await h.openWith(page, h.makeDb(trainingOfA));
-    await h.resumeTraining(page);
-    await h.finishTraining(page);
-    const text = await page.locator('#screen-finish').innerText();
-    expect(text.toLowerCase()).toContain('training beendet');   // set in capitals
-    expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
-  });
-
+test.describe('App text and messages carry no decoration', () => {
   test('Messages carry no check mark', async ({ page }) => {
     await h.openWith(page, h.makeDb({ days: ['A', 'B', 'C'] }));
     await h.openBacklog(page, h.LAST_SATURDAY);

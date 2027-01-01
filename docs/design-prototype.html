@@ -55,6 +55,7 @@
      opens "Übung bearbeiten", removing an exercise works at once with
      "Rückgängig", the finish screen lists new max weights, the word next
      to "Training beenden" is "Verwerfen". Each needs a spec when ported.
+     The finish screen is gone since LL-106: "Beenden" leads to Start.
 
    Further rules of the system:
    - "Active" (tab, filter, focused field, selected plan) is light, never coloured.
@@ -378,12 +379,12 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 .chip.two b { font-size: var(--fs-base); font-weight: var(--w-title); color: var(--text); }
 .chip.two span { display: block; font-size: var(--fs-xs); font-weight: var(--w-body); color: var(--text-muted); margin-top: 1px; }
 
-/* ═══ START and finish: the same layout with a fixed foot ═══
+/* ═══ START: a layout with a fixed foot ═══
    The main button stands at the same place for every day, whatever the
    length of the list. Home hat keinen Kopf mehr (Leo 2026-11-20): der
    Plan-Wechsler sitzt im Plan-Screen, "Nächstes Training" fällt als Label
    weg, weil es selbsterklärend ist. */
-#s-home, #s-workout, #s-done, .mini { --day: var(--d-3); }
+#s-home, #s-workout, .mini { --day: var(--d-3); }
 .phone[data-home="empty"] #s-home { --act: var(--neutral-act); }
 /* Start has four states (data-home on the phone). data-when lists the states
    an element is shown in. */
@@ -943,7 +944,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
 }
 .tab .ico { width: 19px; height: 19px; }
 .tab.on { color: var(--text); background: var(--on-bg); box-shadow: inset 0 0 0 1px var(--on-bd); }
-.phone.no-tabs .tabs { display: none; }
 
 /* ═══ STATISTIK (2026-11-20) ═══
    Drei Karten, jede mit einer Zahl, einer Grafik und dem Einstieg in die
@@ -1074,23 +1074,6 @@ button { appearance: none; border: 0; background: none; padding: 0; cursor: poin
     <div class="foot">
       <button class="btn-t" onclick="askDiscard()">Verwerfen</button>
       <button class="btn-s tall" onclick="askFinish()">Training beenden</button>
-    </div>
-  </section>
-
-  <!-- ══════════ ABSCHLUSS (LL-95) ══════════
-       Mirror of Start: the same layout, the same button at the same place.
-       New max weights of this training are listed below the three figures
-       (product owner 2026-12-13, as proposed; needs a spec when ported). -->
-  <section class="screen of-day" id="s-done">
-    <div class="home">
-      <div class="eb h-eb">Training beendet</div>
-      <div class="h-name" id="done-t"></div>
-      <div class="h-meta" id="done-date"></div>
-      <div class="card" style="margin-top:20px" id="done-card"></div>
-    </div>
-    <div class="hfoot">
-      <button class="btn-p" onclick="go('home')">Zurück zum Start</button>
-      <div class="sub"></div>
     </div>
   </section>
 
@@ -1263,8 +1246,6 @@ function show(id, push = true) {
   document.querySelectorAll('.screen:not(#s-workout)').forEach(s => s.classList.toggle('on', s.id === id));
   const b = $(id).querySelector('.body');
   if (b && push) b.scrollTop = 0;
-  // The finish screen has no tab bar
-  phone.classList.toggle('no-tabs', id === 's-done');
 }
 function back() { show(navStack.pop() || 's-home', false); }
 function setTab(name) {
@@ -1375,8 +1356,8 @@ if (OPT.seven) {
 const TARGET = Object.keys(PLAN_DAYS).length;
 // Älteste Woche zuerst, die letzte endet heute. r = Aktive Erholung (zählt
 // nicht), x = training in another plan (counts, shown in grey).
-// LL-95: Schulter & Arme is the day that is up next (longest ago), so Start,
-// the training and the finish screen show the same day.
+// LL-95: Schulter & Arme is the day that is up next (longest ago), so Start
+// and the training show the same day.
 const WEEKS = ['xx.x.x.', 'x.x.x.x', '.R.rC.B', 'L..S.rR', '.C..B.L', 'SRC.BLS',
                'rR..C.B', 'L.SR.C.', 'BL.SR.C', '.B.Lr.S', 'S.C.BL.', 'B..LRr.'];
 const CAL = WEEKS.join('').split('').map((k, i, a) => {
@@ -1580,12 +1561,11 @@ function buildWO(k) {
 }
 function setWK(k) {
   WK = k;
-  ['wo-t', 'done-t', 'mini-t'].forEach(id => $(id).textContent = PLAN_DAYS[k].n);
-  ['s-workout', 's-done', 'mini'].forEach(id => $(id).style.setProperty('--day', PLAN_DAYS[k].c));
+  ['wo-t', 'mini-t'].forEach(id => $(id).textContent = PLAN_DAYS[k].n);
+  ['s-workout', 'mini'].forEach(id => $(id).style.setProperty('--day', PLAN_DAYS[k].c));
   renderWorkout();
   wireRails();
 }
-const WO_PRS = [];
 const stepHTML = (cls, v, ph, pr) => `<div class="step ${cls}${pr ? ' pr' : ''}"><button aria-label="weniger">${I.minus}</button>` +
   `<span class="step-v${v == null ? ' ph' : ''}${String(v).length >= 6 ? ' long' : ''}">${v == null ? ph : v}</span><button aria-label="mehr">${I.plus}</button></div>`;
 const setHTML = ([kg, reps, pr]) => `<div class="set${kg != null ? ' done' : ''}">${stepHTML('kg', kg, '–', pr)}${stepHTML('reps', kg != null ? reps : null, reps)}</div>`;
@@ -1594,8 +1574,6 @@ function renderWorkout() {
     const rows = x.ss
       ? x.rounds.map(r => `<div class="round">${r.map((s, i) => `<div class="ss-l">${x.ss[i].n} <span>· ${x.ss[i].rr}</span></div>${setHTML(s)}`).join('')}</div>`).join('')
       : x.sets.map(setHTML).join('');
-    (x.ss ? x.rounds.flatMap(r => r.map((s, i) => [x.ss[i].n, s])) : x.sets.map(s => [x.n, s]))
-      .forEach(([n, s]) => { if (s[2]) WO_PRS.push({ n, kg: s[0] }); });
     return `<div class="card ex${x.ss ? ' ss' : ''}">
       <div class="ex-h"><span class="ex-n">${x.ss ? x.ss.map(e => e.n).join(' + ') : x.n}</span><span class="ex-r">${x.ss ? 'Superset' : x.rr + ' Wdh'}</span></div>
       <div class="slabels"><div class="sl-k">kg</div><div class="sl-r">Wdh</div><div class="sl-p"></div></div>
@@ -1735,25 +1713,17 @@ function askFinish() {
   $('fin-yes').onclick = finishWorkout;
   openSheet();
 }
+// Straight back to Start, without a summary and without a message (LL-106).
 function finishWorkout() {
   closeSheet();
-  const sets = [...document.querySelectorAll('#wo-body .set.done')];
-  const num = el => parseFloat(el.textContent.replace(',', '.'));
-  const vol = sets.reduce((a, s) => { const v = s.querySelectorAll('.step-v'); return a + num(v[0]) * num(v[1]); }, 0);
-  // A training added afterwards has no duration (the app stores 0), so the
-  // figure is left out instead of showing "0 min". It counts for its own day,
-  // so Start stays as it was.
+  // A training added afterwards counts for its own day, so Start stays as it was.
   const late = backlog;
-  $('done-date').textContent = fmtLong(late || TODAY);
-  $('done-card').innerHTML = '<i class="dr"></i>' +
-    figs([[sets.length, '', 'Sets'], ...(late ? [] : [[Math.round(clockSecs() / 60), 'min', 'Dauer']]), [fmtN(Math.round(vol)), 'kg', 'Volumen']]) +
-    (WO_PRS.length ? `<div class="rows">${WO_PRS.map(p => `<div class="r"><div class="r-n">${p.n}<small>Neues Max. Gewicht</small></div><div class="r-v">${p.kg}<i class="unit">kg</i></div></div>`).join('')}</div>` : '');
   endSession();
   if (late) { const c = CAL.find(x => x.t === late); if (c) c.k = WK; }
   else { doneDay = WK; homePick = null; }
   setHome(baseState());
   navStack.length = 0;
-  show('s-done', false);
+  show('s-home', false);
   setTab('home');
 }
 

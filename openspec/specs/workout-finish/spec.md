@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Leaving a training: discarding it, and what the finish screen shows after a training was saved.
+Leaving a training: discarding it, or finishing it, which saves it and returns directly to Start.
 
 ## Requirements
 
@@ -32,46 +32,42 @@ The action to leave a training without saving SHALL read "Verwerfen". With at le
 - **THEN** no question appears
 - **AND** Start shows A as the next training with "Training starten"
 
-### Requirement: The finish screen sums up the training
-After a training is finished, the finish screen SHALL show "Training beendet", the name of the day, the date, and three figures: "Sets", "Dauer" in minutes and "Volumen" in kg. Its one action SHALL be "Zurück zum Start".
+### Requirement: Finishing a training requires confirmation
+"Training beenden" SHALL ask "Training beenden?" and show the number of logged sets. "Weiter trainieren" SHALL leave the training open without saving it to history. Only "Beenden" SHALL finish it.
 
-#### Scenario: Finish screen shows three figures
-- **GIVEN** a training of day A ran for 24 minutes with 10 logged sets and a volume of 1.703 kg
-- **WHEN** the user finishes the training
-- **THEN** the finish screen shows "Training beendet", "A" and the date of today
-- **AND** it shows "10" with "Sets", "24 min" with "Dauer" and "1.703 kg" with "Volumen"
-- **AND** it shows no figure "Übungen"
+#### Scenario: Continue after tapping finish by accident
+- **GIVEN** day A is open with 2 logged sets
+- **WHEN** the user taps "Training beenden"
+- **THEN** "Training beenden?" shows "2 Sets werden gespeichert.", "Beenden" and "Weiter trainieren"
+- **AND** tapping "Weiter trainieren" leaves A open with both sets and no new history entry
 
-#### Scenario: Zurück zum Start shows the training as done
-- **GIVEN** the active plan has the days A, B, C and the finish screen of a training of A shows
-- **WHEN** the user taps "Zurück zum Start"
-- **THEN** Start shows the line "Heute trainiert: A"
+### Requirement: Saving returns directly to Start
+After "Beenden" the app SHALL save the training once for its training date and show Start immediately. There SHALL be no intermediate screen, completion message or record announcement. A due backup reminder SHALL remain independent of finishing.
 
-### Requirement: The finish screen lists new maximum weights
-Below the figures the finish screen SHALL list every exercise that reached a new maximum weight in this training, with that weight and the text "Neues Max. Gewicht". The list SHALL name the same exercises that the screen "PRs" then shows with a new entry for this training. Without a new maximum weight it SHALL show no list.
+#### Scenario: Save today's training and see the next day
+- **GIVEN** a plan with A, B and C and a training of A today with 2 logged sets and one unlogged set
+- **WHEN** the user confirms with "Beenden"
+- **THEN** Start immediately shows B and "Heute trainiert: A" without a completion message
+- **AND** after reopening the app today's history contains one training of A with the 2 logged sets and no paused training remains
 
-#### Scenario: New maximum weights are listed
-- **GIVEN** the exercise X of day A has a maximum weight of 20 kg and the exercise Y of 30 kg
-- **WHEN** the user finishes a training of A with X at 22,5 kg and Y at 30 kg
-- **THEN** the finish screen lists X with "22,5 kg" and "Neues Max. Gewicht"
-- **AND** it does not list Y
+#### Scenario: A record stays available under PRs
+- **GIVEN** exercise X previously reached 20 kg and today's training of A includes 22,5 kg for X
+- **WHEN** the user confirms with "Beenden"
+- **THEN** Start appears directly without a record announcement
+- **AND** "PRs" lists the new maximum of 22,5 kg for X
 
-#### Scenario: No new maximum weight shows no list
-- **GIVEN** the exercise X of day A has a maximum weight of 20 kg
-- **WHEN** the user finishes a training of A with X at 20 kg
-- **THEN** the finish screen shows the three figures and no list of exercises
+#### Scenario: A first weight stays among the other best values
+- **GIVEN** today's training of A is the first with exercise X at 15 kg and X has no earlier entries
+- **WHEN** the user confirms with "Beenden"
+- **THEN** Start appears directly and "PRs" shows X under "Übrige Bestwerte" without a new record
 
-#### Scenario: First training of an exercise is no new maximum weight
-- **GIVEN** the exercise X of day A was never trained
-- **WHEN** the user finishes a training of A with X at 15 kg
-- **THEN** the finish screen does not list X
-- **AND** the screen "PRs" shows X under "Übrige Bestwerte", not as a new maximum weight
+#### Scenario: A backdated training belongs to its original date
+- **GIVEN** today is Wednesday with no training and the user is adding A for Monday of this week
+- **WHEN** the user confirms with "Beenden"
+- **THEN** Start appears directly with Monday marked for A and Wednesday still empty
+- **AND** no "Heute trainiert" line or completion message appears
 
-### Requirement: A training added for a past day shows no duration
-The finish screen of a training that was added for a past day SHALL show the date of that day and the figures "Sets" and "Volumen". It SHALL NOT show "Dauer", because none was measured.
-
-#### Scenario: Finish screen of an added training has two figures
-- **GIVEN** the user adds a training of day A for last Saturday and logs 10 sets
-- **WHEN** the user finishes the training
-- **THEN** the finish screen shows the date of last Saturday
-- **AND** it shows "Sets" and "Volumen" and no "Dauer"
+#### Scenario: A backdated entry leaves today's training visible
+- **GIVEN** today is Wednesday, B was trained today and the user is adding A for Monday of this week
+- **WHEN** the user confirms with "Beenden"
+- **THEN** Start immediately shows "Heute trainiert: B" and Monday is marked for A

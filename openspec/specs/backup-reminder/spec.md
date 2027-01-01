@@ -86,7 +86,7 @@ The reminder SHALL show when Start comes into view while a backup is due: after 
 
 #### Scenario: Reminder shows after the training is finished
 - **GIVEN** a backup is due and a training of day A is open
-- **WHEN** the user finishes the training and taps "Zurück zum Start"
+- **WHEN** the user finishes the training
 - **THEN** Start shows the message "Backup fällig"
 
 #### Scenario: No reminder while a training is paused
@@ -186,7 +186,7 @@ The reminder SHALL count as shown once it stood for its 3 seconds or was tapped.
 
 #### Scenario: Reminder that was cut short comes again
 - **GIVEN** the active plan has the days A, B, C, day A is next and Start shows the message "Backup fällig"
-- **WHEN** the user taps "Training starten" within the 3 seconds, finishes the training and taps "Zurück zum Start"
+- **WHEN** the user taps "Training starten" within the 3 seconds and finishes the training
 - **THEN** Start shows the message "Backup fällig"
 
 #### Scenario: Next reminder comes 30 days after the last one

@@ -51,7 +51,7 @@ A screen or sheet SHALL show at most one filled action: the thing to do now. Whe
 
 #### Scenario: No screen shows two filled actions
 - **GIVEN** the active plan has the days A, B, C with trainings in the last weeks
-- **WHEN** the user opens in turn Start, "Tag wählen", a training of A, the finish screen, the Statistik tab, "Progression", "PRs", "Konsistenz" and the Plan tab
+- **WHEN** the user opens in turn Start, "Tag wählen", a training of A, the Statistik tab, "Progression", "PRs", "Konsistenz" and the Plan tab
 - **THEN** each of these screens shows at most one filled action
 
 ### Requirement: The running pause is the coloured area of a training
@@ -182,13 +182,16 @@ Wherever exercises of a superset are listed, a bracket at their left SHALL join 
 - **THEN** the rows of Y and Z are joined by a bracket
 - **AND** the row of X has no bracket
 
-### Requirement: Texts carry no emojis and no decoration
-Texts of the app SHALL contain no emojis, no check marks and no arrows as decoration. A button SHALL show a word and no icon. A message SHALL carry a sign only where the sign says something its words do not: the backup reminder carries a dot, because nobody asked for it, and an arrow, because a tap on it leads somewhere. A message that answers an action of the user SHALL carry no sign.
+### Requirement: A name that opens a choice carries an arrow down
+The name of the plan in the Plan tab and the name of the day on Start SHALL carry an arrow down while a tap on them opens a choice. This is the one exception to the rule that a button shows a word and no icon.
 
-#### Scenario: Finish screen shows no emoji
-- **GIVEN** a training of day A is open with logged sets
-- **WHEN** the user finishes the training
-- **THEN** the finish screen shows no emoji
+#### Scenario: Names that open a choice carry an arrow down
+- **GIVEN** the active plan P has the days A, B, C and Start shows B
+- **WHEN** the user looks at Start and then at the Plan tab
+- **THEN** the name "B" on Start and the name "P" in the Plan tab each carry an arrow down
+
+### Requirement: App text and messages carry no decoration
+Texts of the app SHALL contain no emojis, no check marks and no arrows as decoration. A button SHALL show a word and no icon. A message SHALL carry a sign only where the sign says something its words do not: the backup reminder carries a dot, because nobody asked for it, and an arrow, because a tap on it leads somewhere. A message that answers an action of the user SHALL carry no sign.
 
 #### Scenario: Messages carry no check mark
 - **GIVEN** the week strip on Start has an empty cell for a past date
@@ -200,11 +203,3 @@ Texts of the app SHALL contain no emojis, no check marks and no arrows as decora
 - **WHEN** the user taps "Aktive Erholung"
 - **THEN** the message reads "Aktive Erholung geloggt" with "Rückgängig"
 - **AND** it shows no dot and no arrow
-
-### Requirement: A name that opens a choice carries an arrow down
-The name of the plan in the Plan tab and the name of the day on Start SHALL carry an arrow down while a tap on them opens a choice. This is the one exception to the rule that a button shows a word and no icon.
-
-#### Scenario: Names that open a choice carry an arrow down
-- **GIVEN** the active plan P has the days A, B, C and Start shows B
-- **WHEN** the user looks at Start and then at the Plan tab
-- **THEN** the name "B" on Start and the name "P" in the Plan tab each carry an arrow down

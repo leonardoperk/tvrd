@@ -62,23 +62,6 @@ test.describe('LL-98: on Start the rail stands beside every exercise of a long d
   });
 });
 
-test.describe('LL-98: on the finish screen the rail stands beside every new maximum weight of a long day', () => {
-  test('Training with more new maximum weights than fit on the screen', async ({ page }) => {
-    // Every exercise was trained before with 20 kg and now with 22,5 kg.
-    const sets = kg => Object.fromEntries(LONG_DAY.map(name => [name, [[kg, 10]]]));
-    await h.openWith(page, h.makeDb({
-      days: [{ name: 'Beine', exercises: LONG_DAY }],
-      history: [{ day: 'Beine', daysAgo: 7, sets: sets(20) }],
-      pausedDay: 'Beine', pausedSets: sets(22.5),
-    }));
-    await h.resumeTraining(page);
-    await h.finishTraining(page);
-    const card = h.screen(page).locator('.home > .card');
-    await expect(card).toContainText('Neues Max. Gewicht');
-    await expectRailBesideEveryExercise(page, card, 'Beine');
-  });
-});
-
 test.describe('LL-18', () => {
   test('Exercise drag scrolls above tabs and keeps position after drop', async ({page}) => {
     const exercises = Array.from({length: 20}, (_,i) => 'X'+i);

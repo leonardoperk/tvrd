@@ -166,7 +166,6 @@ test.describe('A choice lasts until a training is finished', () => {
     await h.pickDay(page, 'C');
     await start(page).tap();
     await h.finishTraining(page);
-    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
     await expect(h.homeName(page)).toHaveText('A');
     await expect(home(page)).toContainText('Heute trainiert: C');
   });

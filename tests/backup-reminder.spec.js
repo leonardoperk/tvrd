@@ -192,8 +192,6 @@ test.describe('The reminder shows only on Start', () => {
     await openOn(page, DUE, data({ now: at(DUE), openDay: 'A' }));
     await expect(h.training(page)).toBeVisible();
     await h.finishTraining(page);
-    await h.expectNoReminder(page);
-    await page.getByText('Zurück zum Start', { exact: true }).tap();
     await expect(home(page)).toHaveClass(/active/);
     await expect(h.reminder(page)).toBeVisible();
   });
@@ -421,7 +419,6 @@ test.describe('Once shown, the reminder comes again after 30 days', () => {
     await home(page).getByText('Training starten', { exact: true }).tap({ timeout: 1500 });
     await expect(h.training(page)).toBeVisible();
     await h.finishTraining(page);
-    await page.getByText('Zurück zum Start', { exact: true }).tap();
     await expect(home(page)).toHaveClass(/active/);
     await expect(h.reminder(page)).toBeVisible();
   });

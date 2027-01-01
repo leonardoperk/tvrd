@@ -53,7 +53,6 @@ test.describe('A past day is added in one step', () => {
     await dayRows(page).filter({ hasText: 'B' }).tap();
     await expect(h.loggedSets(page)).toHaveCount(3);
     await h.finishTraining(page);
-    await page.locator('#screen-finish').getByText('Zurück zum Start', { exact: true }).tap();
     await expect(home(page)).toHaveClass(/active/);
     expect(await h.cellColour(h.stripCell(page, SAT))).toBe(await h.dayColour(page, 'B'));
     await expect(home(page)).not.toContainText('Heute trainiert');
